@@ -131,7 +131,7 @@ const ptreHighlightedPlayers = ptrePerUniKeysPrefix + "HighlightedPlayers"; // O
 // A field missing from the stored object has its default value
 // Schema: name (field in the JSON), label (displayed to the user), type ('bool' | 'number' | 'string'),
 //   default, min / max (numbers are clamped), ts ('ig' | 'unix': timestamp type, display only),
-//   legacy (key suffix used before Config v2, only used by the migration)
+//   legacy (key suffix used before Config v2, only used by the migration, omitted for fields added after Config v2)
 // ----------------------------------------
 const ptreConfigKeySuffix = "Config";
 const ptreConfigVersionKeySuffix = "ConfigVersion";

@@ -26,7 +26,7 @@
 // ==/UserScript==
 
 // ****************************************
-// Build date: mar. 01 déc. 2026 17:14:28 CET
+// Build date: mar. 01 déc. 2026 17:48:35 CET
 // ****************************************
 
 // Generated from CHANGELOG.md by scripts/changelog-to-html.js
@@ -165,7 +165,7 @@ const ptreHighlightedPlayers = ptrePerUniKeysPrefix + "HighlightedPlayers"; // O
 // A field missing from the stored object has its default value
 // Schema: name (field in the JSON), label (displayed to the user), type ('bool' | 'number' | 'string'),
 //   default, min / max (numbers are clamped), ts ('ig' | 'unix': timestamp type, display only),
-//   legacy (key suffix used before Config v2, only used by the migration)
+//   legacy (key suffix used before Config v2, only used by the migration, omitted for fields added after Config v2)
 // ----------------------------------------
 const ptreConfigKeySuffix = "Config";
 const ptreConfigVersionKeySuffix = "ConfigVersion";
@@ -4886,7 +4886,7 @@ function setConfigs(values) {
 // Keys used before Config v2 (and keys of removed features) that exist for a universe
 function getLegacyConfigKeys(prefix, allKeys) {
     const existingKeys = new Set(allKeys);
-    return ptreConfigSchema.map(field => field.legacy).concat(ptreObsoletePerUniKeySuffixes)
+    return ptreConfigSchema.map(field => field.legacy).filter(Boolean).concat(ptreObsoletePerUniKeySuffixes)
         .map(suffix => prefix + suffix)
         .filter(key => existingKeys.has(key));
 }
@@ -4896,6 +4896,10 @@ function readLegacyConfig(prefix, allKeys) {
     const existingKeys = new Set(allKeys);
     const config = {};
     ptreConfigSchema.forEach(function(field) {
+        // Field added after Config v2: nothing to migrate
+        if (!field.legacy) {
+            return;
+        }
         const key = prefix + field.legacy;
         if (existingKeys.has(key)) {
             const value = sanitizeConfigValue(field, GM_getValue(key));

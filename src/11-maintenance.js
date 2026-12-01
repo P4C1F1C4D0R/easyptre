@@ -108,7 +108,7 @@ function setConfigs(values) {
 // Keys used before Config v2 (and keys of removed features) that exist for a universe
 function getLegacyConfigKeys(prefix, allKeys) {
     const existingKeys = new Set(allKeys);
-    return ptreConfigSchema.map(field => field.legacy).concat(ptreObsoletePerUniKeySuffixes)
+    return ptreConfigSchema.map(field => field.legacy).filter(Boolean).concat(ptreObsoletePerUniKeySuffixes)
         .map(suffix => prefix + suffix)
         .filter(key => existingKeys.has(key));
 }
@@ -118,6 +118,10 @@ function readLegacyConfig(prefix, allKeys) {
     const existingKeys = new Set(allKeys);
     const config = {};
     ptreConfigSchema.forEach(function(field) {
+        // Field added after Config v2: nothing to migrate
+        if (!field.legacy) {
+            return;
+        }
         const key = prefix + field.legacy;
         if (existingKeys.has(key)) {
             const value = sanitizeConfigValue(field, GM_getValue(key));
