@@ -294,6 +294,32 @@ function cleanCurrentUniverseLogs() {
     }
 }
 
+// Exports the logs of every universes, with each universe GC state (no config value, no Team Key)
+function exportLogs() {
+    const logsJSON = GM_getValue(ptreLogsList, '');
+    const logsList = logsJSON != '' ? JSON.parse(logsJSON) : [];
+    logsList.sort((a, b) => b.ts - a.ts);
+    const universes = {};
+    GM_listValues().forEach(function(key) {
+        const match = key.match(/^ptre-([a-z]+-\d+)-(.+)$/);
+        if (match) {
+            if (!universes[match[1]]) {
+                const prefix = 'ptre-' + match[1] + '-';
+                universes[match[1]] = {
+                    keys: 0,
+                    lastGarbageCollection: Number(GM_getValue(prefix + ptreLastGarbageCollectionKeySuffix, 0)),
+                    inactivitySince: Number(GM_getValue(prefix + ptreInactivitySinceKeySuffix, 0)),
+                    configVersion: Number(GM_getValue(prefix + ptreConfigVersionKeySuffix, 1)),
+                };
+            }
+            universes[match[1]].keys++;
+        }
+    });
+    const exportData = {tool: ptreToolName, type: 'logs', version: GM_info.script.version, exportDate: new Date().toISOString(),
+        currentUniverse: country + '-' + universe, currentUnixTS: getCurrentUnixTS(), universes: universes, logs: logsList};
+    downloadJSONFile('easyptre-logs-' + new Date().toISOString().slice(0, 10) + '.json', exportData);
+}
+
 // Garbage collection function
 // Runs at most once a day per played universe (see ptreGarbageCollectionTimeout)
 // In order to avoid storage being too large for nothing

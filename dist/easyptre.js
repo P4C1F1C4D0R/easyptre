@@ -26,11 +26,11 @@
 // ==/UserScript==
 
 // ****************************************
-// Build date: mar. 01 déc. 2026 17:00:38 CET
+// Build date: mar. 01 déc. 2026 17:14:28 CET
 // ****************************************
 
 // Generated from CHANGELOG.md by scripts/changelog-to-html.js
-const ptreChangelogHTML = "<div class=\"ptreSubTitle\">Unreleased (next version)</div>- [Added] TM Keys menu: export the configuration (settings, Team Key, sync dates) of one or every universe to a file, and import it back<br>- [Added] TM Keys menu: current universe configuration is displayed (value and default value of each setting)<br>- [Changed] Configuration of each universe is now stored in a single key (<code>ptre-&lt;country&gt;-&lt;universe&gt;-Config</code>). It is migrated automatically the first time each universe is played with this version<br>- [Changed] Keys of removed features are deleted<div><hr></div><div class=\"ptreSubTitle\">0.21.1 (2026-11-25)</div>- [Changed] Galaxy toolbar: more compact, stats on their own line, pop-up legend displayed on hover or click<br>- [Fixed] OGInfinity was sometimes detected too late on the galaxy page: activities and galaxy events were sent by both EasyPTRE and OGI<div class=\"ptreSubTitle\">0.21.0 (2026-11-22)</div>- [Changed] Redesigned EasyPTRE panel: cleaner layout, adapts to small screens, can be moved (drag the title, double-click to reset), closes with Escape<br>- [Changed] New notifications: colored by type (success, warning, error), can be closed, stay displayed while hovered<br>- [Changed] Galaxy toolbar, galaxy pop-up and Orion pop-up redesigned with the same look<div><hr></div><div class=\"ptreSubTitle\">0.20.0 (2026-11-22)</div>- [Added] Inactive universes are automatically cleaned: galaxy data after 7 days of inactivity, every key (except Team Key) after 1 year<br>- [Added] TM Keys menu: option to also delete the Team Key when purging a universe<br>- [Added] Changelog is now available on <a href=\"https://github.com/ogame-paye-ton-re/easyptre/blob/master/CHANGELOG.md\" target=\"_blank\">GitHub</a><br>- [Changed] All calls to PTRE now use a single HTTP client: an error message is displayed instead of an endless &quot;Loading...&quot; when PTRE cannot be reached<br>- [Changed] Galaxy storage is written after 2 seconds of inactivity instead of after each system<br>- [Changed] Live check is paused while the OGame tab is hidden<br>- [Changed] Notifications: each message is removed independently<br>- [Removed] jQuery library<br>- [Removed] OGame V12 compatibility code<div><hr></div><div class=\"ptreSubTitle\">0.19.1 (2026-11-06)</div>- [Fixed] Orion: PTRE button moved to the lithium cost cell on scanner page<div class=\"ptreSubTitle\">0.19.0 (2026-11-06)</div>- [Added] Orion: PTRE button on scanner and missions anomalies, showing players of the system and the military top X within Y systems (settings)<div><hr></div><div class=\"ptreSubTitle\">0.18.1 (2026-11-05)</div>- [Fixed] Lifeform researches not saved anymore from fleet page (OGame changed the fleet API tooltip format)<div class=\"ptreSubTitle\">0.18.0 (2026-08-06)</div>- [Added] Integrate Fight Events module from <a href=\"https://www.expedetector.eu\" target=\"_blank\">Expedetector.eu</a><div><hr></div><div class=\"ptreSubTitle\">0.17.1 (2026-08-06)</div>- [Fixed] Missing menu reload for GEE and F&amp;P<div class=\"ptreSubTitle\">0.17.0 (2026-08-02)</div>- [Added] Full rework of the Galaxy Events Explorer (GEE)<br>- [Changed] Integrate Friends &amp; Phalanx to main menu<br>- [Changed] Rework menu icons<div><hr></div><div class=\"ptreSubTitle\">0.16.0 (2026-07-28)</div>- [Changed] Phalanx list sorted by coordinates<br>- [Fixed] OGame V13 compatibility (should still work on V12)<br>- [Fixed] Lifeform researches are now auto-injected into the simulator when you open a PTRE spy report link (from Discord / Website)<div><hr></div><div class=\"ptreSubTitle\">0.15.1 (2026-04-05)</div>- [Changed] Add pop-up button legend<br>- [Fixed] Disable galaxy pop-up button when no Team Key<div class=\"ptreSubTitle\">0.15.0 (2026-03-29)</div>- [Added] Ingame notes menu<br>- [Added] Improve Phalanx update (all at once)<br>- [Added] Move galaxy pop-up feature from Beta to release<br>- [Added] Setting to disable galaxy pop-up<br>- [Added] Tampermonkey Keys management menu<br>- [Changed] Refacto menus and design<br>- [Fixed] Galaxy pop-up conflict with OGLight<div><hr></div><div class=\"ptreSubTitle\">0.14.3 (2026-03-25)</div>- [Fixed] Add openuserjs.org to connect list<div class=\"ptreSubTitle\">0.14.2 (2026-03-22)</div>- [Added] In-memory cache during galaxy browsing<br>- [Added] Little alert when Team Key is missing or EasyPTRE is not up-to-date<br>- [Fixed] Timestamp management<br>- [Fixed] Several code cleaning and optimizations<div class=\"ptreSubTitle\">0.14.0 (2026-01-13)</div>- [Changed] Global code refacto and polish<div><hr></div><div class=\"ptreSubTitle\">0.13.3 (2026-01-13)</div>- [Fixed] Several bugfix and polish<div class=\"ptreSubTitle\">0.13.0 (2026-01-07)</div>- [Added] Sync galaxy events and recent targets from PTRE<br>- [Added] Highlight galaxy events and targets in galaxy view (beta)<br>- [Added] Improve galaxy pop-up (beta)<br>- [Added] Send debris fields alongside activities<br>- [Changed] Improve galaxy info storage<div><hr></div><div class=\"ptreSubTitle\">0.12.2 (2026-01-03)</div>- [Added] Ingame shared notes, linked to targets (beta)<div class=\"ptreSubTitle\">0.12.0 (2026-01-02)</div>- [Added] Improve galaxy view with recent targets highlighting and ranks (beta)<br>- [Added] Do Not Probe feature (beta)<br>- [Added] Setting: Toggle events on Overview page<br>- [Added] Setting: Miner mode (if you want to help your Team without every UX improvements)<br>- [Added] Setting: Beta mode (to get Tech Preview features in advance)<br>- [Added] Logs system (for debug)<br>- [Changed] Refacto targets display<br>- [Changed] A lot of background improvements<div><hr></div><div class=\"ptreSubTitle\">0.11.4 (2025-10-21)</div>- [Fixed] Phalanx purge and update<div class=\"ptreSubTitle\">0.11.3 (2025-10-20)</div>- [Added] Manual update procedure<br>- [Changed] Improve update visibility<div class=\"ptreSubTitle\">0.11.2 (2024-11-10)</div>- [Fixed] Galaxy pushs<div class=\"ptreSubTitle\">0.11.1 (2024-10-23)</div>- [Added] Buddies in Friends &amp; Phalanx feature<br>- [Added] Filters in Friends &amp; Phalanx feature<div class=\"ptreSubTitle\">0.11.0 (2024-10-21)</div>- [Added] Friends &amp; Phalanx feature<div><hr></div><div class=\"ptreSubTitle\">0.10.4 (2024-10-19)</div>- [Added] Changelog feature<br>- [Fixed] Some minor CSS issues<div class=\"ptreSubTitle\">0.10.3 (2024-10-18)</div>- [Added] Manage moon ID and relocation related to phalanx sharing<br>- [Changed] Rework global design<div class=\"ptreSubTitle\">0.10.2 (2024-10-17)</div>- [Fixed] Counter-spy timestamp after V12 update<div class=\"ptreSubTitle\">0.10.1 (2024-09-16)</div>- [Added] Allow removing Team Key from settings<div class=\"ptreSubTitle\">0.10.0 (2024-09-09)</div>- [Added] Galaxy events tracking and sharing (same feature as OGL/OGI but for AGR)<br>- [Added] Share Phalanx level with PTRE Team (AGR/OGL/OGI)<br>- [Added] PTRE Toolbar in galaxy view (AGR/OGL/OGI)<br>- [Added] New button to fetch events from Galaxy Event Explorer (AGR/OGL/OGI)<br>- [Added] New button to fetch closest friend Phalanx (AGR/OGL/OGI)<br>- [Added] Save lifeform researches to PTRE in order to send them from website to simulator (AGR/OGL/OGI)<br>- [Changed] Rework buttons and UI<div><hr></div><div class=\"ptreSubTitle\">0.8.0 (2024-06-28)</div>- [Added] Send counter spy messages as activities<br>- [Fixed] AGR spy table customization (following message page rework)<br>- [Fixed] Send spy report button in message page (following message page rework)<div><hr></div><div class=\"ptreSubTitle\">0.7.6 (2024-01-09)</div>- [Added] Import AGR custom lists to PTRE tracking list (in addition of basic lists)<br>- [Changed] Improve notification system (keep 5 sec history)<div class=\"ptreSubTitle\">0.7.5 (2023-12-25)</div>- [Added] Display target top fleet directly into EasyPTRE panel<br>- [Added] Help menu<div class=\"ptreSubTitle\">0.7.4 (2023-11-30)</div>- [Added] Sync AGR/PTRE targets list with teammates via PTRE (non-mandatory)<br>- [Added] Private targets list management system (in order to not share)<br>- [Added] Debug mode option<br>- [Added] Script will check, once a day, for updates and display a label<br>- [Fixed] Pushing activities when refreshing same system<br>- [Fixed] Remove AGR &quot;Traders&quot; from targets lists (&quot;Friends&quot; were already removed)<br>- [Fixed] Galaxy page detection (depending on from where player clicks)<br>- [Fixed] Add scrollbar to targets list<br>- [Fixed] Move EasyPTRE panel to right side in order to not overlap with AGR";
+const ptreChangelogHTML = "<div class=\"ptreSubTitle\">Unreleased (next version)</div>- [Added] TM Keys menu: export the configuration (settings, Team Key, sync dates) of one or every universe to a file, and import it back<br>- [Added] TM Keys menu: current universe configuration is displayed (value and default value of each setting)<br>- [Added] Logs menu: logs of every universes can be displayed, and exported to a file<br>- [Changed] Configuration of each universe is now stored in a single key (<code>ptre-&lt;country&gt;-&lt;universe&gt;-Config</code>). It is migrated automatically the first time each universe is played with this version<br>- [Changed] Keys of removed features are deleted<br>- [Changed] Logs menu moved after Updates menu, logs are no longer displayed in TM Keys menu<div><hr></div><div class=\"ptreSubTitle\">0.21.1 (2026-11-25)</div>- [Changed] Galaxy toolbar: more compact, stats on their own line, pop-up legend displayed on hover or click<br>- [Fixed] OGInfinity was sometimes detected too late on the galaxy page: activities and galaxy events were sent by both EasyPTRE and OGI<div class=\"ptreSubTitle\">0.21.0 (2026-11-22)</div>- [Changed] Redesigned EasyPTRE panel: cleaner layout, adapts to small screens, can be moved (drag the title, double-click to reset), closes with Escape<br>- [Changed] New notifications: colored by type (success, warning, error), can be closed, stay displayed while hovered<br>- [Changed] Galaxy toolbar, galaxy pop-up and Orion pop-up redesigned with the same look<div><hr></div><div class=\"ptreSubTitle\">0.20.0 (2026-11-22)</div>- [Added] Inactive universes are automatically cleaned: galaxy data after 7 days of inactivity, every key (except Team Key) after 1 year<br>- [Added] TM Keys menu: option to also delete the Team Key when purging a universe<br>- [Added] Changelog is now available on <a href=\"https://github.com/ogame-paye-ton-re/easyptre/blob/master/CHANGELOG.md\" target=\"_blank\">GitHub</a><br>- [Changed] All calls to PTRE now use a single HTTP client: an error message is displayed instead of an endless &quot;Loading...&quot; when PTRE cannot be reached<br>- [Changed] Galaxy storage is written after 2 seconds of inactivity instead of after each system<br>- [Changed] Live check is paused while the OGame tab is hidden<br>- [Changed] Notifications: each message is removed independently<br>- [Removed] jQuery library<br>- [Removed] OGame V12 compatibility code<div><hr></div><div class=\"ptreSubTitle\">0.19.1 (2026-11-06)</div>- [Fixed] Orion: PTRE button moved to the lithium cost cell on scanner page<div class=\"ptreSubTitle\">0.19.0 (2026-11-06)</div>- [Added] Orion: PTRE button on scanner and missions anomalies, showing players of the system and the military top X within Y systems (settings)<div><hr></div><div class=\"ptreSubTitle\">0.18.1 (2026-11-05)</div>- [Fixed] Lifeform researches not saved anymore from fleet page (OGame changed the fleet API tooltip format)<div class=\"ptreSubTitle\">0.18.0 (2026-08-06)</div>- [Added] Integrate Fight Events module from <a href=\"https://www.expedetector.eu\" target=\"_blank\">Expedetector.eu</a><div><hr></div><div class=\"ptreSubTitle\">0.17.1 (2026-08-06)</div>- [Fixed] Missing menu reload for GEE and F&amp;P<div class=\"ptreSubTitle\">0.17.0 (2026-08-02)</div>- [Added] Full rework of the Galaxy Events Explorer (GEE)<br>- [Changed] Integrate Friends &amp; Phalanx to main menu<br>- [Changed] Rework menu icons<div><hr></div><div class=\"ptreSubTitle\">0.16.0 (2026-07-28)</div>- [Changed] Phalanx list sorted by coordinates<br>- [Fixed] OGame V13 compatibility (should still work on V12)<br>- [Fixed] Lifeform researches are now auto-injected into the simulator when you open a PTRE spy report link (from Discord / Website)<div><hr></div><div class=\"ptreSubTitle\">0.15.1 (2026-04-05)</div>- [Changed] Add pop-up button legend<br>- [Fixed] Disable galaxy pop-up button when no Team Key<div class=\"ptreSubTitle\">0.15.0 (2026-03-29)</div>- [Added] Ingame notes menu<br>- [Added] Improve Phalanx update (all at once)<br>- [Added] Move galaxy pop-up feature from Beta to release<br>- [Added] Setting to disable galaxy pop-up<br>- [Added] Tampermonkey Keys management menu<br>- [Changed] Refacto menus and design<br>- [Fixed] Galaxy pop-up conflict with OGLight<div><hr></div><div class=\"ptreSubTitle\">0.14.3 (2026-03-25)</div>- [Fixed] Add openuserjs.org to connect list<div class=\"ptreSubTitle\">0.14.2 (2026-03-22)</div>- [Added] In-memory cache during galaxy browsing<br>- [Added] Little alert when Team Key is missing or EasyPTRE is not up-to-date<br>- [Fixed] Timestamp management<br>- [Fixed] Several code cleaning and optimizations<div class=\"ptreSubTitle\">0.14.0 (2026-01-13)</div>- [Changed] Global code refacto and polish<div><hr></div><div class=\"ptreSubTitle\">0.13.3 (2026-01-13)</div>- [Fixed] Several bugfix and polish<div class=\"ptreSubTitle\">0.13.0 (2026-01-07)</div>- [Added] Sync galaxy events and recent targets from PTRE<br>- [Added] Highlight galaxy events and targets in galaxy view (beta)<br>- [Added] Improve galaxy pop-up (beta)<br>- [Added] Send debris fields alongside activities<br>- [Changed] Improve galaxy info storage<div><hr></div><div class=\"ptreSubTitle\">0.12.2 (2026-01-03)</div>- [Added] Ingame shared notes, linked to targets (beta)<div class=\"ptreSubTitle\">0.12.0 (2026-01-02)</div>- [Added] Improve galaxy view with recent targets highlighting and ranks (beta)<br>- [Added] Do Not Probe feature (beta)<br>- [Added] Setting: Toggle events on Overview page<br>- [Added] Setting: Miner mode (if you want to help your Team without every UX improvements)<br>- [Added] Setting: Beta mode (to get Tech Preview features in advance)<br>- [Added] Logs system (for debug)<br>- [Changed] Refacto targets display<br>- [Changed] A lot of background improvements<div><hr></div><div class=\"ptreSubTitle\">0.11.4 (2025-10-21)</div>- [Fixed] Phalanx purge and update<div class=\"ptreSubTitle\">0.11.3 (2025-10-20)</div>- [Added] Manual update procedure<br>- [Changed] Improve update visibility<div class=\"ptreSubTitle\">0.11.2 (2024-11-10)</div>- [Fixed] Galaxy pushs<div class=\"ptreSubTitle\">0.11.1 (2024-10-23)</div>- [Added] Buddies in Friends &amp; Phalanx feature<br>- [Added] Filters in Friends &amp; Phalanx feature<div class=\"ptreSubTitle\">0.11.0 (2024-10-21)</div>- [Added] Friends &amp; Phalanx feature<div><hr></div><div class=\"ptreSubTitle\">0.10.4 (2024-10-19)</div>- [Added] Changelog feature<br>- [Fixed] Some minor CSS issues<div class=\"ptreSubTitle\">0.10.3 (2024-10-18)</div>- [Added] Manage moon ID and relocation related to phalanx sharing<br>- [Changed] Rework global design<div class=\"ptreSubTitle\">0.10.2 (2024-10-17)</div>- [Fixed] Counter-spy timestamp after V12 update<div class=\"ptreSubTitle\">0.10.1 (2024-09-16)</div>- [Added] Allow removing Team Key from settings<div class=\"ptreSubTitle\">0.10.0 (2024-09-09)</div>- [Added] Galaxy events tracking and sharing (same feature as OGL/OGI but for AGR)<br>- [Added] Share Phalanx level with PTRE Team (AGR/OGL/OGI)<br>- [Added] PTRE Toolbar in galaxy view (AGR/OGL/OGI)<br>- [Added] New button to fetch events from Galaxy Event Explorer (AGR/OGL/OGI)<br>- [Added] New button to fetch closest friend Phalanx (AGR/OGL/OGI)<br>- [Added] Save lifeform researches to PTRE in order to send them from website to simulator (AGR/OGL/OGI)<br>- [Changed] Rework buttons and UI<div><hr></div><div class=\"ptreSubTitle\">0.8.0 (2024-06-28)</div>- [Added] Send counter spy messages as activities<br>- [Fixed] AGR spy table customization (following message page rework)<br>- [Fixed] Send spy report button in message page (following message page rework)<div><hr></div><div class=\"ptreSubTitle\">0.7.6 (2024-01-09)</div>- [Added] Import AGR custom lists to PTRE tracking list (in addition of basic lists)<br>- [Changed] Improve notification system (keep 5 sec history)<div class=\"ptreSubTitle\">0.7.5 (2023-12-25)</div>- [Added] Display target top fleet directly into EasyPTRE panel<br>- [Added] Help menu<div class=\"ptreSubTitle\">0.7.4 (2023-11-30)</div>- [Added] Sync AGR/PTRE targets list with teammates via PTRE (non-mandatory)<br>- [Added] Private targets list management system (in order to not share)<br>- [Added] Debug mode option<br>- [Added] Script will check, once a day, for updates and display a label<br>- [Fixed] Pushing activities when refreshing same system<br>- [Fixed] Remove AGR &quot;Traders&quot; from targets lists (&quot;Friends&quot; were already removed)<br>- [Fixed] Galaxy page detection (depending on from where player clicks)<br>- [Fixed] Add scrollbar to targets list<br>- [Fixed] Move EasyPTRE panel to right side in order to not overlap with AGR";
 
 // ****************************************
 // INIT
@@ -97,6 +97,7 @@ var ptreSendGalaEvents = true;
 var ptreCheckOGLorOGI = true; // Galaxy: OGL / OGI detection, until a tool (AGR / OGL / OGI) is found
 var ptreDisplayGalaPopup = true;
 var ptreEnableConsoleDebugValue = false;
+var ptreLogsShowAllUniverses = false; // Logs menu: current universe only, or every universes
 
 var ptrePageLoadClientMiliTS = 0; // Client timestamp (en ms)
 var ptrePageLoadServerMiliTS = 0; // Server clock (en ms et TZ dependant)
@@ -2213,12 +2214,12 @@ function getMainPanelNavItems() {
         ['SharedNotes', '&#128221;', 'Shared Notes', displayAllSharedNotes],
         null,
         ['Help', '&#10067;', 'Help', displayHelp],
-        ['Logs', '&#128220;', 'Logs', displayLogs],
         ['ToolsCompatibility', '&#129513;', 'Tools Compat', displayToolsCompatibility],
         ['Changelog', '&#128221;', 'Changelog', displayChangelog],
         null,
         ['Galaxy', '&#128506;', 'Galaxy', displayGalaxyTracking],
         ['Updates', '&#128640;', 'Updates', displayUpdateBox],
+        ['Logs', '&#128220;', 'Logs', displayLogs],
         ['TMKeys', '&#128273;', 'TM Keys', displayTamperMonkeyKeys]
     );
     return items;
@@ -2702,30 +2703,54 @@ function displayToolsCompatibility() {
     document.getElementById('ptreMainContent').innerHTML = content;
 }
 
+// Logs of the current universe, or of every universes (ptreLogsShowAllUniverses)
 function displayLogs() {
     ptreCurrentView = displayLogs;
     setupMainBox('Logs', 'Logs');
 
-    var logsJSON = GM_getValue(ptreLogsList, '');
-    var logsList = [];
-    if (logsJSON != '') {
-        logsList = JSON.parse(logsJSON);
+    const currentUni = country + "-" + universe;
+    const logsJSON = GM_getValue(ptreLogsList, '');
+    var logsList = logsJSON != '' ? JSON.parse(logsJSON) : [];
+    const allCount = logsList.length;
+    if (!ptreLogsShowAllUniverses) {
+        logsList = logsList.filter(elem => elem.uni == currentUni);
     }
     logsList.sort((a, b) => b.ts - a.ts);
-    const rows = logsList.filter(elem => elem.uni == country + "-" + universe).map(function(elem) {
-        return [{html: '<span class="ptreSmall">' + getUnixTSLabel(elem.ts) + '</span>', align: 'center'},
-            {html: '<span class="ptreSmall">' + elem.uni + '</span>', align: 'center'},
-            '<span class="ptreSmall">' + elem.log + '</span>'];
+    const rows = logsList.map(function(elem) {
+        const row = [{html: '<span class="ptreSmall">' + getUnixTSLabel(elem.ts) + '</span>', align: 'center'}];
+        if (ptreLogsShowAllUniverses) {
+            row.push({html: '<span class="ptreSmall' + (elem.uni == currentUni ? ' ptreSuccess' : '') + '">' + elem.uni + '</span>', align: 'center'});
+        }
+        row.push('<span class="ptreSmall">' + elem.log + '</span>');
+        return row;
     });
-    var content = ptreSection('Logs', 'Internal logs only (errors, migrations, etc) for debug purposes if you share it with developer.<br>Logs are kept ' + (ptreLogsRetentionDuration/(24*60*60)) + ' days.<br><br>'
-        + ptreTable(rows, {id: 'logTable', header: ['Date', 'Universe', 'Log'], empty: '<span class="ptreWarning">No logs.</span>'}),
-        ptreButton('purgeLogs', 'PURGE LOGS'));
+    const header = ptreLogsShowAllUniverses ? ['Date', 'Universe', 'Log'] : ['Date', 'Log'];
+
+    var actions = ptreButton('toggleLogsScope', ptreLogsShowAllUniverses ? 'CURRENT UNIVERSE' : 'ALL UNIVERSES (' + allCount + ')');
+    actions += ptreButton('exportLogs', 'EXPORT');
+    if (!ptreLogsShowAllUniverses) {
+        actions += ptreButton('purgeLogs', 'PURGE LOGS');
+    }
+    const title = ptreLogsShowAllUniverses ? 'Logs - all universes' : 'Logs - ' + currentUni;
+    var content = ptreSection(title, 'Internal logs only (errors, migrations, etc) for debug purposes if you share it with developer.<br>'
+        + 'Logs are kept ' + (ptreLogsRetentionDuration/(24*60*60)) + ' days (' + ptreLogsMaxEntries + ' entries max, all universes). Export contains the logs of every universes.<br><br>'
+        + ptreTable(rows, {id: 'logTable', header: header, empty: '<span class="ptreWarning">No logs.</span>'}),
+        actions);
 
     document.getElementById('ptreMainContent').innerHTML = content;
-    document.getElementById('purgeLogs').addEventListener("click", function (event) {
-        cleanCurrentUniverseLogs();
+    document.getElementById('toggleLogsScope').addEventListener("click", function (event) {
+        ptreLogsShowAllUniverses = !ptreLogsShowAllUniverses;
         displayLogs();
     });
+    document.getElementById('exportLogs').addEventListener("click", function (event) {
+        exportLogs();
+    });
+    if (document.getElementById('purgeLogs')) {
+        document.getElementById('purgeLogs').addEventListener("click", function (event) {
+            cleanCurrentUniverseLogs();
+            displayLogs();
+        });
+    }
 }
 
 function displayGalaxyTracking() {
@@ -3112,21 +3137,6 @@ function displayTamperMonkeyKeys() {
     content += ptreSection('Current universe configuration (' + country + '-' + universe + ')',
         'Stored in key <span class="ptreSmall">' + escapeHTML(ptreConfig) + '</span>. A value not stored uses its default value.<br><br>'
         + ptreTable(getConfigRows(readStoredConfig()), {header: ['Setting', 'Value', 'Source']}));
-
-    // All logs section
-    var logsJSON = GM_getValue(ptreLogsList, '');
-    var logsList = [];
-    if (logsJSON != '') {
-        logsList = JSON.parse(logsJSON);
-    }
-    logsList.sort((a, b) => b.ts - a.ts);
-    const logRows = logsList.map(elem => [
-        {html: '<span class="ptreSmall">' + getUnixTSLabel(elem.ts) + '</span>', align: 'center'},
-        {html: '<span class="ptreSmall">' + elem.uni + '</span>', align: 'center'},
-        '<span class="ptreSmall">' + elem.log + '</span>',
-    ]);
-    content += ptreSection('All Logs', 'Internal logs for all universes.<br><br>'
-        + ptreTable(logRows, {header: ['Date', 'Universe', 'Log'], empty: '<span class="ptreWarning">No logs.</span>'}));
 
     document.getElementById('ptreMainContent').innerHTML = content;
 
@@ -5060,6 +5070,32 @@ function cleanCurrentUniverseLogs() {
         GM_setValue(ptreLogsList, logsJSON);
         addToLogs('[PURGE] Cleaned logs for ' + country + '-' + universe);
     }
+}
+
+// Exports the logs of every universes, with each universe GC state (no config value, no Team Key)
+function exportLogs() {
+    const logsJSON = GM_getValue(ptreLogsList, '');
+    const logsList = logsJSON != '' ? JSON.parse(logsJSON) : [];
+    logsList.sort((a, b) => b.ts - a.ts);
+    const universes = {};
+    GM_listValues().forEach(function(key) {
+        const match = key.match(/^ptre-([a-z]+-\d+)-(.+)$/);
+        if (match) {
+            if (!universes[match[1]]) {
+                const prefix = 'ptre-' + match[1] + '-';
+                universes[match[1]] = {
+                    keys: 0,
+                    lastGarbageCollection: Number(GM_getValue(prefix + ptreLastGarbageCollectionKeySuffix, 0)),
+                    inactivitySince: Number(GM_getValue(prefix + ptreInactivitySinceKeySuffix, 0)),
+                    configVersion: Number(GM_getValue(prefix + ptreConfigVersionKeySuffix, 1)),
+                };
+            }
+            universes[match[1]].keys++;
+        }
+    });
+    const exportData = {tool: ptreToolName, type: 'logs', version: GM_info.script.version, exportDate: new Date().toISOString(),
+        currentUniverse: country + '-' + universe, currentUnixTS: getCurrentUnixTS(), universes: universes, logs: logsList};
+    downloadJSONFile('easyptre-logs-' + new Date().toISOString().slice(0, 10) + '.json', exportData);
 }
 
 // Garbage collection function

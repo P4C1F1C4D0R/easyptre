@@ -63,6 +63,7 @@ var ptreSendGalaEvents = true;
 var ptreCheckOGLorOGI = true; // Galaxy: OGL / OGI detection, until a tool (AGR / OGL / OGI) is found
 var ptreDisplayGalaPopup = true;
 var ptreEnableConsoleDebugValue = false;
+var ptreLogsShowAllUniverses = false; // Logs menu: current universe only, or every universes
 
 var ptrePageLoadClientMiliTS = 0; // Client timestamp (en ms)
 var ptrePageLoadServerMiliTS = 0; // Server clock (en ms et TZ dependant)

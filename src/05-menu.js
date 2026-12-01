@@ -21,12 +21,12 @@ function getMainPanelNavItems() {
         ['SharedNotes', '&#128221;', 'Shared Notes', displayAllSharedNotes],
         null,
         ['Help', '&#10067;', 'Help', displayHelp],
-        ['Logs', '&#128220;', 'Logs', displayLogs],
         ['ToolsCompatibility', '&#129513;', 'Tools Compat', displayToolsCompatibility],
         ['Changelog', '&#128221;', 'Changelog', displayChangelog],
         null,
         ['Galaxy', '&#128506;', 'Galaxy', displayGalaxyTracking],
         ['Updates', '&#128640;', 'Updates', displayUpdateBox],
+        ['Logs', '&#128220;', 'Logs', displayLogs],
         ['TMKeys', '&#128273;', 'TM Keys', displayTamperMonkeyKeys]
     );
     return items;
@@ -510,30 +510,54 @@ function displayToolsCompatibility() {
     document.getElementById('ptreMainContent').innerHTML = content;
 }
 
+// Logs of the current universe, or of every universes (ptreLogsShowAllUniverses)
 function displayLogs() {
     ptreCurrentView = displayLogs;
     setupMainBox('Logs', 'Logs');
 
-    var logsJSON = GM_getValue(ptreLogsList, '');
-    var logsList = [];
-    if (logsJSON != '') {
-        logsList = JSON.parse(logsJSON);
+    const currentUni = country + "-" + universe;
+    const logsJSON = GM_getValue(ptreLogsList, '');
+    var logsList = logsJSON != '' ? JSON.parse(logsJSON) : [];
+    const allCount = logsList.length;
+    if (!ptreLogsShowAllUniverses) {
+        logsList = logsList.filter(elem => elem.uni == currentUni);
     }
     logsList.sort((a, b) => b.ts - a.ts);
-    const rows = logsList.filter(elem => elem.uni == country + "-" + universe).map(function(elem) {
-        return [{html: '<span class="ptreSmall">' + getUnixTSLabel(elem.ts) + '</span>', align: 'center'},
-            {html: '<span class="ptreSmall">' + elem.uni + '</span>', align: 'center'},
-            '<span class="ptreSmall">' + elem.log + '</span>'];
+    const rows = logsList.map(function(elem) {
+        const row = [{html: '<span class="ptreSmall">' + getUnixTSLabel(elem.ts) + '</span>', align: 'center'}];
+        if (ptreLogsShowAllUniverses) {
+            row.push({html: '<span class="ptreSmall' + (elem.uni == currentUni ? ' ptreSuccess' : '') + '">' + elem.uni + '</span>', align: 'center'});
+        }
+        row.push('<span class="ptreSmall">' + elem.log + '</span>');
+        return row;
     });
-    var content = ptreSection('Logs', 'Internal logs only (errors, migrations, etc) for debug purposes if you share it with developer.<br>Logs are kept ' + (ptreLogsRetentionDuration/(24*60*60)) + ' days.<br><br>'
-        + ptreTable(rows, {id: 'logTable', header: ['Date', 'Universe', 'Log'], empty: '<span class="ptreWarning">No logs.</span>'}),
-        ptreButton('purgeLogs', 'PURGE LOGS'));
+    const header = ptreLogsShowAllUniverses ? ['Date', 'Universe', 'Log'] : ['Date', 'Log'];
+
+    var actions = ptreButton('toggleLogsScope', ptreLogsShowAllUniverses ? 'CURRENT UNIVERSE' : 'ALL UNIVERSES (' + allCount + ')');
+    actions += ptreButton('exportLogs', 'EXPORT');
+    if (!ptreLogsShowAllUniverses) {
+        actions += ptreButton('purgeLogs', 'PURGE LOGS');
+    }
+    const title = ptreLogsShowAllUniverses ? 'Logs - all universes' : 'Logs - ' + currentUni;
+    var content = ptreSection(title, 'Internal logs only (errors, migrations, etc) for debug purposes if you share it with developer.<br>'
+        + 'Logs are kept ' + (ptreLogsRetentionDuration/(24*60*60)) + ' days (' + ptreLogsMaxEntries + ' entries max, all universes). Export contains the logs of every universes.<br><br>'
+        + ptreTable(rows, {id: 'logTable', header: header, empty: '<span class="ptreWarning">No logs.</span>'}),
+        actions);
 
     document.getElementById('ptreMainContent').innerHTML = content;
-    document.getElementById('purgeLogs').addEventListener("click", function (event) {
-        cleanCurrentUniverseLogs();
+    document.getElementById('toggleLogsScope').addEventListener("click", function (event) {
+        ptreLogsShowAllUniverses = !ptreLogsShowAllUniverses;
         displayLogs();
     });
+    document.getElementById('exportLogs').addEventListener("click", function (event) {
+        exportLogs();
+    });
+    if (document.getElementById('purgeLogs')) {
+        document.getElementById('purgeLogs').addEventListener("click", function (event) {
+            cleanCurrentUniverseLogs();
+            displayLogs();
+        });
+    }
 }
 
 function displayGalaxyTracking() {
@@ -920,21 +944,6 @@ function displayTamperMonkeyKeys() {
     content += ptreSection('Current universe configuration (' + country + '-' + universe + ')',
         'Stored in key <span class="ptreSmall">' + escapeHTML(ptreConfig) + '</span>. A value not stored uses its default value.<br><br>'
         + ptreTable(getConfigRows(readStoredConfig()), {header: ['Setting', 'Value', 'Source']}));
-
-    // All logs section
-    var logsJSON = GM_getValue(ptreLogsList, '');
-    var logsList = [];
-    if (logsJSON != '') {
-        logsList = JSON.parse(logsJSON);
-    }
-    logsList.sort((a, b) => b.ts - a.ts);
-    const logRows = logsList.map(elem => [
-        {html: '<span class="ptreSmall">' + getUnixTSLabel(elem.ts) + '</span>', align: 'center'},
-        {html: '<span class="ptreSmall">' + elem.uni + '</span>', align: 'center'},
-        '<span class="ptreSmall">' + elem.log + '</span>',
-    ]);
-    content += ptreSection('All Logs', 'Internal logs for all universes.<br><br>'
-        + ptreTable(logRows, {header: ['Date', 'Universe', 'Log'], empty: '<span class="ptreWarning">No logs.</span>'}));
 
     document.getElementById('ptreMainContent').innerHTML = content;
 

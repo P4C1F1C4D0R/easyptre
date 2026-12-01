@@ -12,10 +12,12 @@ This file is also displayed ingame (EasyPTRE menu > Changelog): it is converted 
 ### Added
 - TM Keys menu: export the configuration (settings, Team Key, sync dates) of one or every universe to a file, and import it back
 - TM Keys menu: current universe configuration is displayed (value and default value of each setting)
+- Logs menu: logs of every universes can be displayed, and exported to a file
 
 ### Changed
 - Configuration of each universe is now stored in a single key (`ptre-<country>-<universe>-Config`). It is migrated automatically the first time each universe is played with this version
 - Keys of removed features are deleted
+- Logs menu moved after Updates menu, logs are no longer displayed in TM Keys menu
 
 ## [0.21.1] - 2026-11-25
 
