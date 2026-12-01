@@ -318,26 +318,6 @@ function runGarbageCollection() {
     }
 
     // ----------------------------------------
-    // Timestamps (current universe): fix values set in the future
-    // ----------------------------------------
-    // Check lastGlobalSync IG TS
-    const lastGlobalSyncTemp = getConfig('lastGlobalSync');
-    if (lastGlobalSyncTemp != 0) {
-        if (lastGlobalSyncTemp > currentTime) {
-            setConfig('lastGlobalSync', currentTime);
-            addToLogs("[GC] Fixed bad IG TS lastGlobalSync (L:" + lastGlobalSyncTemp + ' / C:' + currentTime + ')');
-        }
-    }
-    // Check ptreLastAvailableVersionRefresh (after migrating to UNIX TS)
-    const lastAvailableVersionRefreshTemp = GM_getValue(ptreLastAvailableVersionRefresh, 0);
-    if (lastAvailableVersionRefreshTemp != 0) {
-        if (lastAvailableVersionRefreshTemp > currentUnixTS) {
-            GM_setValue(ptreLastAvailableVersionRefresh, currentUnixTS);
-            addToLogs("[GC] Fixed bad Unix TS ptreLastAvailableVersionRefresh (L:" + lastAvailableVersionRefreshTemp + ' / C:' + currentUnixTS + ')');
-        }
-    }
-
-    // ----------------------------------------
     // Config (current universe): old keys written after the Config v2 migration
     // (by a tab still running an older EasyPTRE version) are useless
     // ----------------------------------------

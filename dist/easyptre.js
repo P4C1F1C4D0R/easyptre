@@ -26,7 +26,7 @@
 // ==/UserScript==
 
 // ****************************************
-// Build date: mar. 01 déc. 2026 16:27:19 CET
+// Build date: mar. 01 déc. 2026 17:00:38 CET
 // ****************************************
 
 // Generated from CHANGELOG.md by scripts/changelog-to-html.js
@@ -5083,26 +5083,6 @@ function runGarbageCollection() {
         logsList.splice(0, logsList.length, ...logsList.filter(item => item.ts >= minTs));
         logsJSON = JSON.stringify(logsList);
         GM_setValue(ptreLogsList, logsJSON);
-    }
-
-    // ----------------------------------------
-    // Timestamps (current universe): fix values set in the future
-    // ----------------------------------------
-    // Check lastGlobalSync IG TS
-    const lastGlobalSyncTemp = getConfig('lastGlobalSync');
-    if (lastGlobalSyncTemp != 0) {
-        if (lastGlobalSyncTemp > currentTime) {
-            setConfig('lastGlobalSync', currentTime);
-            addToLogs("[GC] Fixed bad IG TS lastGlobalSync (L:" + lastGlobalSyncTemp + ' / C:' + currentTime + ')');
-        }
-    }
-    // Check ptreLastAvailableVersionRefresh (after migrating to UNIX TS)
-    const lastAvailableVersionRefreshTemp = GM_getValue(ptreLastAvailableVersionRefresh, 0);
-    if (lastAvailableVersionRefreshTemp != 0) {
-        if (lastAvailableVersionRefreshTemp > currentUnixTS) {
-            GM_setValue(ptreLastAvailableVersionRefresh, currentUnixTS);
-            addToLogs("[GC] Fixed bad Unix TS ptreLastAvailableVersionRefresh (L:" + lastAvailableVersionRefreshTemp + ' / C:' + currentUnixTS + ')');
-        }
     }
 
     // ----------------------------------------
