@@ -19,6 +19,9 @@ This file is also displayed ingame (EasyPTRE menu > Changelog): it is converted 
 - Keys of removed features are deleted
 - Logs menu moved after Updates menu, logs are no longer displayed in TM Keys menu
 
+### Fixed
+- Orion: PTRE button was also displayed on our own coords on missions tab, it is now only displayed on the anomaly coords
+
 ## [0.21.1] - 2026-11-25
 
 ### Changed

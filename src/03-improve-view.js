@@ -335,7 +335,13 @@ function improvePageOrion() {
                 links.push(link);
             }
         });
-        document.querySelectorAll('.anomalyMission a.nodeCoords').forEach(link => links.push(link));
+        // Missions tab: only the target cell (the one with the mission name), not our origin coords
+        document.querySelectorAll('.anomalyMission .routeLabelCell').forEach(cell => {
+            const link = cell.querySelector('a.nodeCoords');
+            if (link && cell.querySelector('.missionNameCompact')) {
+                links.push(link);
+            }
+        });
         return links;
     };
 
