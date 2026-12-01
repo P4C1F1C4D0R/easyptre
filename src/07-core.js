@@ -101,7 +101,7 @@ function improveGalaxyTable() {
         }
     }
 
-    var ptreStoredTK = GM_getValue(ptreTeamKey, '');
+    var ptreStoredTK = getConfig('teamKey');
     // Get players to highlight
     var highlightedPlayersList = GM_getValue(ptreHighlightedPlayers, {});
     // Get positions to highlight
@@ -405,27 +405,27 @@ Last Update:
 function updateLiveCheckConfig(coolddown, last_update = -1) {
     // 0 to disable
     if (Number(coolddown) == 0 || Number(coolddown) >= 60) {
-        GM_setValue(ptreCheckForUpdateCooldown, Number(coolddown));
+        setConfig('checkForUpdateCooldown', Number(coolddown));
         consoleDebug('[LIVE] Updated Check Cooldown to ' + coolddown);
     }
     if (Number(last_update) >= 0) {
-        GM_setValue(ptreCurrentBackendUpdateTS, Number(last_update));
+        setConfig('currentBackendUpdateTS', Number(last_update));
         consoleDebug('[LIVE] Updated Backend TS to ' + last_update);
     }
 }
 
 // Ask PTRE if new data are available
 function checkForPTREUpdate() {
-    const TKey = GM_getValue(ptreTeamKey, '');
+    const TKey = getConfig('teamKey');
     if (TKey != '') {
         const currentTime = getIGCurrentTS();
-        if (currentTime > GM_getValue(ptreLastUpdateCheck, 0) + 60) {// Safety to avoid spamming
+        if (currentTime > getConfig('lastUpdateCheck') + 60) {// Safety to avoid spamming
             consoleDebug("[LIVE] Checking for Updates...");
             ptreRequest(urlcheckForPTREUpdate, {params: {
                 team_key: TKey,
-                current_ts: GM_getValue(ptreCurrentBackendUpdateTS, 0),
-                cooldown: GM_getValue(ptreCheckForUpdateCooldown, 0),
-                galaxy_api_update_timestamp: GM_getValue(ptreGalaxyAPIUpdateIGTS, 0)
+                current_ts: getConfig('currentBackendUpdateTS'),
+                cooldown: getConfig('checkForUpdateCooldown'),
+                galaxy_api_update_timestamp: getConfig('galaxyAPIUpdateIGTS')
             }})
                 .then(function(reponseDecode) {
                     if (reponseDecode.code == 1) {
@@ -445,7 +445,7 @@ function checkForPTREUpdate() {
                 .catch(function() {
                     // Already logged by ptreRequest, next check will retry
                 });
-            GM_setValue(ptreLastUpdateCheck, currentTime);
+            setConfig('lastUpdateCheck', currentTime);
         }
     }
 }
@@ -458,12 +458,12 @@ var _autoCheckScheduled = false;
 function runAutoCheckForPTREUpdate() {
     _autoCheckScheduled = false;
     const currentTime = getIGCurrentTS();
-    const cooldown = Number(GM_getValue(ptreCheckForUpdateCooldown, 0));
+    const cooldown = Number(getConfig('checkForUpdateCooldown'));
     // If Auto-Check is enabled
     if (cooldown > 0) {
         // Should we check?
         // No check while tab is hidden (next check within 10 sec when tab is displayed again)
-        if (!document.hidden && currentTime > (Math.floor(Number(GM_getValue(ptreLastUpdateCheck, 0)) + cooldown))) {
+        if (!document.hidden && currentTime > (Math.floor(Number(getConfig('lastUpdateCheck')) + cooldown))) {
             consoleDebug("[LIVE] Need to Check For Updates");
             checkForPTREUpdate();
         }
@@ -481,7 +481,7 @@ async function globalPTRESync(mode = "auto") {
     const startMiliTS = Date.now();
     const currentTime = getIGCurrentTS();
 
-    if (currentTime < Number(GM_getValue(ptreLastGlobalSync, 0)) + 60) {
+    if (currentTime < getConfig('lastGlobalSync') + 60) {
         consoleDebug("[SYNC] Global sync skipped (60-sec cooldown)");
         updateHtmlById("ptreLastDataSyncMessageField", "Global sync skipped (60-sec cooldown)");
         updateHtmlById("ptreLastTargetsSyncMessageField", "Global sync skipped (60-sec cooldown)");
@@ -497,7 +497,7 @@ async function globalPTRESync(mode = "auto") {
 
     syncDataWithPTRE(mode);
 
-    GM_setValue(ptreLastGlobalSync, currentTime);
+    setConfig('lastGlobalSync', currentTime);
     updateHtmlById("ptreLastGlobalSyncField", getLastUpdateLabel(currentTime));
     var tempDuration = Date.now() - startMiliTS;
     addToLogs("[SYNC] Global Sync (Mode: " + mode + ". Duration: " + round(tempDuration) + " ms)");

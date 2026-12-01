@@ -37,7 +37,7 @@ function getMainPanelNavItems() {
 function setupMainBox(title, navKey) {
     if (!document.getElementById('ptreMainWrapper')) {
         var defaultMessageDivInPanel = "";
-        if (!isValidTeamKey(GM_getValue(ptreTeamKey, ''))) {
+        if (!isValidTeamKey(getConfig('teamKey'))) {
             defaultMessageDivInPanel = ptreMissingTKMessage;
         }
         const navItems = getMainPanelNavItems();
@@ -178,7 +178,7 @@ function displaySettings() {
     ptreCurrentView = displaySettings;
     setupMainBox('EasyPTRE Settings', 'Settings');
 
-    var ptreStoredTK = GM_getValue(ptreTeamKey, '');
+    var ptreStoredTK = getConfig('teamKey');
 
     // Check if AGR is enabled
     var isAGROn = false;
@@ -187,14 +187,18 @@ function displaySettings() {
     }
 
     // Get every settings
-    var improveAGRTableOn = (GM_getValue(ptreImproveAGRSpyTable, 'true') == 'true' ? 'checked' : '');
-    var buddiesOn = (GM_getValue(ptreAddBuddiesToFriendsAndPhalanx, 'true') == 'true' ? 'checked' : '');
-    var galaxyPopupOn = (GM_getValue(ptreEnableGalaxyPopup, 'true') == 'true' ? 'checked' : '');
-    var toogleEventsOn = (GM_getValue(ptreToogleEventsOverview, 'false') == 'true' ? 'checked' : '');
-    var BetaModeOn = (GM_getValue(ptreEnableBetaMode, 'false') == 'true' ? 'checked' : '');
-    var MinerModeOn = (GM_getValue(ptreEnableMinerMode, 'false') == 'true' ? 'checked' : '');
-    var debugMode = (GM_getValue(ptreEnableConsoleDebug, 'false') == 'true' ? 'checked' : '');
+    var improveAGRTableOn = (getConfig('improveAGRSpyTable') ? 'checked' : '');
+    var buddiesOn = (getConfig('addBuddiesToFriendsAndPhalanx') ? 'checked' : '');
+    var galaxyPopupOn = (getConfig('enableGalaxyPopup') ? 'checked' : '');
+    var toogleEventsOn = (getConfig('toggleEventsOverview') ? 'checked' : '');
+    var BetaModeOn = (getConfig('enableBetaMode') ? 'checked' : '');
+    var MinerModeOn = (getConfig('enableMinerMode') ? 'checked' : '');
+    var debugMode = (getConfig('enableConsoleDebug') ? 'checked' : '');
 
+    const configLabel = name => getConfigField(name).label + ':';
+    const configRange = name => getConfigField(name).min + '-' + getConfigField(name).max;
+    const configNumberInput = (id, name) => '<input id="' + id + '" type="number" min="' + getConfigField(name).min + '" max="' + getConfigField(name).max
+        + '" style="width:60px;" value="' + getConfig(name) + '" />';
     const checkbox = (id, checked, extra = '') => '<input id="' + id + '" type="checkbox" ' + checked + extra + ' />';
     const small = (text, className = '') => '<span class="ptreSmall' + (className ? ' ' + className : '') + '">' + text + '</span>';
 
@@ -205,45 +209,45 @@ function displaySettings() {
     } else if (!isValidTeamKey(ptreStoredTK)) {
         tkDescription = '<span class="ptreError">Invalid PTRE TEAM KEY</span><br>' + small('Looks like: TM-????-????-????-????', 'ptreError');
     } else {
-        tkDescription = 'Team Name: ' + small(GM_getValue(ptreTeamName, '???'), 'ptreSuccess');
+        tkDescription = 'Team Name: ' + small(escapeHTML(getConfig('teamName') || '???'), 'ptreSuccess');
     }
     const teamRows = [
-        {label: 'PTRE Team Key:', description: tkDescription, value: '<input style="width:160px;" type="password" id="ptreTK">'},
+        {label: configLabel('teamKey'), description: tkDescription, value: '<input style="width:160px;" type="password" id="ptreTK">'},
     ];
 
     // Features
     const featureRows = [];
     if (isAGROn) {
-        featureRows.push({label: 'Improve AGR Spy Table:', description: improveAGRTableOn != 'checked' ? small('Recommended: ON.', 'ptreWarning') : '',
+        featureRows.push({label: configLabel('improveAGRSpyTable'), description: improveAGRTableOn != 'checked' ? small('Recommended: ON.', 'ptreWarning') : '',
             value: checkbox('PTREImproveAGRSpyTable', improveAGRTableOn)});
     }
-    featureRows.push({label: 'Add Buddies to Friends & Phalanx feature:',
-        description: 'List is not shared, nor stored by PTRE. <a href="/game/index.php?page=ingame&component=buddies">Update</a>.<br>(Last Refresh: ' + getLastUpdateLabel(GM_getValue(ptreBuddiesListLastRefresh, 0)) + ')'
+    featureRows.push({label: configLabel('addBuddiesToFriendsAndPhalanx'),
+        description: 'List is not shared, nor stored by PTRE. <a href="/game/index.php?page=ingame&component=buddies">Update</a>.<br>(Last Refresh: ' + getLastUpdateLabel(getConfig('buddiesListLastRefresh')) + ')'
             + (buddiesOn != 'checked' ? '<br>' + small('Recommended: ON.', 'ptreWarning') : ''),
         value: checkbox('PTREAddBuddiesToFriendsAndPhalanx', buddiesOn)});
-    featureRows.push({label: 'Enable Galaxy Pop-up:',
+    featureRows.push({label: configLabel('enableGalaxyPopup'),
         description: 'Add a PTRE icon close to players in galaxy view.'
             + (galaxyPopupOn != 'checked' ? '<br>' + small('Recommended: ON.', 'ptreWarning') : '')
             + (MinerModeOn == 'checked' ? '<br>' + small('Disable Miner Mode if you want to enable it.', 'ptreWarning') : ''),
         value: checkbox('PTREToogleGalaxyPopup', galaxyPopupOn, MinerModeOn == 'checked' ? ' disabled' : '')});
-    featureRows.push({label: 'Toogle Events on Overview Page:', description: 'Works well with option "Always show events" set to "Hide".',
+    featureRows.push({label: configLabel('toggleEventsOverview'), description: 'Works well with option "Always show events" set to "Hide".',
         value: checkbox('PTREToogleEventOnOverviewPage', toogleEventsOn)});
 
     // Orion
     const orionRows = [
-        {label: 'Orion anomalies - Military top:', description: 'Show players of the universe military top X (1-200).',
-            value: '<input id="PTREOrionMilitaryTop" type="number" min="1" max="200" style="width:60px;" value="' + GM_getValue(ptreOrionMilitaryTop, ptreOrionMilitaryTopDefault) + '" />'},
-        {label: 'Orion anomalies - Systems range:', description: '... located within Y systems around the anomaly (0-50).',
-            value: '<input id="PTREOrionSystemRange" type="number" min="0" max="50" style="width:60px;" value="' + GM_getValue(ptreOrionSystemRange, ptreOrionSystemRangeDefault) + '" />'},
+        {label: configLabel('orionMilitaryTop'), description: 'Show players of the universe military top X (' + configRange('orionMilitaryTop') + ').',
+            value: configNumberInput('PTREOrionMilitaryTop', 'orionMilitaryTop')},
+        {label: configLabel('orionSystemRange'), description: '... located within Y systems around the anomaly (' + configRange('orionSystemRange') + ').',
+            value: configNumberInput('PTREOrionSystemRange', 'orionSystemRange')},
     ];
 
     // Advanced
     const advancedRows = [
-        {label: 'Enable Beta Mode:', description: small('No Beta feature, at the moment. Previous one: Galaxy Pop-up (jan 2026).', 'ptreSuccess'),
+        {label: configLabel('enableBetaMode'), description: small('No Beta feature, at the moment. Previous one: Galaxy Pop-up (jan 2026).', 'ptreSuccess'),
             value: checkbox('PTREToogleBetaMode', BetaModeOn)},
-        {label: 'Enable Debug Mode:', description: 'Displays debug information in the console.',
+        {label: configLabel('enableConsoleDebug'), description: 'Displays debug information in the console.',
             value: checkbox('PTREEnableConsoleDebug', debugMode)},
-        {label: 'Enable Miner Mode:',
+        {label: configLabel('enableMinerMode'),
             description: 'If you do not want every UX improvements, but you still want to help your Team.<br>This will disable some active features (Galaxy Toolbar, Galaxy pop-up).'
                 + (MinerModeOn == 'checked' ? '<br>' + small('Recommended: OFF.', 'ptreWarning') : ''),
             value: checkbox('PTREToogleMinerMode', MinerModeOn)},
@@ -320,20 +324,20 @@ function displayOverview() {
     });
     const count = value => '<span class="ptreSuccess">' + value + '</span>';
     const teamRows = [
-        {label: 'Team Name:', description: '<a href="https://ptre.chez.gg/" target="_blank">Manage Team on ptre.chez.gg</a>', value: count(GM_getValue(ptreTeamName, '???'))},
-        {label: 'Phalanx:', description: 'Last Update: <span id="ptreEmpireMoonLastRefreshField">' + getLastUpdateLabel(GM_getValue(ptreEmpireMoonLastRefresh, 0)) + '</span>', value: count(phalanxCountTotal)},
+        {label: 'Team Name:', description: '<a href="https://ptre.chez.gg/" target="_blank">Manage Team on ptre.chez.gg</a>', value: count(escapeHTML(getConfig('teamName') || '???'))},
+        {label: 'Phalanx:', description: 'Last Update: <span id="ptreEmpireMoonLastRefreshField">' + getLastUpdateLabel(getConfig('empireMoonLastRefresh')) + '</span>', value: count(phalanxCountTotal)},
         {label: 'Hot Targets list:', description: 'Recent spy reports', value: count(hotCount)},
         {label: 'Galaxy Events:', description: 'Changes non-listed in public API but detected by your Team', value: count(galaEventsCount)},
         {label: 'Do Not Probe list:', description: 'Added via galaxy', value: count(dnpCount)},
     ];
     const syncRows = [
-        {label: 'Last Global Sync:', description: 'All data synchronized', value: '<span id="ptreLastGlobalSyncField">' + getLastUpdateLabel(GM_getValue(ptreLastGlobalSync, 0)) + '</span>'},
+        {label: 'Last Global Sync:', description: 'All data synchronized', value: '<span id="ptreLastGlobalSyncField">' + getLastUpdateLabel(getConfig('lastGlobalSync')) + '</span>'},
         {label: 'Last Data Sync:', description: 'Phalanx, Hot Spy reports, Do Not Probe list, Galaxy events<br><span id="ptreLastDataSyncMessageField" class="ptreWarning"></span>',
-            value: '<span id="ptreLastDataSyncField">' + getLastUpdateLabel(GM_getValue(ptreLastDataSync, 0)) + '</span>'},
+            value: '<span id="ptreLastDataSyncField">' + getLastUpdateLabel(getConfig('lastSharedDataSync')) + '</span>'},
         {label: 'Last Targets Sync:', description: 'Targets list<br><span id="ptreLastTargetsSyncMessageField" class="ptreWarning"></span>',
-            value: '<span id="ptreLastTargetsSyncField">' + getLastUpdateLabel(GM_getValue(ptreLastTargetsSync, 0)) + '</span>'},
+            value: '<span id="ptreLastTargetsSyncField">' + getLastUpdateLabel(getConfig('lastTargetsSync')) + '</span>'},
         {label: 'Lifeforms researchs update:', description: '<a href="/game/index.php?page=ingame&component=fleetdispatch">Fleet menu to update</a>. Synced to <a href="https://ptre.chez.gg/?page=lifeforms_researchs" target="_blank">PTRE Lifeforms Researchs</a>',
-            value: '<span id="ptreLastTechnosRefreshField">' + getLastUpdateLabel(GM_getValue(ptreLastTechnosRefresh, 0)) + '</span>'},
+            value: '<span id="ptreLastTechnosRefreshField">' + getLastUpdateLabel(getConfig('lastTechnosRefresh')) + '</span>'},
     ];
     const toolRows = [
         {label: 'Detected tool:', description: 'Other tools running', value: toolComment || '-'},
@@ -384,7 +388,7 @@ function displayOverview() {
     }
 
     // Global Sync
-    if (currentTime > (GM_getValue(ptreLastGlobalSync, 0) + 15*60)) {
+    if (currentTime > (getConfig('lastGlobalSync') + 15*60)) {
         setTimeout(globalPTRESync, 1000);
     }
 
@@ -398,50 +402,32 @@ function displayOverview() {
 }
 
 function savePTRESettings() {
-    // General settings
+    const settings = {
+        enableConsoleDebug: document.getElementById('PTREEnableConsoleDebug').checked,
+        addBuddiesToFriendsAndPhalanx: document.getElementById('PTREAddBuddiesToFriendsAndPhalanx').checked,
+        toggleEventsOverview: document.getElementById('PTREToogleEventOnOverviewPage').checked,
+        enableBetaMode: document.getElementById('PTREToogleBetaMode').checked,
+    };
     if (isAGREnabled()) {
-        // Update AGR settings
-        GM_setValue(ptreImproveAGRSpyTable, document.getElementById('PTREImproveAGRSpyTable').checked + '');
+        settings.improveAGRSpyTable = document.getElementById('PTREImproveAGRSpyTable').checked;
     }
-    // Update Console Debug Mode
-    GM_setValue(ptreEnableConsoleDebug, document.getElementById('PTREEnableConsoleDebug').checked + '');
-    // Save Buddies status
-    GM_setValue(ptreAddBuddiesToFriendsAndPhalanx, document.getElementById('PTREAddBuddiesToFriendsAndPhalanx').checked + '');
-    // Update Toggle Events on Overview page
-    GM_setValue(ptreToogleEventsOverview, document.getElementById('PTREToogleEventOnOverviewPage').checked + '');
-    // Orion settings (invalid input falls back to default)
+    // Orion settings (invalid input falls back to default, out of range values are clamped)
     const orionTop = parseInt(document.getElementById('PTREOrionMilitaryTop').value);
-    GM_setValue(ptreOrionMilitaryTop, isNaN(orionTop) ? ptreOrionMilitaryTopDefault : Math.max(1, Math.min(200, orionTop)));
+    settings.orionMilitaryTop = isNaN(orionTop) ? getConfigField('orionMilitaryTop').default : orionTop;
     const orionRange = parseInt(document.getElementById('PTREOrionSystemRange').value);
-    GM_setValue(ptreOrionSystemRange, isNaN(orionRange) ? ptreOrionSystemRangeDefault : Math.max(0, Math.min(50, orionRange)));
+    settings.orionSystemRange = isNaN(orionRange) ? getConfigField('orionSystemRange').default : orionRange;
 
     // Manage imcompatible settings
-    // This setting overwrites some other settings
-    var galaxyPopupMode = document.getElementById('PTREToogleGalaxyPopup').checked + '';
-    var minerMode = document.getElementById('PTREToogleMinerMode').checked + '';
-    //console.log('Popup mode: ' + galaxyPopupMode);
-    //console.log('Miner mode: ' + minerMode);
-
-    if (minerMode == 'true') {
-        galaxyPopupMode = 'false';
-    }
-    // Update Galaxy Popup Mode
-    GM_setValue(ptreEnableGalaxyPopup, galaxyPopupMode + '');
-    // Update Miner Mode
-    GM_setValue(ptreEnableMinerMode, minerMode + '');
-
-
-    // Update Beta Mode
-    GM_setValue(ptreEnableBetaMode, document.getElementById('PTREToogleBetaMode').checked + '');
+    // Miner Mode disables Galaxy Pop-up
+    const minerMode = document.getElementById('PTREToogleMinerMode').checked;
+    settings.enableMinerMode = minerMode;
+    settings.enableGalaxyPopup = minerMode ? false : document.getElementById('PTREToogleGalaxyPopup').checked;
 
     // Save PTRE Team Key
     var newTK = document.getElementById('ptreTK').value;
     // Check PTRE Team Key Format
     if (newTK == '' || isValidTeamKey(newTK)) {
-        // If new TK, store it
-        if (newTK != GM_getValue(ptreTeamKey, '')) {
-            GM_setValue(ptreTeamKey, newTK);
-        }
+        settings.teamKey = newTK;
         if (newTK == '') {
             displayMessageInSettings('Team Key removed');
         } else {
@@ -450,7 +436,8 @@ function savePTRESettings() {
     } else {
         displayMessageInSettings('Wrong Team Key Format');
     }
-    addToLogs('[SETTINGS] Saving settings (Miner mode: ' + minerMode + ' | Beta mode: ' + document.getElementById('PTREToogleBetaMode').checked + ')');
+    setConfigs(settings);
+    addToLogs('[SETTINGS] Saving settings (Miner mode: ' + minerMode + ' | Beta mode: ' + settings.enableBetaMode + ')');
     // Update menu image and remove it after few sec
     document.getElementById('ptreMenuImg').src = imgPTRESaveOK;
     setTimeout(function() {document.getElementById('ptreMenuImg').src = imgPTRE;}, ptreMenuImageDisplayTime);
@@ -557,8 +544,8 @@ function displayGalaxyTracking() {
     if (isOGLorOGIEnabled()) {
         details += ptreMessageBlock('warning', 'OGLight or OGInfinity is enabled: EasyPTRE is not managing galaxy pushs.<br>EasyPTRE still get Galaxy events to highlight updated positions.');
     }
-    details += 'Storage Version: ' + GM_getValue(ptreGalaxyStorageVersion, 2) + ' | Retention: ' + ptreGalaxyStorageRetention + ' days<br>';
-    details += 'Last Public API Update: ' + getLastUpdateLabel(GM_getValue(ptreGalaxyAPIUpdateIGTS, 0)) + '<br><br>';
+    details += 'Retention: ' + ptreGalaxyStorageRetention + ' days<br>';
+    details += 'Last Public API Update: ' + getLastUpdateLabel(getConfig('galaxyAPIUpdateIGTS')) + '<br><br>';
 
     const allGalaxyKeys = GM_listValues().filter(key => key.includes(ptreGalaxyData)).sort();
     const rows = allGalaxyKeys.map(function(key) {
@@ -763,7 +750,7 @@ function displaySharedData() {
     var phalanxColumn = ptreTable(phalanxRows, {header: ['Coords', 'Level'], empty: '<span class="ptreWarning">No phalanx</span>'});
     phalanxColumn += 'Total: ' + phalanxList.length + ' phalanx<br><span class="ptreSmall">Empty: ' + missingPhalanx + '</span><br><br>';
     phalanxColumn += '<a href="https://ptre.chez.gg/?page=phalanx_debug" target="_blank">Phalanx Debug</a><br><br>';
-    phalanxColumn += ptreButton('refreshEmpireMoonDataButton', '&#8635; UPDATE') + '<br><span id="ptreEmpireMoonLastRefreshField">' + getLastUpdateLabel(GM_getValue(ptreEmpireMoonLastRefresh, 0)) + '</span>';
+    phalanxColumn += ptreButton('refreshEmpireMoonDataButton', '&#8635; UPDATE') + '<br><span id="ptreEmpireMoonLastRefreshField">' + getLastUpdateLabel(getConfig('empireMoonLastRefresh')) + '</span>';
 
     // Hot targets
     const hotRows = Object.values(highlightedPlayersList).filter(elem => elem.status == "hot").map(elem => [{html: elem.name, align: 'center'}]);
@@ -788,11 +775,11 @@ function displaySharedData() {
         + column('Recent Galaxy Events', eventsColumn)
         + '</div>');
 
-    if (GM_getValue(ptreEnableConsoleDebug, 'false') == 'true') {
-        const updateCooldown = GM_getValue(ptreCheckForUpdateCooldown, 0);
-        const lastDataSync = GM_getValue(ptreLastDataSync, 0);
-        const lastCheck = GM_getValue(ptreLastUpdateCheck, 0);
-        const lastGlobalSync = GM_getValue(ptreLastGlobalSync, 0);
+    if (getConfig('enableConsoleDebug')) {
+        const updateCooldown = getConfig('checkForUpdateCooldown');
+        const lastDataSync = getConfig('lastSharedDataSync');
+        const lastCheck = getConfig('lastUpdateCheck');
+        const lastGlobalSync = getConfig('lastGlobalSync');
         const nextGlobalSync = Math.round((lastGlobalSync + ptreGlobalPTRESyncTimeout - currentTime) / 3600);
         const syncTimeout = ptreGlobalPTRESyncTimeout / 3600;
         var debug = 'Last Global Sync (every ' + syncTimeout + 'h): ' + getLastUpdateLabel(lastGlobalSync) + '<br>';
@@ -842,7 +829,7 @@ function displayAllSharedNotes() {
     ptreCurrentView = displayAllSharedNotes;
     setupMainBox('Shared Notes', 'SharedNotes');
 
-    const TKey = GM_getValue(ptreTeamKey, '');
+    const TKey = getConfig('teamKey');
     if (TKey == '') {
         document.getElementById('ptreMainContent').innerHTML = ptreMessageBlock('error', ptreMissingTKMessage);
         return;
@@ -900,7 +887,7 @@ function displayTamperMonkeyKeys() {
     const uniRows = uniKeys.map(function(uniKey) {
         const entry = uniMap[uniKey];
         const isCurrent = (entry.country === country && entry.universe === universe);
-        const hasTK = entry.keys.includes('ptre-' + entry.country + '-' + entry.universe + '-TK');
+        const hasTK = getUniverseTeamKey('ptre-' + uniKey + '-', allKeys) !== '';
         const label = entry.country + '-' + entry.universe
             + (hasTK ? ' <span class="ptreSuccess">(TK exists)</span>' : ' <span class="ptreWarning">(TK missing)</span>')
             + (isCurrent ? ' <span class="ptreError">(current)</span>' : '');
@@ -913,12 +900,26 @@ function displayTamperMonkeyKeys() {
             activityLabel = 'unknown<br><span class="ptreSmall">(tracked since ' + getUnixTSLabel(inactivitySince) + ')</span>';
         }
         return [label, {html: activityLabel, align: 'center'}, {html: entry.keys.length, align: 'center'},
-            {html: ptreButton('purgeUniKeys_' + entry.country + '_' + entry.universe, 'PURGE'), align: 'center'}];
+            {html: ptreButton('exportUniConfig_' + entry.country + '_' + entry.universe, 'EXPORT')
+                + ptreButton('purgeUniKeys_' + entry.country + '_' + entry.universe, 'PURGE'), align: 'center'}];
     });
     content += ptreSection('Tampermonkey Keys per Universe',
         'All stored keys grouped by universe. The Team Key (TK) is preserved when purging.<br>'
         + 'Other universes are automatically cleaned by Garbage Collection: galaxy data after ' + ptreGalaxyStorageRetention + ' days of inactivity, every key (except TK) after ' + ptreInactiveUniverseFullPurgeDays + ' days.<br><br>'
         + ptreTable(uniRows, {header: ['Universe', 'Last activity<br><span class="ptreSmall">(last GC)</span>', 'Keys', 'Action'], empty: '<span class="ptreWarning">No per-universe keys found.</span>'}));
+
+    // Configuration backup
+    content += ptreSection('Configuration backup',
+        'Export saves the configuration (settings, Team Key, sync dates) of every universe in a file. Data (galaxy, targets, lists...) is not exported.<br>'
+        + '<span class="ptreWarning">The file contains your Team Key(s): do not share it.</span><br>'
+        + 'Import restores the configuration from an exported file: you choose the universes to restore.'
+        + '<div id="ptreConfigImportMessage"></div><input type="file" id="ptreConfigImportFile" accept=".json,application/json" style="display:none;">',
+        ptreButton('exportAllConfig', 'EXPORT ALL') + ptreButton('importConfig', 'IMPORT'));
+
+    // Current universe configuration
+    content += ptreSection('Current universe configuration (' + country + '-' + universe + ')',
+        'Stored in key <span class="ptreSmall">' + escapeHTML(ptreConfig) + '</span>. A value not stored uses its default value.<br><br>'
+        + ptreTable(getConfigRows(readStoredConfig()), {header: ['Setting', 'Value', 'Source']}));
 
     // All logs section
     var logsJSON = GM_getValue(ptreLogsList, '');
@@ -945,8 +946,96 @@ function displayTamperMonkeyKeys() {
                 validatePurgeTamperMonkeyKeys(entry.country, entry.universe, entry.keys.slice());
             });
         }
+        var exportBtn = document.getElementById('exportUniConfig_' + entry.country + '_' + entry.universe);
+        if (exportBtn) {
+            exportBtn.addEventListener('click', function() {
+                exportConfig([uniKey], uniKey);
+            });
+        }
     });
 
+    document.getElementById('exportAllConfig').addEventListener('click', function() {
+        exportConfig(uniKeys, 'all');
+    });
+    const importFile = document.getElementById('ptreConfigImportFile');
+    document.getElementById('importConfig').addEventListener('click', function() {
+        importFile.value = '';
+        importFile.click();
+    });
+    importFile.addEventListener('change', function() {
+        if (importFile.files.length === 0) {
+            return;
+        }
+        importFile.files[0].text()
+            .then(function(text) {
+                displayConfigImport(parseConfigImport(text));
+            })
+            .catch(function(error) {
+                updateHtmlById('ptreConfigImportMessage', ptreMessageBlock('error', escapeHTML(error.message)));
+            });
+    });
+}
+
+// Rows (label / value / source) of a config, for ptreTable
+function getConfigRows(storedConfig) {
+    return ptreConfigSchema.map(function(field) {
+        const isStored = Object.prototype.hasOwnProperty.call(storedConfig, field.name);
+        const value = isStored ? storedConfig[field.name] : field.default;
+        var valueHtml;
+        if (field.name === 'teamKey') {
+            valueHtml = value ? escapeHTML(String(value).slice(0, 3)) + '****' + escapeHTML(String(value).slice(-4)) : '-';
+        } else if (field.type === 'bool') {
+            valueHtml = value ? '<span class="ptreSuccess">ON</span>' : 'OFF';
+        } else if (field.ts && value > 0) {
+            valueHtml = (field.ts === 'ig' ? getLastUpdateLabel(value) : getUnixTSLabel(value)) + '<br><span class="ptreSmall">' + value + '</span>';
+        } else {
+            valueHtml = value === '' ? '-' : escapeHTML(value);
+        }
+        return [field.label + '<br><span class="ptreSmall">' + field.name + '</span>', {html: valueHtml, align: 'center'},
+            {html: isStored ? 'stored' : '<span class="ptreSmall">default</span>', align: 'center'}];
+    });
+}
+
+// Import: choose the universes to restore from a parsed export file (see parseConfigImport)
+function displayConfigImport(importData) {
+    setupMainBox('Import configuration', 'TMKeys');
+    const allKeys = GM_listValues();
+    const uniKeys = Object.keys(importData.universes).sort();
+    const rows = uniKeys.map(function(uniKey) {
+        const config = importData.universes[uniKey];
+        const isCurrent = (uniKey === country + '-' + universe);
+        const hasConfig = allKeys.some(k => k.startsWith('ptre-' + uniKey + '-'));
+        return [{html: '<input type="checkbox" class="ptreConfigImportUni" value="' + uniKey + '" checked>', align: 'center'},
+            uniKey + (isCurrent ? ' <span class="ptreError">(current)</span>' : ''),
+            {html: Object.keys(config).length, align: 'center'},
+            {html: config.teamKey ? '<span class="ptreSuccess">yes</span>' : '<span class="ptreWarning">no</span>', align: 'center'},
+            {html: hasConfig ? '<span class="ptreWarning">replaced</span>' : 'new universe', align: 'center'}];
+    });
+    var content = ptreMessageBlock('warning', 'The configuration of the selected universes will be REPLACED (values not in the file get their default value). Data (galaxy, targets, lists...) is not modified.');
+    content += 'File exported on ' + escapeHTML(importData.exportDate) + ' by EasyPTRE ' + escapeHTML(importData.version) + '.<br><br>';
+    content += ptreTable(rows, {header: ['', 'Universe', 'Values', 'Team Key', 'Current config']});
+    if (importData.global.mainPanelPosition) {
+        content += '<br><label><input type="checkbox" id="ptreConfigImportGlobal" checked> Also restore the EasyPTRE panel position</label>';
+    }
+    content += '<br><br><div class="ptreSectionActions">' + ptreButton('confirmConfigImport', 'IMPORT') + ptreButton('cancelConfigImport', 'CANCEL') + '</div>';
+    document.getElementById('ptreMainContent').innerHTML = content;
+
+    document.getElementById('confirmConfigImport').addEventListener('click', function() {
+        const selected = Array.from(document.querySelectorAll('.ptreConfigImportUni:checked')).map(el => el.value);
+        selected.forEach(function(uniKey) {
+            importUniverseConfig(uniKey, importData.universes[uniKey]);
+        });
+        const globalCheckbox = document.getElementById('ptreConfigImportGlobal');
+        if (globalCheckbox && globalCheckbox.checked) {
+            GM_setValue(ptreMainPanelPosition, importData.global.mainPanelPosition);
+        }
+        addToLogs('[CONFIG] Imported config (' + (selected.length > 0 ? selected.join(', ') : 'no universe') + ')');
+        displayTamperMonkeyKeys();
+        updateHtmlById('ptreConfigImportMessage', ptreMessageBlock('success', 'Configuration imported (' + selected.length + ' universe(s)). Reload the page to apply it.'));
+    });
+    document.getElementById('cancelConfigImport').addEventListener('click', function() {
+        displayTamperMonkeyKeys();
+    });
 }
 
 function displayUpdateVersionMessage(message) {

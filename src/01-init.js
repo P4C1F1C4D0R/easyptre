@@ -92,7 +92,6 @@ if (modeEasyPTRE == "ingame") {
     currentPlanetID = document.getElementsByName('ogame-planet-id')[0].content;
     currentPlanetCoords = document.getElementsByName('ogame-planet-coordinates')[0].content;
     currentPlanetType = document.getElementsByName('ogame-planet-type')[0].content;
-    GM_setValue("ptre-" + country + "-" + universe + "-PlayerID", currentPlayerID);
 } else {
     country = document.getElementsByName('ptre-country')[0].content;
     universe = document.getElementsByName('ptre-universe')[0].content;
@@ -113,42 +112,70 @@ const ptreLastGarbageCollectionKeySuffix = "LastGarbageCollection";
 const ptreInactivitySinceKeySuffix = "InactivitySince";
 const ptreLastGarbageCollection = ptrePerUniKeysPrefix + ptreLastGarbageCollectionKeySuffix;// Unix TS, only written by the universe own GC
 const ptreInactivitySince = ptrePerUniKeysPrefix + ptreInactivitySinceKeySuffix;// Unix TS, written by another universe GC when activity is unknown
-const ptreTeamKey = ptrePerUniKeysPrefix + "TK";
-const ptreTeamName = ptrePerUniKeysPrefix + "TeamName";
-const ptreImproveAGRSpyTable = ptrePerUniKeysPrefix + "ImproveAGRSpyTable";
+// Data keys (configuration values are stored in ptreConfig, see ptreConfigSchema)
 const ptrePTREPlayerListJSON = ptrePerUniKeysPrefix + "PTREPlayerListJSON";
 const ptreAGRPlayerListJSON = ptrePerUniKeysPrefix + "AGRPlayerListJSON";
 const ptreAGRPrivatePlayerListJSON = ptrePerUniKeysPrefix + "AGRPrivatePlayerListJSON";
-const ptreEnableConsoleDebug = ptrePerUniKeysPrefix + "EnableConsoleDebug";
-const ptreAddBuddiesToFriendsAndPhalanx = ptrePerUniKeysPrefix + "AddBuddiesToFriendsAndPhalanx";
-const ptreMaxCounterSpyTsSeen = ptrePerUniKeysPrefix + "MaxCounterSpyTsSeen";
 const ptreTechnosJSON = ptrePerUniKeysPrefix + "Technos";
-const ptreLastTechnosRefresh = ptrePerUniKeysPrefix + "LastTechnosRefresh";
-const ptreLastTechnosRefreshUnix = ptrePerUniKeysPrefix + "LastTechnosRefreshUnix"; // Unix TS companion (usable on PTRE website context)
-const ptrePlayerID = ptrePerUniKeysPrefix + "PlayerID";
 const ptreDataToSync = ptrePerUniKeysPrefix + "DataToSync";
-const ptreEmpireMoonLastRefresh = ptrePerUniKeysPrefix + "EmpireMoonLastRefresh";
 const ptreGalaxyData = ptrePerUniKeysPrefix + "GalaxyDataG"; // Object
-const ptreGalaxyAPIUpdateIGTS = ptrePerUniKeysPrefix + "ptreGalaxyAPIUpdateIGTS"; // IG timestamp
 const ptreBuddiesList = ptrePerUniKeysPrefix + "BuddiesList";
-const ptreBuddiesListLastRefresh = ptrePerUniKeysPrefix + "BuddiesListLastRefresh";
-const ptreToogleEventsOverview = ptrePerUniKeysPrefix + "ToogleEventsOverview";
-const ptreLastTargetsSync = ptrePerUniKeysPrefix + "LastTargetsSync";
-const ptreLastDataSync = ptrePerUniKeysPrefix + "LastSharedDataSync";
-const ptreLastUpdateCheck = ptrePerUniKeysPrefix + "LastUpdateCheck";
-const ptreCurrentBackendUpdateTS = ptrePerUniKeysPrefix + "CurrentBackendUpdateTS"; // TS from Backend (Not Local)
-const ptreCheckForUpdateCooldown = ptrePerUniKeysPrefix + "CheckForUpdateCooldown";
-const ptreLastGlobalSync = ptrePerUniKeysPrefix + "LastGlobalSync";
-const ptreEnableGalaxyPopup = ptrePerUniKeysPrefix + "EnableGalaxyPopup";
-const ptreEnableMinerMode = ptrePerUniKeysPrefix + "EnableMinerMode";
-const ptreEnableBetaMode = ptrePerUniKeysPrefix + "EnableBetaMode";
-const ptreOrionMilitaryTop = ptrePerUniKeysPrefix + "OrionMilitaryTop";
-const ptreOrionSystemRange = ptrePerUniKeysPrefix + "OrionSystemRange";
-const ptreOrionMilitaryTopDefault = 30;
-const ptreOrionSystemRangeDefault = 10;
-const ptreGalaxyStorageVersion = ptrePerUniKeysPrefix + "GalaxyStorageVersion";
 const ptreGalaxyEventsPos = ptrePerUniKeysPrefix + "GalaxyEventsPos"; // Array
 const ptreHighlightedPlayers = ptrePerUniKeysPrefix + "HighlightedPlayers"; // Object
+
+// ----------------------------------------
+// Per-universe configuration
+// Every value is stored in ONE object key: ptre-<country>-<universe>-Config
+// Read / write it only via getConfig() / setConfig() / setConfigs() (11-maintenance.js)
+// A field missing from the stored object has its default value
+// Schema: name (field in the JSON), label (displayed to the user), type ('bool' | 'number' | 'string'),
+//   default, min / max (numbers are clamped), ts ('ig' | 'unix': timestamp type, display only),
+//   legacy (key suffix used before Config v2, only used by the migration)
+// ----------------------------------------
+const ptreConfigKeySuffix = "Config";
+const ptreConfigVersionKeySuffix = "ConfigVersion";
+const ptreConfig = ptrePerUniKeysPrefix + ptreConfigKeySuffix;
+const ptreConfigVersion = ptrePerUniKeysPrefix + ptreConfigVersionKeySuffix;
+const ptreConfigVersionCurrent = 2;
+const ptreConfigSchema = [
+    // Team
+    {name: 'teamKey',                       label: 'PTRE Team Key',                       type: 'string', default: '',    legacy: 'TK'},
+    {name: 'teamName',                      label: 'Team Name',                           type: 'string', default: '',    legacy: 'TeamName'},
+    {name: 'playerId',                      label: 'Player ID',                           type: 'number', default: -1,    legacy: 'PlayerID'},
+    // Settings (EasyPTRE Settings menu)
+    {name: 'improveAGRSpyTable',            label: 'Improve AGR Spy Table',               type: 'bool',   default: true,  legacy: 'ImproveAGRSpyTable'},
+    {name: 'addBuddiesToFriendsAndPhalanx', label: 'Add Buddies to Friends & Phalanx feature', type: 'bool', default: true, legacy: 'AddBuddiesToFriendsAndPhalanx'},
+    {name: 'enableGalaxyPopup',             label: 'Enable Galaxy Pop-up',                type: 'bool',   default: true,  legacy: 'EnableGalaxyPopup'},
+    {name: 'toggleEventsOverview',          label: 'Toogle Events on Overview Page',      type: 'bool',   default: false, legacy: 'ToogleEventsOverview'},
+    {name: 'orionMilitaryTop',              label: 'Orion anomalies - Military top',      type: 'number', default: 30, min: 1, max: 200, legacy: 'OrionMilitaryTop'},
+    {name: 'orionSystemRange',              label: 'Orion anomalies - Systems range',     type: 'number', default: 10, min: 0, max: 50,  legacy: 'OrionSystemRange'},
+    {name: 'enableBetaMode',                label: 'Enable Beta Mode',                    type: 'bool',   default: false, legacy: 'EnableBetaMode'},
+    {name: 'enableConsoleDebug',            label: 'Enable Debug Mode',                   type: 'bool',   default: false, legacy: 'EnableConsoleDebug'},
+    {name: 'enableMinerMode',               label: 'Enable Miner Mode',                   type: 'bool',   default: false, legacy: 'EnableMinerMode'},
+    // Internal state
+    {name: 'maxCounterSpyTsSeen',           label: 'Last counter-spy message pushed',     type: 'number', default: 0,     legacy: 'MaxCounterSpyTsSeen'},
+    {name: 'lastGlobalSync',                label: 'Last Global Sync',                    type: 'number', default: 0, ts: 'ig',   legacy: 'LastGlobalSync'},
+    {name: 'lastSharedDataSync',            label: 'Last Data Sync',                      type: 'number', default: 0, ts: 'ig',   legacy: 'LastSharedDataSync'},
+    {name: 'lastTargetsSync',               label: 'Last Targets Sync',                   type: 'number', default: 0, ts: 'ig',   legacy: 'LastTargetsSync'},
+    {name: 'lastUpdateCheck',               label: 'Last Live Update check',              type: 'number', default: 0, ts: 'ig',   legacy: 'LastUpdateCheck'},
+    {name: 'checkForUpdateCooldown',        label: 'Live Update cooldown (sec, set by PTRE)', type: 'number', default: 0, legacy: 'CheckForUpdateCooldown'},
+    {name: 'currentBackendUpdateTS',        label: 'Backend update TS (set by PTRE)',     type: 'number', default: 0,     legacy: 'CurrentBackendUpdateTS'},
+    {name: 'galaxyAPIUpdateIGTS',           label: 'Last Public API Update',              type: 'number', default: 0, ts: 'ig',   legacy: 'ptreGalaxyAPIUpdateIGTS'},
+    {name: 'lastTechnosRefresh',            label: 'Lifeforms researchs update',          type: 'number', default: 0, ts: 'ig',   legacy: 'LastTechnosRefresh'},
+    {name: 'lastTechnosRefreshUnix',        label: 'Lifeforms researchs update (Unix)',   type: 'number', default: 0, ts: 'unix', legacy: 'LastTechnosRefreshUnix'}, // Usable on PTRE website context
+    {name: 'buddiesListLastRefresh',        label: 'Buddies list last refresh',           type: 'number', default: 0, ts: 'ig',   legacy: 'BuddiesListLastRefresh'},
+    {name: 'empireMoonLastRefresh',         label: 'Phalanx last update',                 type: 'number', default: 0, ts: 'ig',   legacy: 'EmpireMoonLastRefresh'},
+];
+const ptreConfigFields = Object.fromEntries(ptreConfigSchema.map(field => [field.name, field]));
+// Keys of features removed from EasyPTRE: deleted by the Config v2 migration
+const ptreObsoletePerUniKeySuffixes = ['GalaxyStorageVersion', 'CRSharingEnabled', 'CRPublicSharingEnabled', 'CRSharingSyncedSR', 'OrionMsuThreshold'];
+const ptreObsoleteGlobalKeys = ['ptre-CheckForUpdateCooldown', 'ptre-LastGarbageCollection', 'GalaxyDataTEST', 'undefined'];
+
+// Config v2 migration: must run before any getConfig()
+migrateConfigToV2();
+if (modeEasyPTRE == "ingame") {
+    setConfig('playerId', currentPlayerID);
+}
 
 // Images
 var imgPTRE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABoAAAAaCAMAAACelLz8AAAABGdBTUEAALGPC/xhBQAAACBjSFJNAAB6JgAAgIQAAPoAAACA6AAAdTAAAOpgAAA6mAAAF3CculE8AAAB1FBMVEUAAEAAAEE1IjwvHTsEA0GBTCquYhxbNjINCUAFBEEqGjwyIDsAAUAYED+kXR++aBS7aBaKUCctHDwTDUBDKTeBSymwYxuYVyQPCkA8JTm4Zxi7ZxW9aBSrYR2fWyG+aRS8ZxS2Zhg6JDlqPzC+aRW8ZxV1RCwBAkEMCEGUVSW8aBSlXh8bET8oGj27aBdNLzZSMjW8aBaHTigGBUEXDz5kOS1qOymbWCG9aRayZBt0QihnOisiFj0PCj9FKjdKLDVIKzVGKjZHKjZILDYXDz8BAUENCD4OCD4KBj8OCT4MCD8CAkEiFj6MUSadWB+fWR2NUSYVDj8HBUBqPzGJTyeYViGeWB6fWR8+JzkFA0AWDj4kFz2ITiazZBl2RSwIBkASDD8ZED5hOTCwYhqbWSIHBD80IDodEz4PCT8kFjsKB0AhFDwTDD8DA0E1IToQCTybVh6pYB6ETSlWNDQrGzwHBUEjFj1PMDV+SSqoXhwfETmdVhyxZBuWViRrPy8DAkFjOzGPUiarXhgeETm9aBWiXCB9SSp4RiyeWiG1ZRm9aRW8aBWrXhmdVxysXhgPCT2UVCKzZRyxZByyZRyiXB8dEDoDAkAhFj4oGj4kGD4GBED///9i6fS4AAAAAWJLR0Sb79hXhAAAAAlwSFlzAAAOwgAADsIBFShKgAAAAAd0SU1FB+YMAw4EFzatfRkAAAE3SURBVCjPY2AgDBhxSzEx45JkYWVj5wDq5eTi5kGT4uXjFxAUEhYRFROXQLNJUkpaWkZWTkpeQVEJ1WRGZRVpaWlVGSChoqaOIqWhCRIFAy1tHRQpXTFVmJS0nj6yiYwGhnAZaX4jY7iEiamZuYUAHBhaWlnbQKVs7ewdHEHAyQlC2Tu7wM1jdHVzd3PzYGT08HRz8/JmRLbMh9XXzz8gMCg4JDQsPALFY5FR0TGxcfEMCYlJySnRcOHUtHROoLqMzCywouwcxlzePDewVH5BYVFxCQfUAsbSsvIKvsoqiFS1vLxhTW2dpEu9q3BeQyOboTx/UzNUqgUUfCpSrW3tHZ1d/MBw6e5BkgIBGXl5aEhiSCEAXKqXXxUNyPRBpPonTJyEBiZPmQqWmjZ9BgaYOYuIRIgVAABizF3wXn23IAAAACV0RVh0ZGF0ZTpjcmVhdGUAMjAyMi0xMi0wM1QxNDowNDoxNyswMDowMEeHM70AAAAldEVYdGRhdGU6bW9kaWZ5ADIwMjItMTItMDNUMTQ6MDQ6MTcrMDA6MDA22osBAAAAAElFTkSuQmCC';
@@ -181,9 +208,7 @@ var urlPTREIngamePopUp = 'https://ptre.chez.gg/scripts/api_ingame_popup.php' + p
 var urlPTREGetOrionInfos = 'https://ptre.chez.gg/scripts/api_get_orion_infos.php' + ptreEasyPTREUrlParams;
 
 // Load debug value once
-if (GM_getValue(ptreEnableConsoleDebug, 'false') == 'true') {
-    ptreEnableConsoleDebugValue = true;
-}
+ptreEnableConsoleDebugValue = getConfig('enableConsoleDebug');
 
 // ****************************************
 // MAIN EXEC
@@ -197,7 +222,7 @@ if (modeEasyPTRE == "ingame") {
         setTimeout(improvePageAny, ptreImprovePageDelay);
 
         // Global Sync (no need to run it if only browsing pages)
-        if (getIGCurrentTS() > (Number(GM_getValue(ptreLastGlobalSync, 0)) + ptreGlobalPTRESyncTimeout)) {
+        if (getIGCurrentTS() > (getConfig('lastGlobalSync') + ptreGlobalPTRESyncTimeout)) {
             setTimeout(globalPTRESync, 3000);
         }
 
@@ -205,7 +230,7 @@ if (modeEasyPTRE == "ingame") {
         setTimeout(updateLastAvailableVersion, 4000);
 
         // Prepare next Backend Check
-        // This is not enabled by default (ptreCheckForUpdateCooldown <= 0)
+        // This is not enabled by default (checkForUpdateCooldown <= 0)
         // It only check if update is needed, it does not do the update
         setTimeout(runAutoCheckForPTREUpdate, 5000);
 
@@ -218,7 +243,7 @@ if (modeEasyPTRE == "ingame") {
     // SPECIFIC PAGES
     if (/component=overview/.test(location.href)) {
         // Toogle events on Overview page
-        if (GM_getValue(ptreToogleEventsOverview, 'false') == 'true') {
+        if (getConfig('toggleEventsOverview')) {
             toggleEvents();
         }
     } else if (/component=galaxy/.test(location.href)) {
@@ -268,7 +293,7 @@ if (modeEasyPTRE == "ptre") {
             const json = GM_getValue(ptreTechnosJSON, '');
             if (json != '') {
                 const tab = parsePlayerResearchs(json, "tab");
-                const lastRefreshUnix = GM_getValue(ptreLastTechnosRefreshUnix, 0);
+                const lastRefreshUnix = getConfig('lastTechnosRefreshUnix');
                 const lastRefreshLabel = '<div>Last EasyPTRE update: ' + getUnixTSLabel(lastRefreshUnix) + '</div>';
                 document.getElementById("tech_from_easyptre").innerHTML = lastRefreshLabel + tab;
                 console.log("[EasyPTRE] [LF] Updating lifeforms page");
@@ -314,7 +339,7 @@ if (modeEasyPTRE == "ptre") {
                         continueBtn.href = simUrlBase + '/en?SR_KEY=' + srKey + '#prefill=' + prefill;
                     }
                     if (updateDiv) {
-                        updateDiv.innerHTML = 'Last EasyPTRE update: ' + getUnixTSLabel(GM_getValue(ptreLastTechnosRefreshUnix, 0));
+                        updateDiv.innerHTML = 'Last EasyPTRE update: ' + getUnixTSLabel(getConfig('lastTechnosRefreshUnix'));
                     }
                     if (techsDiv) {
                         techsDiv.innerHTML = parsePlayerResearchs(techsJSON, 'tab');

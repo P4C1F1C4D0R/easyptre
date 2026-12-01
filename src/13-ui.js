@@ -89,3 +89,8 @@ function ptreLoading(text = 'Loading...') {
 function ptreMessageBlock(type, html) {
     return '<div class="ptreMessageBlock ptreMessageBlock-' + type + '">' + html + '</div>';
 }
+
+// Escapes untrusted text before inserting it in HTML
+function escapeHTML(text) {
+    return String(text).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+}

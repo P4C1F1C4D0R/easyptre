@@ -10,7 +10,7 @@ function improvePageAny() {
     var ptreMenuName = ptreToolName;
     var lastAvailableVersion = GM_getValue(ptreLastAvailableVersion, -1);
     var updateClass = '';
-    var ptreStoredTK = GM_getValue(ptreTeamKey, '');
+    var ptreStoredTK = getConfig('teamKey');
     var configAlertActive = (lastAvailableVersion != -1 && isNewerVersion(lastAvailableVersion, GM_info.script.version)) || ptreStoredTK == '' || !isValidTeamKey(ptreStoredTK);
     if (configAlertActive) {
         ptreMenuName = "CLICK ME";
@@ -85,11 +85,11 @@ function improvePageAny() {
 function improvePageMessages() {
     console.log("[EasyPTRE] Improving Messages Page");
     if (!isOGLorOGIEnabled()) {
-        if (GM_getValue(ptreTeamKey) != '') {
+        if (getConfig('teamKey') != '') {
             // Update Message Page (spy report part)
             setTimeout(addPTREStuffsToMessagesPage, 1000);
             // Update AGR Spy Table
-            if (isAGREnabled() && (GM_getValue(ptreImproveAGRSpyTable, 'true') == 'true')) {
+            if (isAGREnabled() && getConfig('improveAGRSpyTable')) {
                 var nodeSpyTable = document.getElementById('messagescomponent');
                 if (nodeSpyTable) {
                     let spyTableObserver = new MutationObserver(improveAGRSpyTable);
@@ -113,14 +113,14 @@ function improvePageMessages() {
 */
 function improvePageGalaxy() {
     console.log("[EasyPTRE] Improving Galaxy Page");
-    const minerMode = GM_getValue(ptreEnableMinerMode, 'false');
-    const galaxyPopupMode = GM_getValue(ptreEnableGalaxyPopup, 'true');
-    const betaMode = GM_getValue(ptreEnableBetaMode, 'false');
-    const ptreStoredTK = GM_getValue(ptreTeamKey, '');
+    const minerMode = getConfig('enableMinerMode');
+    const galaxyPopupMode = getConfig('enableGalaxyPopup');
+    const betaMode = getConfig('enableBetaMode');
+    const ptreStoredTK = getConfig('teamKey');
     const detectedTools = getDetectedTools();
 
     // Enable Galaxy Pop-up for the entire galaxy browsing session
-    if (galaxyPopupMode == 'false' || minerMode == 'true') {
+    if (!galaxyPopupMode || minerMode) {
         ptreDisplayGalaPopup = false;
     }
 
@@ -132,7 +132,7 @@ function improvePageGalaxy() {
         }
     });
 
-    if (minerMode == 'false') {
+    if (!minerMode) {
         // Add PTRE Toolbar (not if miner mode)
         // Counters (ptreGalaxyActivityCount, ptreGalaxyEventCount, ptreTrackedPlayerCount) are updated while browsing the galaxy
         const pushStatus = (id, sentByEasyPTRE) => sentByEasyPTRE
@@ -236,7 +236,7 @@ function leaveGalaxyPushesToOGLorOGI() {
 function improvePageFleet() {
     console.log("[EasyPTRE] Improving Fleet Page");
     var currentTime = getIGCurrentTS();
-    var lastRefresh = Number(GM_getValue(ptreLastTechnosRefresh, 0));
+    var lastRefresh = getConfig('lastTechnosRefresh');
     var nextAllowed = lastRefresh + ptreTechnosCheckTimeout;
     if (currentTime <= nextAllowed) {
         consoleDebug("[FLEET] Skipping techs refresh: cooldown active (last IG TS: " + lastRefresh + ", next allowed: " + nextAllowed + ", now: " + currentTime + ", " + (nextAllowed - currentTime) + " sec remaining)");
@@ -283,8 +283,7 @@ function improvePageFleet() {
     var tempMessage = 'Saving Lifeforms researches: <a href="https://ptre.chez.gg/?page=lifeforms_researchs" target="_blank">Display on PTRE</a>';
     displayPTREPopUpMessage(tempMessage, 'success');
     // Update last check TS (IG for cooldown, Unix companion for cross-context display on PTRE website)
-    GM_setValue(ptreLastTechnosRefresh, currentTime);
-    GM_setValue(ptreLastTechnosRefreshUnix, getCurrentUnixTS());
+    setConfigs({lastTechnosRefresh: currentTime, lastTechnosRefreshUnix: getCurrentUnixTS()});
     updateHtmlById("ptreLastTechnosRefreshField", getLastUpdateLabel(currentTime));
 }
 
@@ -316,7 +315,7 @@ function improvePageBuddies() {
     consoleDebug("[BUDDIES] " + playerIds);
     const dataJSON = JSON.stringify(playerIds);
     GM_setValue(ptreBuddiesList, dataJSON);
-    GM_setValue(ptreBuddiesListLastRefresh, currentTime);
+    setConfig('buddiesListLastRefresh', currentTime);
     displayPTREPopUpMessage('Saving buddies list (for Friends & Phalanx)', 'success');
 }
 
@@ -481,7 +480,7 @@ function improveAGRSpyTable(mutationList, observer) {
     if (document.getElementById('agoSpyReportOverview')) {
         // Stop observer
         observer.disconnect();
-        var TKey = GM_getValue(ptreTeamKey, '');
+        var TKey = getConfig('teamKey');
         if (TKey != '') {
             console.log("[EasyPTRE] [SPY-TABLE] Updating AGR Spy Table");
             var table = document.getElementsByClassName("ago_reports")[0];
@@ -536,10 +535,10 @@ function improveAGRSpyTable(mutationList, observer) {
 function addPTREStuffsToMessagesPage() {
 
     // Add PTRE button to messages
-    var TKey = GM_getValue(ptreTeamKey, '');
+    var TKey = getConfig('teamKey');
     if (TKey != '') {
         if (document.getElementsByClassName('messagesHolder')[0]) {
-            var maxCounterSpyTsSeen = Number(GM_getValue(ptreMaxCounterSpyTsSeen, 0));
+            var maxCounterSpyTsSeen = getConfig('maxCounterSpyTsSeen');
             var maxCounterSpyTsSeenNow = 0;
             var tabActiPos = [];
             var messages = document.getElementsByClassName('msgWithFilter');
@@ -639,7 +638,7 @@ function addPTREStuffsToMessagesPage() {
                     .then(function(reponseDecode) {
                         // PTRE answered: save new max TS to not re-send same counter spy messages
                         // (on network failure, it is not saved so messages will be pushed again next time)
-                        GM_setValue(ptreMaxCounterSpyTsSeen, maxCounterSpyTsSeenNow);
+                        setConfig('maxCounterSpyTsSeen', maxCounterSpyTsSeenNow);
                         displayPTREPopUpMessage(reponseDecode.message, reponseDecode.code == 1 ? 'success' : 'error');
                         if (reponseDecode.code != 1) {
                             addToLogs('[C-SPY] ' + reponseDecode.message);
@@ -783,7 +782,7 @@ function openPTREGalaxyActions(galaxy, system, pos, playerId, playerName) {
                 document.getElementById('btnDNP').addEventListener("click", function (event) {
                     consoleDebug("[DNP] Adding " + playerId + " to DNP list");
                     // Push data to PTRE
-                    ptreRequest(urlPTREIngameAction, {params: {team_key: GM_getValue(ptreTeamKey, '')}, body: {"0": {type: "dnp", id: playerId, val: 0, name: playerName}}})
+                    ptreRequest(urlPTREIngameAction, {params: {team_key: getConfig('teamKey')}, body: {"0": {type: "dnp", id: playerId, val: 0, name: playerName}}})
                         .then(function(reponseDecode) {
                             displayPTREPopUpMessage(reponseDecode.message, reponseDecode.updated > 0 ? 'success' : 'warning');
                             if (reponseDecode.updated > 0) {

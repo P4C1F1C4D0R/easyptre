@@ -16,7 +16,7 @@ function processGalaxyUpdates(galaxy, system, newSystemInfos, additionnalSSInfos
     var previousSystemFound = false;
     var updatedPositions = 0;
     var newSystemToPush = [];
-    const ptreStoredTK = GM_getValue(ptreTeamKey, '');
+    const ptreStoredTK = getConfig('teamKey');
 
     if (ptreStoredTK == '') {
         return;
@@ -123,7 +123,7 @@ function processGalaxyUpdates(galaxy, system, newSystemInfos, additionnalSSInfos
 }
 
 function processPlayerActivities(galaxy, system, activityTab) {
-    const ptreStoredTK = GM_getValue(ptreTeamKey, '');
+    const ptreStoredTK = getConfig('teamKey');
 
     if (ptreStoredTK == '') {
         return;
@@ -150,7 +150,7 @@ function processPlayerActivities(galaxy, system, activityTab) {
 // This function calls PTRE backend to get player informations
 // And sends results to Info Box
 function getPlayerInfos(playerID, pseudo) {
-    const TKey = GM_getValue(ptreTeamKey, '');
+    const TKey = getConfig('teamKey');
     setupMainBox("Player " + pseudo, null);
     if (TKey == '') {
         displayPTREPopUpMessage(ptreMissingTKMessage, 'error');
@@ -180,7 +180,7 @@ function getPlayerInfos(playerID, pseudo) {
 }
 
 function updateGalaxyBoxWithEventsAndPlayerNote(playerId, galaxy, system, pos) {
-    const TKey = GM_getValue(ptreTeamKey, '');
+    const TKey = getConfig('teamKey');
     if (TKey != '') {
         // Check if Galaxy Box is still waiting the infos
         if (document.getElementById("ptreGalaxyPlayerNoteStatus-" + playerId) || document.getElementById("ptreGalaxyPosEvent-" + galaxy + ":" + system + ":" + pos)) {
@@ -215,7 +215,7 @@ function updateGalaxyBoxWithEventsAndPlayerNote(playerId, galaxy, system, pos) {
 }
 
 function pushPlayerNote(playerId) {
-    const TKey = GM_getValue(ptreTeamKey, '');
+    const TKey = getConfig('teamKey');
     if (TKey != '') {
         if (document.getElementById("ptreGalaxyPlayerNote-" + playerId)) {
             if (document.getElementById("ptreGalaxyPlayerNoteStatus-" + playerId)) {
@@ -237,7 +237,7 @@ function pushPlayerNote(playerId) {
 
 // Get ranks
 function updateGalaxyBoxWithPlayerRanks(playerId) {
-    const TKey = GM_getValue(ptreTeamKey, '');
+    const TKey = getConfig('teamKey');
     if (TKey != '') {
         // Check if Galaxy Box is still waiting the infos
         if (!document.getElementById("ptreGalaxyPlayerRanksPlaceholder-" + playerId)) {
@@ -296,7 +296,7 @@ function getPhalanxInfosFromGala() {
     ptreCurrentView = getPhalanxInfosFromGala;
     setupMainBox('Friends & Phalanx', 'FriendsPhalanx');
     document.getElementById('ptreMainContent').innerHTML = ptreLoading("Loading info for " + galaxy + ":" + system + "...");
-    const teamKey = GM_getValue(ptreTeamKey, '');
+    const teamKey = getConfig('teamKey');
 
     if (teamKey == '') {
         document.getElementById('ptreMainContent').innerHTML = ptreMessageBlock('error', ptreMissingTKMessage);
@@ -305,10 +305,10 @@ function getPhalanxInfosFromGala() {
 
     // Buddies List warnings
     var dataJSON = '';
-    if (GM_getValue(ptreAddBuddiesToFriendsAndPhalanx, 'true') == 'true') {
+    if (getConfig('addBuddiesToFriendsAndPhalanx')) {
         dataJSON = GM_getValue(ptreBuddiesList, '');
         if (dataJSON != '') {
-            if ((currentTime - GM_getValue(ptreBuddiesListLastRefresh, 0)) > 7*24*60*60) {
+            if ((currentTime - getConfig('buddiesListLastRefresh')) > 7*24*60*60) {
                 warning = ptreMessageBlock('warning', '<span class="ptreWarning">Buddies list might be outdated: </span> <a href="/game/index.php?page=ingame&component=buddies">Visit buddies page to update your friends list</a>');
             }
         } else {
@@ -340,7 +340,7 @@ function getGEEInfosFromGala() {
     ptreCurrentView = getGEEInfosFromGala;
     setupMainBox('Galaxy Events Explorer', 'GalaxyEvents');
     document.getElementById('ptreMainContent').innerHTML = ptreLoading("Loading info for " + galaxy + ":" + system + ":" + position + "...");
-    const teamKey = GM_getValue(ptreTeamKey, '');
+    const teamKey = getConfig('teamKey');
     if (teamKey == '') {
         document.getElementById('ptreMainContent').innerHTML = ptreMessageBlock('error', ptreMissingTKMessage);
         return -1;
@@ -362,7 +362,7 @@ function getGEEInfosFromGala() {
 function getFightEventsFromXPD() {
     ptreCurrentView = getFightEventsFromXPD;
     setupMainBox('Fight Events', 'FightEvents');
-    const teamKey = GM_getValue(ptreTeamKey, '');
+    const teamKey = getConfig('teamKey');
     if (teamKey == '') {
         document.getElementById('ptreMainContent').innerHTML = ptreMessageBlock('error', ptreMissingTKMessage);
         return -1;
@@ -383,10 +383,10 @@ function getFightEventsFromXPD() {
 // This function fetchs Orion anomalies context infos (Team Key is optional)
 // onDone always receives an object {"g:s:p": html} (empty on failure)
 function getOrionInfos(coordsList, onDone) {
-    const teamKey = GM_getValue(ptreTeamKey, '');
+    const teamKey = getConfig('teamKey');
     const params = {
-        top: GM_getValue(ptreOrionMilitaryTop, ptreOrionMilitaryTopDefault),
-        range: GM_getValue(ptreOrionSystemRange, ptreOrionSystemRangeDefault)
+        top: getConfig('orionMilitaryTop'),
+        range: getConfig('orionSystemRange')
     };
     if (teamKey != '') {
         params.team_key = teamKey;
@@ -422,18 +422,17 @@ function getOrionInfos(coordsList, onDone) {
 function syncDataWithPTRE(mode = "auto") {
     const currentTime = getIGCurrentTS();
     console.log("[EasyPTRE] [DATA] Syncing data. IG TS: "+currentTime);
-    const teamKey = GM_getValue(ptreTeamKey, "notk");
+    const teamKey = getConfig('teamKey') || "notk";
     const params = {
         team_key: teamKey,
-        cooldown: GM_getValue(ptreCheckForUpdateCooldown, 0),
-        galaxy_api_update_timestamp: GM_getValue(ptreGalaxyAPIUpdateIGTS, 0)
+        cooldown: getConfig('checkForUpdateCooldown'),
+        galaxy_api_update_timestamp: getConfig('galaxyAPIUpdateIGTS')
     };
 
     if (mode == "auto") {
         params.mode = "a";
     }
-    const betaMode = GM_getValue(ptreEnableBetaMode, 'false');
-    if (betaMode == "true") {
+    if (getConfig('enableBetaMode')) {
         params.beta = 1;
     }
 
@@ -444,7 +443,7 @@ function syncDataWithPTRE(mode = "auto") {
             if (reponseDecode.code == 1) {
                 consoleDebug("[DATA] Received data from PTRE. TS "+reponseDecode.timestamp);
                 // Update Team name
-                GM_setValue(ptreTeamName, reponseDecode.team_name);
+                setConfig('teamName', reponseDecode.team_name);
 
                 // Update highlighted players received from PTRE
                 GM_deleteValue(ptreHighlightedPlayers);
@@ -463,9 +462,11 @@ function syncDataWithPTRE(mode = "auto") {
 
                 // Update configuration
                 updateLiveCheckConfig(reponseDecode.check_for_update_cooldown, reponseDecode.last_update_ts);
-                GM_setValue(ptreLastDataSync, currentTime);
-                GM_setValue(ptreLastUpdateCheck, currentTime);
-                GM_setValue(ptreGalaxyAPIUpdateIGTS, convertUnixTSToIGTS(reponseDecode.galaxy_api_update_timestamp));
+                setConfigs({
+                    lastSharedDataSync: currentTime,
+                    lastUpdateCheck: currentTime,
+                    galaxyAPIUpdateIGTS: convertUnixTSToIGTS(reponseDecode.galaxy_api_update_timestamp)
+                });
 
                 // Update info in menu
                 updateHtmlById("ptreLastDataSyncField", getLastUpdateLabel(currentTime));
@@ -485,7 +486,7 @@ function syncDataWithPTRE(mode = "auto") {
 // Action: Sync targets
 function syncTargets(mode) {
     const currentTime = getIGCurrentTS();
-    const ptreStoredTK = GM_getValue(ptreTeamKey, '');
+    const ptreStoredTK = getConfig('teamKey');
     var AGRJSON = GM_getValue(ptreAGRPlayerListJSON, '');
     var PTREJSON = GM_getValue(ptrePTREPlayerListJSON, '');
     var targetList = [];
@@ -543,7 +544,7 @@ function syncTargets(mode) {
                 var count = newPTREList.length;
 
                 // Update configuration
-                GM_setValue(ptreLastTargetsSync, currentTime);
+                setConfig('lastTargetsSync', currentTime);
 
                 // Update info in menu
                 displayMessageInSettings(nb_private + ' private targets ignored. ' + reponseDecode.message + ' ' + count + ' new targets added.');
@@ -611,7 +612,7 @@ function updateDataFromEmpireMoonPage() {
             var levelMin = Math.min.apply(null, levels);
             var levelMax = Math.max.apply(null, levels);
 
-            GM_setValue(ptreEmpireMoonLastRefresh, currentTime);
+            setConfig('empireMoonLastRefresh', currentTime);
             updateHtmlById("ptreEmpireMoonLastRefreshField", getLastUpdateLabel(currentTime));
 
             addToLogs('[EMPIRE] Updated ' + newPhalanxList.length + ' phalanx (min: ' + levelMin + ' | max: ' + levelMax + ')');
