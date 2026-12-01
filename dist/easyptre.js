@@ -26,11 +26,11 @@
 // ==/UserScript==
 
 // ****************************************
-// Build date: mar. 01 déc. 2026 18:28:51 CET
+// Build date: mar. 01 déc. 2026 20:41:25 CET
 // ****************************************
 
 // Generated from CHANGELOG.md by scripts/changelog-to-html.js
-const ptreChangelogHTML = "<div class=\"ptreSubTitle\">Unreleased (next version)</div>- [Added] TM Keys menu: export the configuration (settings, Team Key, sync dates) of one or every universe to a file, and import it back<br>- [Added] TM Keys menu: current universe configuration is displayed (value and default value of each setting)<br>- [Added] Logs menu: logs of every universes can be displayed, and exported to a file<br>- [Changed] Configuration of each universe is now stored in a single key (<code>ptre-&lt;country&gt;-&lt;universe&gt;-Config</code>). It is migrated automatically the first time each universe is played with this version<br>- [Changed] Keys of removed features are deleted<br>- [Changed] Logs menu moved after Updates menu, logs are no longer displayed in TM Keys menu<br>- [Fixed] Orion: PTRE button was also displayed on our own coords on missions tab, it is now only displayed on the anomaly coords<div><hr></div><div class=\"ptreSubTitle\">0.21.1 (2026-11-25)</div>- [Changed] Galaxy toolbar: more compact, stats on their own line, pop-up legend displayed on hover or click<br>- [Fixed] OGInfinity was sometimes detected too late on the galaxy page: activities and galaxy events were sent by both EasyPTRE and OGI<div class=\"ptreSubTitle\">0.21.0 (2026-11-22)</div>- [Changed] Redesigned EasyPTRE panel: cleaner layout, adapts to small screens, can be moved (drag the title, double-click to reset), closes with Escape<br>- [Changed] New notifications: colored by type (success, warning, error), can be closed, stay displayed while hovered<br>- [Changed] Galaxy toolbar, galaxy pop-up and Orion pop-up redesigned with the same look<div><hr></div><div class=\"ptreSubTitle\">0.20.0 (2026-11-22)</div>- [Added] Inactive universes are automatically cleaned: galaxy data after 7 days of inactivity, every key (except Team Key) after 1 year<br>- [Added] TM Keys menu: option to also delete the Team Key when purging a universe<br>- [Added] Changelog is now available on <a href=\"https://github.com/ogame-paye-ton-re/easyptre/blob/master/CHANGELOG.md\" target=\"_blank\">GitHub</a><br>- [Changed] All calls to PTRE now use a single HTTP client: an error message is displayed instead of an endless &quot;Loading...&quot; when PTRE cannot be reached<br>- [Changed] Galaxy storage is written after 2 seconds of inactivity instead of after each system<br>- [Changed] Live check is paused while the OGame tab is hidden<br>- [Changed] Notifications: each message is removed independently<br>- [Removed] jQuery library<br>- [Removed] OGame V12 compatibility code<div><hr></div><div class=\"ptreSubTitle\">0.19.1 (2026-11-06)</div>- [Fixed] Orion: PTRE button moved to the lithium cost cell on scanner page<div class=\"ptreSubTitle\">0.19.0 (2026-11-06)</div>- [Added] Orion: PTRE button on scanner and missions anomalies, showing players of the system and the military top X within Y systems (settings)<div><hr></div><div class=\"ptreSubTitle\">0.18.1 (2026-11-05)</div>- [Fixed] Lifeform researches not saved anymore from fleet page (OGame changed the fleet API tooltip format)<div class=\"ptreSubTitle\">0.18.0 (2026-08-06)</div>- [Added] Integrate Fight Events module from <a href=\"https://www.expedetector.eu\" target=\"_blank\">Expedetector.eu</a><div><hr></div><div class=\"ptreSubTitle\">0.17.1 (2026-08-06)</div>- [Fixed] Missing menu reload for GEE and F&amp;P<div class=\"ptreSubTitle\">0.17.0 (2026-08-02)</div>- [Added] Full rework of the Galaxy Events Explorer (GEE)<br>- [Changed] Integrate Friends &amp; Phalanx to main menu<br>- [Changed] Rework menu icons<div><hr></div><div class=\"ptreSubTitle\">0.16.0 (2026-07-28)</div>- [Changed] Phalanx list sorted by coordinates<br>- [Fixed] OGame V13 compatibility (should still work on V12)<br>- [Fixed] Lifeform researches are now auto-injected into the simulator when you open a PTRE spy report link (from Discord / Website)<div><hr></div><div class=\"ptreSubTitle\">0.15.1 (2026-04-05)</div>- [Changed] Add pop-up button legend<br>- [Fixed] Disable galaxy pop-up button when no Team Key<div class=\"ptreSubTitle\">0.15.0 (2026-03-29)</div>- [Added] Ingame notes menu<br>- [Added] Improve Phalanx update (all at once)<br>- [Added] Move galaxy pop-up feature from Beta to release<br>- [Added] Setting to disable galaxy pop-up<br>- [Added] Tampermonkey Keys management menu<br>- [Changed] Refacto menus and design<br>- [Fixed] Galaxy pop-up conflict with OGLight<div><hr></div><div class=\"ptreSubTitle\">0.14.3 (2026-03-25)</div>- [Fixed] Add openuserjs.org to connect list<div class=\"ptreSubTitle\">0.14.2 (2026-03-22)</div>- [Added] In-memory cache during galaxy browsing<br>- [Added] Little alert when Team Key is missing or EasyPTRE is not up-to-date<br>- [Fixed] Timestamp management<br>- [Fixed] Several code cleaning and optimizations<div class=\"ptreSubTitle\">0.14.0 (2026-01-13)</div>- [Changed] Global code refacto and polish<div><hr></div><div class=\"ptreSubTitle\">0.13.3 (2026-01-13)</div>- [Fixed] Several bugfix and polish<div class=\"ptreSubTitle\">0.13.0 (2026-01-07)</div>- [Added] Sync galaxy events and recent targets from PTRE<br>- [Added] Highlight galaxy events and targets in galaxy view (beta)<br>- [Added] Improve galaxy pop-up (beta)<br>- [Added] Send debris fields alongside activities<br>- [Changed] Improve galaxy info storage<div><hr></div><div class=\"ptreSubTitle\">0.12.2 (2026-01-03)</div>- [Added] Ingame shared notes, linked to targets (beta)<div class=\"ptreSubTitle\">0.12.0 (2026-01-02)</div>- [Added] Improve galaxy view with recent targets highlighting and ranks (beta)<br>- [Added] Do Not Probe feature (beta)<br>- [Added] Setting: Toggle events on Overview page<br>- [Added] Setting: Miner mode (if you want to help your Team without every UX improvements)<br>- [Added] Setting: Beta mode (to get Tech Preview features in advance)<br>- [Added] Logs system (for debug)<br>- [Changed] Refacto targets display<br>- [Changed] A lot of background improvements<div><hr></div><div class=\"ptreSubTitle\">0.11.4 (2025-10-21)</div>- [Fixed] Phalanx purge and update<div class=\"ptreSubTitle\">0.11.3 (2025-10-20)</div>- [Added] Manual update procedure<br>- [Changed] Improve update visibility<div class=\"ptreSubTitle\">0.11.2 (2024-11-10)</div>- [Fixed] Galaxy pushs<div class=\"ptreSubTitle\">0.11.1 (2024-10-23)</div>- [Added] Buddies in Friends &amp; Phalanx feature<br>- [Added] Filters in Friends &amp; Phalanx feature<div class=\"ptreSubTitle\">0.11.0 (2024-10-21)</div>- [Added] Friends &amp; Phalanx feature<div><hr></div><div class=\"ptreSubTitle\">0.10.4 (2024-10-19)</div>- [Added] Changelog feature<br>- [Fixed] Some minor CSS issues<div class=\"ptreSubTitle\">0.10.3 (2024-10-18)</div>- [Added] Manage moon ID and relocation related to phalanx sharing<br>- [Changed] Rework global design<div class=\"ptreSubTitle\">0.10.2 (2024-10-17)</div>- [Fixed] Counter-spy timestamp after V12 update<div class=\"ptreSubTitle\">0.10.1 (2024-09-16)</div>- [Added] Allow removing Team Key from settings<div class=\"ptreSubTitle\">0.10.0 (2024-09-09)</div>- [Added] Galaxy events tracking and sharing (same feature as OGL/OGI but for AGR)<br>- [Added] Share Phalanx level with PTRE Team (AGR/OGL/OGI)<br>- [Added] PTRE Toolbar in galaxy view (AGR/OGL/OGI)<br>- [Added] New button to fetch events from Galaxy Event Explorer (AGR/OGL/OGI)<br>- [Added] New button to fetch closest friend Phalanx (AGR/OGL/OGI)<br>- [Added] Save lifeform researches to PTRE in order to send them from website to simulator (AGR/OGL/OGI)<br>- [Changed] Rework buttons and UI<div><hr></div><div class=\"ptreSubTitle\">0.8.0 (2024-06-28)</div>- [Added] Send counter spy messages as activities<br>- [Fixed] AGR spy table customization (following message page rework)<br>- [Fixed] Send spy report button in message page (following message page rework)<div><hr></div><div class=\"ptreSubTitle\">0.7.6 (2024-01-09)</div>- [Added] Import AGR custom lists to PTRE tracking list (in addition of basic lists)<br>- [Changed] Improve notification system (keep 5 sec history)<div class=\"ptreSubTitle\">0.7.5 (2023-12-25)</div>- [Added] Display target top fleet directly into EasyPTRE panel<br>- [Added] Help menu<div class=\"ptreSubTitle\">0.7.4 (2023-11-30)</div>- [Added] Sync AGR/PTRE targets list with teammates via PTRE (non-mandatory)<br>- [Added] Private targets list management system (in order to not share)<br>- [Added] Debug mode option<br>- [Added] Script will check, once a day, for updates and display a label<br>- [Fixed] Pushing activities when refreshing same system<br>- [Fixed] Remove AGR &quot;Traders&quot; from targets lists (&quot;Friends&quot; were already removed)<br>- [Fixed] Galaxy page detection (depending on from where player clicks)<br>- [Fixed] Add scrollbar to targets list<br>- [Fixed] Move EasyPTRE panel to right side in order to not overlap with AGR";
+const ptreChangelogHTML = "<div class=\"ptreSubTitle\">Unreleased (next version)</div>- [Added] TM Keys menu: export the configuration (settings, Team Key, sync dates) of one or every universe to a file, and import it back<br>- [Added] TM Keys menu: current universe configuration is displayed (value and default value of each setting)<br>- [Added] Logs menu: logs of every universes can be displayed, and exported to a file<br>- [Added] Orion scanner: MSU per Lithium badge on each mission, colored according to a target set in the settings (default: 20, 0 = disabled)<br>- [Added] Orion scanner: missions with a Lithium or Premium item reward are highlighted (also disabled with target 0)<br>- [Changed] Configuration of each universe is now stored in a single key (<code>ptre-&lt;country&gt;-&lt;universe&gt;-Config</code>). It is migrated automatically the first time each universe is played with this version<br>- [Changed] Keys of removed features are deleted<br>- [Changed] Logs menu moved after Updates menu, logs are no longer displayed in TM Keys menu<br>- [Fixed] Orion: PTRE button was also displayed on our own coords on missions tab, it is now only displayed on the anomaly coords<div><hr></div><div class=\"ptreSubTitle\">0.21.1 (2026-11-25)</div>- [Changed] Galaxy toolbar: more compact, stats on their own line, pop-up legend displayed on hover or click<br>- [Fixed] OGInfinity was sometimes detected too late on the galaxy page: activities and galaxy events were sent by both EasyPTRE and OGI<div class=\"ptreSubTitle\">0.21.0 (2026-11-22)</div>- [Changed] Redesigned EasyPTRE panel: cleaner layout, adapts to small screens, can be moved (drag the title, double-click to reset), closes with Escape<br>- [Changed] New notifications: colored by type (success, warning, error), can be closed, stay displayed while hovered<br>- [Changed] Galaxy toolbar, galaxy pop-up and Orion pop-up redesigned with the same look<div><hr></div><div class=\"ptreSubTitle\">0.20.0 (2026-11-22)</div>- [Added] Inactive universes are automatically cleaned: galaxy data after 7 days of inactivity, every key (except Team Key) after 1 year<br>- [Added] TM Keys menu: option to also delete the Team Key when purging a universe<br>- [Added] Changelog is now available on <a href=\"https://github.com/ogame-paye-ton-re/easyptre/blob/master/CHANGELOG.md\" target=\"_blank\">GitHub</a><br>- [Changed] All calls to PTRE now use a single HTTP client: an error message is displayed instead of an endless &quot;Loading...&quot; when PTRE cannot be reached<br>- [Changed] Galaxy storage is written after 2 seconds of inactivity instead of after each system<br>- [Changed] Live check is paused while the OGame tab is hidden<br>- [Changed] Notifications: each message is removed independently<br>- [Removed] jQuery library<br>- [Removed] OGame V12 compatibility code<div><hr></div><div class=\"ptreSubTitle\">0.19.1 (2026-11-06)</div>- [Fixed] Orion: PTRE button moved to the lithium cost cell on scanner page<div class=\"ptreSubTitle\">0.19.0 (2026-11-06)</div>- [Added] Orion: PTRE button on scanner and missions anomalies, showing players of the system and the military top X within Y systems (settings)<div><hr></div><div class=\"ptreSubTitle\">0.18.1 (2026-11-05)</div>- [Fixed] Lifeform researches not saved anymore from fleet page (OGame changed the fleet API tooltip format)<div class=\"ptreSubTitle\">0.18.0 (2026-08-06)</div>- [Added] Integrate Fight Events module from <a href=\"https://www.expedetector.eu\" target=\"_blank\">Expedetector.eu</a><div><hr></div><div class=\"ptreSubTitle\">0.17.1 (2026-08-06)</div>- [Fixed] Missing menu reload for GEE and F&amp;P<div class=\"ptreSubTitle\">0.17.0 (2026-08-02)</div>- [Added] Full rework of the Galaxy Events Explorer (GEE)<br>- [Changed] Integrate Friends &amp; Phalanx to main menu<br>- [Changed] Rework menu icons<div><hr></div><div class=\"ptreSubTitle\">0.16.0 (2026-07-28)</div>- [Changed] Phalanx list sorted by coordinates<br>- [Fixed] OGame V13 compatibility (should still work on V12)<br>- [Fixed] Lifeform researches are now auto-injected into the simulator when you open a PTRE spy report link (from Discord / Website)<div><hr></div><div class=\"ptreSubTitle\">0.15.1 (2026-04-05)</div>- [Changed] Add pop-up button legend<br>- [Fixed] Disable galaxy pop-up button when no Team Key<div class=\"ptreSubTitle\">0.15.0 (2026-03-29)</div>- [Added] Ingame notes menu<br>- [Added] Improve Phalanx update (all at once)<br>- [Added] Move galaxy pop-up feature from Beta to release<br>- [Added] Setting to disable galaxy pop-up<br>- [Added] Tampermonkey Keys management menu<br>- [Changed] Refacto menus and design<br>- [Fixed] Galaxy pop-up conflict with OGLight<div><hr></div><div class=\"ptreSubTitle\">0.14.3 (2026-03-25)</div>- [Fixed] Add openuserjs.org to connect list<div class=\"ptreSubTitle\">0.14.2 (2026-03-22)</div>- [Added] In-memory cache during galaxy browsing<br>- [Added] Little alert when Team Key is missing or EasyPTRE is not up-to-date<br>- [Fixed] Timestamp management<br>- [Fixed] Several code cleaning and optimizations<div class=\"ptreSubTitle\">0.14.0 (2026-01-13)</div>- [Changed] Global code refacto and polish<div><hr></div><div class=\"ptreSubTitle\">0.13.3 (2026-01-13)</div>- [Fixed] Several bugfix and polish<div class=\"ptreSubTitle\">0.13.0 (2026-01-07)</div>- [Added] Sync galaxy events and recent targets from PTRE<br>- [Added] Highlight galaxy events and targets in galaxy view (beta)<br>- [Added] Improve galaxy pop-up (beta)<br>- [Added] Send debris fields alongside activities<br>- [Changed] Improve galaxy info storage<div><hr></div><div class=\"ptreSubTitle\">0.12.2 (2026-01-03)</div>- [Added] Ingame shared notes, linked to targets (beta)<div class=\"ptreSubTitle\">0.12.0 (2026-01-02)</div>- [Added] Improve galaxy view with recent targets highlighting and ranks (beta)<br>- [Added] Do Not Probe feature (beta)<br>- [Added] Setting: Toggle events on Overview page<br>- [Added] Setting: Miner mode (if you want to help your Team without every UX improvements)<br>- [Added] Setting: Beta mode (to get Tech Preview features in advance)<br>- [Added] Logs system (for debug)<br>- [Changed] Refacto targets display<br>- [Changed] A lot of background improvements<div><hr></div><div class=\"ptreSubTitle\">0.11.4 (2025-10-21)</div>- [Fixed] Phalanx purge and update<div class=\"ptreSubTitle\">0.11.3 (2025-10-20)</div>- [Added] Manual update procedure<br>- [Changed] Improve update visibility<div class=\"ptreSubTitle\">0.11.2 (2024-11-10)</div>- [Fixed] Galaxy pushs<div class=\"ptreSubTitle\">0.11.1 (2024-10-23)</div>- [Added] Buddies in Friends &amp; Phalanx feature<br>- [Added] Filters in Friends &amp; Phalanx feature<div class=\"ptreSubTitle\">0.11.0 (2024-10-21)</div>- [Added] Friends &amp; Phalanx feature<div><hr></div><div class=\"ptreSubTitle\">0.10.4 (2024-10-19)</div>- [Added] Changelog feature<br>- [Fixed] Some minor CSS issues<div class=\"ptreSubTitle\">0.10.3 (2024-10-18)</div>- [Added] Manage moon ID and relocation related to phalanx sharing<br>- [Changed] Rework global design<div class=\"ptreSubTitle\">0.10.2 (2024-10-17)</div>- [Fixed] Counter-spy timestamp after V12 update<div class=\"ptreSubTitle\">0.10.1 (2024-09-16)</div>- [Added] Allow removing Team Key from settings<div class=\"ptreSubTitle\">0.10.0 (2024-09-09)</div>- [Added] Galaxy events tracking and sharing (same feature as OGL/OGI but for AGR)<br>- [Added] Share Phalanx level with PTRE Team (AGR/OGL/OGI)<br>- [Added] PTRE Toolbar in galaxy view (AGR/OGL/OGI)<br>- [Added] New button to fetch events from Galaxy Event Explorer (AGR/OGL/OGI)<br>- [Added] New button to fetch closest friend Phalanx (AGR/OGL/OGI)<br>- [Added] Save lifeform researches to PTRE in order to send them from website to simulator (AGR/OGL/OGI)<br>- [Changed] Rework buttons and UI<div><hr></div><div class=\"ptreSubTitle\">0.8.0 (2024-06-28)</div>- [Added] Send counter spy messages as activities<br>- [Fixed] AGR spy table customization (following message page rework)<br>- [Fixed] Send spy report button in message page (following message page rework)<div><hr></div><div class=\"ptreSubTitle\">0.7.6 (2024-01-09)</div>- [Added] Import AGR custom lists to PTRE tracking list (in addition of basic lists)<br>- [Changed] Improve notification system (keep 5 sec history)<div class=\"ptreSubTitle\">0.7.5 (2023-12-25)</div>- [Added] Display target top fleet directly into EasyPTRE panel<br>- [Added] Help menu<div class=\"ptreSubTitle\">0.7.4 (2023-11-30)</div>- [Added] Sync AGR/PTRE targets list with teammates via PTRE (non-mandatory)<br>- [Added] Private targets list management system (in order to not share)<br>- [Added] Debug mode option<br>- [Added] Script will check, once a day, for updates and display a label<br>- [Fixed] Pushing activities when refreshing same system<br>- [Fixed] Remove AGR &quot;Traders&quot; from targets lists (&quot;Friends&quot; were already removed)<br>- [Fixed] Galaxy page detection (depending on from where player clicks)<br>- [Fixed] Add scrollbar to targets list<br>- [Fixed] Move EasyPTRE panel to right side in order to not overlap with AGR";
 
 // ****************************************
 // INIT
@@ -184,6 +184,7 @@ const ptreConfigSchema = [
     {name: 'toggleEventsOverview',          label: 'Toogle Events on Overview Page',      type: 'bool',   default: false, legacy: 'ToogleEventsOverview'},
     {name: 'orionMilitaryTop',              label: 'Orion anomalies - Military top',      type: 'number', default: 30, min: 1, max: 200, legacy: 'OrionMilitaryTop'},
     {name: 'orionSystemRange',              label: 'Orion anomalies - Systems range',     type: 'number', default: 10, min: 0, max: 50,  legacy: 'OrionSystemRange'},
+    {name: 'orionMsuTarget',                label: 'Orion scanner - MSU/Li target',       type: 'number', default: 20, min: 0, max: 1000},
     {name: 'enableBetaMode',                label: 'Enable Beta Mode',                    type: 'bool',   default: false, legacy: 'EnableBetaMode'},
     {name: 'enableConsoleDebug',            label: 'Enable Debug Mode',                   type: 'bool',   default: false, legacy: 'EnableConsoleDebug'},
     {name: 'enableMinerMode',               label: 'Enable Miner Mode',                   type: 'bool',   default: false, legacy: 'EnableMinerMode'},
@@ -203,7 +204,7 @@ const ptreConfigSchema = [
 ];
 const ptreConfigFields = Object.fromEntries(ptreConfigSchema.map(field => [field.name, field]));
 // Keys of features removed from EasyPTRE: deleted by the Config v2 migration
-const ptreObsoletePerUniKeySuffixes = ['GalaxyStorageVersion', 'CRSharingEnabled', 'CRPublicSharingEnabled', 'CRSharingSyncedSR', 'OrionMsuThreshold'];
+const ptreObsoletePerUniKeySuffixes = ['GalaxyStorageVersion', 'CRSharingEnabled', 'CRPublicSharingEnabled', 'CRSharingSyncedSR'];
 const ptreObsoleteGlobalKeys = ['ptre-CheckForUpdateCooldown', 'ptre-LastGarbageCollection', 'GalaxyDataTEST', 'undefined'];
 
 // Config v2 migration: must run before any getConfig()
@@ -960,6 +961,45 @@ ul.ptreList {
     vertical-align: middle;
     margin-left: 4px;
 }
+.ptreOrionTitle {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.ptreOrionBox {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font: bold 12px Verdana, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+}
+/* OGame title text-shadow / filter make the text blurry */
+.scannerResultCard .ptreOrionBox, .scannerResultCard .ptreOrionBox * {
+    text-shadow: none;
+    filter: none;
+}
+.ptreOrionTag {
+    color: var(--ptre-warning);
+    white-space: nowrap;
+}
+.ptreOrionMsuBadge {
+    padding: 1px 8px;
+    border: 1px solid currentColor;
+    border-radius: 5px;
+    line-height: 16px;
+    white-space: nowrap;
+}
+.scannerResultCard.ptreOrionHighlight {
+    outline: 2px solid var(--ptre-warning);
+    outline-offset: -2px;
+    border-radius: 4px;
+    animation: ptreOrionGlow 1.8s ease-in-out infinite;
+}
+@keyframes ptreOrionGlow {
+    0%, 100% { box-shadow: 0 0 6px 1px var(--ptre-warning); }
+    50% { box-shadow: 0 0 16px 4px var(--ptre-warning); }
+}
 .ptreIconAnim {
     cursor: pointer;
     transition: transform 0.15s ease, filter 0.15s ease;
@@ -1402,6 +1442,7 @@ function improvePageOrion() {
     };
 
     const processRows = () => {
+        improveOrionScannerResults();
         const coordsToFetch = [];
         getOrionLinks().forEach(link => {
             if (link.dataset.ptreOrion) {
@@ -1454,6 +1495,121 @@ function improvePageOrion() {
 
 // Currently displayed Orion popup: {anchor, pinned, cleanup}
 let ptreOrionPopUpState = null;
+
+const ptreMsuRates = {metal: 1, crystal: 1.5, deuterium: 3};
+
+// Parses a displayed number ("1.234.567", "1,234,567"), ranges ("1.454 – 7.633") are ignored
+function parseOrionNumber(text) {
+    const value = String(text || '').replace(/[≈\s]/g, '');
+    if (!value || /[–-]/.test(value)) {
+        return NaN;
+    }
+    const digits = value.replace(/\D/g, '');
+    return digits ? parseInt(digits) : NaN;
+}
+
+// Lithium cost of a scanner result: exact value from the cell tooltip, else the abbreviated text ("23,663M" / "23.663M")
+function getOrionLithiumCost(card) {
+    const cell = Array.from(card.querySelectorAll('.scannerResultRow:not(.header) .cell')).find(c => c.querySelector('lithium-icon'));
+    if (!cell) {
+        return NaN;
+    }
+    const exact = parseOrionNumber(cell.getAttribute('data-tooltip-title'));
+    if (!isNaN(exact)) {
+        return exact;
+    }
+    const match = cell.textContent.match(/(\d[\d.,]*)\s*M/i);
+    if (!match) {
+        return NaN;
+    }
+    // Abbreviated value: last separator is the decimal one, whatever the language
+    const parts = match[1].split(/[.,]/);
+    const decimals = parts.length > 1 ? parts.pop() : '0';
+    return parseFloat(parts.join('') + '.' + decimals) * 1e6;
+}
+
+function getOrionRewards(card) {
+    const rewards = {msu: 0, lithium: 0, hasLithium: false, hasPremium: false};
+    card.querySelectorAll('.rewardLine').forEach(line => {
+        const amount = parseOrionNumber(line.querySelector('.rewardAmount')?.textContent);
+        if (line.querySelector('shopitem-icon.mysteryItem')) {
+            rewards.hasPremium = true;
+        } else if (line.querySelector('lithium-icon, resource-icon.lithium')) {
+            rewards.hasLithium = true;
+            rewards.lithium += isNaN(amount) ? 0 : amount;
+        } else {
+            const icon = line.querySelector('resource-icon');
+            const resource = icon && Object.keys(ptreMsuRates).find(res => icon.classList.contains(res));
+            if (resource && !isNaN(amount)) {
+                rewards.msu += amount * ptreMsuRates[resource];
+            }
+        }
+    });
+    return rewards;
+}
+
+// Scanner results: MSU per Lithium badge, Lithium / Premium item missions highlighted (target 0 = disabled)
+function improveOrionScannerResults() {
+    const target = getConfig('orionMsuTarget');
+    if (!(target > 0)) {
+        // Disabled: remove what may have been displayed before the setting change
+        document.querySelectorAll('.ptreOrionBox').forEach(box => box.remove());
+        document.querySelectorAll('.ptreOrionHighlight').forEach(card => card.classList.remove('ptreOrionHighlight'));
+        document.querySelectorAll('.ptreOrionTitle').forEach(title => title.classList.remove('ptreOrionTitle'));
+        return;
+    }
+    document.querySelectorAll('.scannerResultCard').forEach(card => {
+        const title = card.querySelector('.scannerResultTitle');
+        if (!title) {
+            return;
+        }
+        const cost = getOrionLithiumCost(card);
+        const rewards = getOrionRewards(card);
+        const ratio = cost > 0 && rewards.msu > 0 ? rewards.msu / cost : NaN;
+        // Nothing changed: no DOM update (would trigger the page observer again)
+        const key = [ratio, rewards.lithium, rewards.hasLithium, rewards.hasPremium, target].join('|');
+        const previousBox = title.querySelector('.ptreOrionBox');
+        if (previousBox && card.dataset.ptreOrionMsu === key) {
+            return;
+        }
+        card.dataset.ptreOrionMsu = key;
+        previousBox?.remove();
+        card.classList.toggle('ptreOrionHighlight', rewards.hasLithium || rewards.hasPremium);
+
+        const box = document.createElement('span');
+        box.className = 'ptreOrionBox';
+        const addTag = (text) => {
+            const tag = document.createElement('span');
+            tag.className = 'ptreOrionTag';
+            tag.textContent = text;
+            box.appendChild(tag);
+        };
+        if (rewards.hasPremium) {
+            addTag('Premium item');
+        }
+        if (rewards.hasLithium) {
+            addTag('Lithium');
+        }
+        if (!isNaN(ratio)) {
+            const badge = document.createElement('span');
+            badge.className = 'tooltip ptreOrionMsuBadge ' + (ratio >= target ? 'ptreSuccess' : ratio >= target * 0.75 ? 'ptreWarning' : 'ptreError');
+            badge.textContent = ratio.toFixed(2) + ' MSU/Li';
+            badge.setAttribute('data-tooltip-title', 'MSU: ' + Math.round(rewards.msu).toLocaleString()
+                + '<br>Lithium cost: ' + Math.round(cost).toLocaleString()
+                + (rewards.lithium ? '<br>Lithium reward: ' + rewards.lithium.toLocaleString() : '')
+                + '<br>Target: ' + target + ' MSU/Li (EasyPTRE settings)');
+            box.appendChild(badge);
+            // OGame tooltip (handled by the game)
+            const info = document.createElement('span');
+            info.className = 'tooltip ptreToolbarTitle';
+            info.setAttribute('data-tooltip-title', 'EasyPTRE: MSU/Li badge can be disabled<br>in EasyPTRE settings (MSU/Li target: 0).');
+            info.innerHTML = '&#9432;';
+            box.appendChild(info);
+        }
+        title.classList.add('ptreOrionTitle');
+        title.appendChild(box);
+    });
+}
 
 // Displays the Orion popup (top right corner), the anchor button is animated to show which anomaly it is about
 function openPTREOrionPopUp(coords, html, anchor, pinned) {
@@ -2438,6 +2594,9 @@ function displaySettings() {
             value: configNumberInput('PTREOrionMilitaryTop', 'orionMilitaryTop')},
         {label: configLabel('orionSystemRange'), description: '... located within Y systems around the anomaly (' + configRange('orionSystemRange') + ').',
             value: configNumberInput('PTREOrionSystemRange', 'orionSystemRange')},
+        {label: configLabel('orionMsuTarget'), description: 'MSU per Lithium badge on scanner results (0 = disabled).<br>'
+            + small('Above target', 'ptreSuccess') + ', ' + small('above 75% of target', 'ptreWarning') + ', ' + small('below', 'ptreError') + '.',
+            value: configNumberInput('PTREOrionMsuTarget', 'orionMsuTarget')},
     ];
 
     // Advanced
@@ -2615,6 +2774,8 @@ function savePTRESettings() {
     settings.orionMilitaryTop = isNaN(orionTop) ? getConfigField('orionMilitaryTop').default : orionTop;
     const orionRange = parseInt(document.getElementById('PTREOrionSystemRange').value);
     settings.orionSystemRange = isNaN(orionRange) ? getConfigField('orionSystemRange').default : orionRange;
+    const orionMsuTarget = parseInt(document.getElementById('PTREOrionMsuTarget').value);
+    settings.orionMsuTarget = isNaN(orionMsuTarget) ? getConfigField('orionMsuTarget').default : orionMsuTarget;
 
     // Manage imcompatible settings
     // Miner Mode disables Galaxy Pop-up

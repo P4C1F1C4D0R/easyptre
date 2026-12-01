@@ -393,6 +393,7 @@ function improvePageOrion() {
     };
 
     const processRows = () => {
+        improveOrionScannerResults();
         const coordsToFetch = [];
         getOrionLinks().forEach(link => {
             if (link.dataset.ptreOrion) {
@@ -445,6 +446,121 @@ function improvePageOrion() {
 
 // Currently displayed Orion popup: {anchor, pinned, cleanup}
 let ptreOrionPopUpState = null;
+
+const ptreMsuRates = {metal: 1, crystal: 1.5, deuterium: 3};
+
+// Parses a displayed number ("1.234.567", "1,234,567"), ranges ("1.454 – 7.633") are ignored
+function parseOrionNumber(text) {
+    const value = String(text || '').replace(/[≈\s]/g, '');
+    if (!value || /[–-]/.test(value)) {
+        return NaN;
+    }
+    const digits = value.replace(/\D/g, '');
+    return digits ? parseInt(digits) : NaN;
+}
+
+// Lithium cost of a scanner result: exact value from the cell tooltip, else the abbreviated text ("23,663M" / "23.663M")
+function getOrionLithiumCost(card) {
+    const cell = Array.from(card.querySelectorAll('.scannerResultRow:not(.header) .cell')).find(c => c.querySelector('lithium-icon'));
+    if (!cell) {
+        return NaN;
+    }
+    const exact = parseOrionNumber(cell.getAttribute('data-tooltip-title'));
+    if (!isNaN(exact)) {
+        return exact;
+    }
+    const match = cell.textContent.match(/(\d[\d.,]*)\s*M/i);
+    if (!match) {
+        return NaN;
+    }
+    // Abbreviated value: last separator is the decimal one, whatever the language
+    const parts = match[1].split(/[.,]/);
+    const decimals = parts.length > 1 ? parts.pop() : '0';
+    return parseFloat(parts.join('') + '.' + decimals) * 1e6;
+}
+
+function getOrionRewards(card) {
+    const rewards = {msu: 0, lithium: 0, hasLithium: false, hasPremium: false};
+    card.querySelectorAll('.rewardLine').forEach(line => {
+        const amount = parseOrionNumber(line.querySelector('.rewardAmount')?.textContent);
+        if (line.querySelector('shopitem-icon.mysteryItem')) {
+            rewards.hasPremium = true;
+        } else if (line.querySelector('lithium-icon, resource-icon.lithium')) {
+            rewards.hasLithium = true;
+            rewards.lithium += isNaN(amount) ? 0 : amount;
+        } else {
+            const icon = line.querySelector('resource-icon');
+            const resource = icon && Object.keys(ptreMsuRates).find(res => icon.classList.contains(res));
+            if (resource && !isNaN(amount)) {
+                rewards.msu += amount * ptreMsuRates[resource];
+            }
+        }
+    });
+    return rewards;
+}
+
+// Scanner results: MSU per Lithium badge, Lithium / Premium item missions highlighted (target 0 = disabled)
+function improveOrionScannerResults() {
+    const target = getConfig('orionMsuTarget');
+    if (!(target > 0)) {
+        // Disabled: remove what may have been displayed before the setting change
+        document.querySelectorAll('.ptreOrionBox').forEach(box => box.remove());
+        document.querySelectorAll('.ptreOrionHighlight').forEach(card => card.classList.remove('ptreOrionHighlight'));
+        document.querySelectorAll('.ptreOrionTitle').forEach(title => title.classList.remove('ptreOrionTitle'));
+        return;
+    }
+    document.querySelectorAll('.scannerResultCard').forEach(card => {
+        const title = card.querySelector('.scannerResultTitle');
+        if (!title) {
+            return;
+        }
+        const cost = getOrionLithiumCost(card);
+        const rewards = getOrionRewards(card);
+        const ratio = cost > 0 && rewards.msu > 0 ? rewards.msu / cost : NaN;
+        // Nothing changed: no DOM update (would trigger the page observer again)
+        const key = [ratio, rewards.lithium, rewards.hasLithium, rewards.hasPremium, target].join('|');
+        const previousBox = title.querySelector('.ptreOrionBox');
+        if (previousBox && card.dataset.ptreOrionMsu === key) {
+            return;
+        }
+        card.dataset.ptreOrionMsu = key;
+        previousBox?.remove();
+        card.classList.toggle('ptreOrionHighlight', rewards.hasLithium || rewards.hasPremium);
+
+        const box = document.createElement('span');
+        box.className = 'ptreOrionBox';
+        const addTag = (text) => {
+            const tag = document.createElement('span');
+            tag.className = 'ptreOrionTag';
+            tag.textContent = text;
+            box.appendChild(tag);
+        };
+        if (rewards.hasPremium) {
+            addTag('Premium item');
+        }
+        if (rewards.hasLithium) {
+            addTag('Lithium');
+        }
+        if (!isNaN(ratio)) {
+            const badge = document.createElement('span');
+            badge.className = 'tooltip ptreOrionMsuBadge ' + (ratio >= target ? 'ptreSuccess' : ratio >= target * 0.75 ? 'ptreWarning' : 'ptreError');
+            badge.textContent = ratio.toFixed(2) + ' MSU/Li';
+            badge.setAttribute('data-tooltip-title', 'MSU: ' + Math.round(rewards.msu).toLocaleString()
+                + '<br>Lithium cost: ' + Math.round(cost).toLocaleString()
+                + (rewards.lithium ? '<br>Lithium reward: ' + rewards.lithium.toLocaleString() : '')
+                + '<br>Target: ' + target + ' MSU/Li (EasyPTRE settings)');
+            box.appendChild(badge);
+            // OGame tooltip (handled by the game)
+            const info = document.createElement('span');
+            info.className = 'tooltip ptreToolbarTitle';
+            info.setAttribute('data-tooltip-title', 'EasyPTRE: MSU/Li badge can be disabled<br>in EasyPTRE settings (MSU/Li target: 0).');
+            info.innerHTML = '&#9432;';
+            box.appendChild(info);
+        }
+        title.classList.add('ptreOrionTitle');
+        title.appendChild(box);
+    });
+}
 
 // Displays the Orion popup (top right corner), the anchor button is animated to show which anomaly it is about
 function openPTREOrionPopUp(coords, html, anchor, pinned) {

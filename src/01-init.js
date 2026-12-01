@@ -150,6 +150,7 @@ const ptreConfigSchema = [
     {name: 'toggleEventsOverview',          label: 'Toogle Events on Overview Page',      type: 'bool',   default: false, legacy: 'ToogleEventsOverview'},
     {name: 'orionMilitaryTop',              label: 'Orion anomalies - Military top',      type: 'number', default: 30, min: 1, max: 200, legacy: 'OrionMilitaryTop'},
     {name: 'orionSystemRange',              label: 'Orion anomalies - Systems range',     type: 'number', default: 10, min: 0, max: 50,  legacy: 'OrionSystemRange'},
+    {name: 'orionMsuTarget',                label: 'Orion scanner - MSU/Li target',       type: 'number', default: 20, min: 0, max: 1000},
     {name: 'enableBetaMode',                label: 'Enable Beta Mode',                    type: 'bool',   default: false, legacy: 'EnableBetaMode'},
     {name: 'enableConsoleDebug',            label: 'Enable Debug Mode',                   type: 'bool',   default: false, legacy: 'EnableConsoleDebug'},
     {name: 'enableMinerMode',               label: 'Enable Miner Mode',                   type: 'bool',   default: false, legacy: 'EnableMinerMode'},
@@ -169,7 +170,7 @@ const ptreConfigSchema = [
 ];
 const ptreConfigFields = Object.fromEntries(ptreConfigSchema.map(field => [field.name, field]));
 // Keys of features removed from EasyPTRE: deleted by the Config v2 migration
-const ptreObsoletePerUniKeySuffixes = ['GalaxyStorageVersion', 'CRSharingEnabled', 'CRPublicSharingEnabled', 'CRSharingSyncedSR', 'OrionMsuThreshold'];
+const ptreObsoletePerUniKeySuffixes = ['GalaxyStorageVersion', 'CRSharingEnabled', 'CRPublicSharingEnabled', 'CRSharingSyncedSR'];
 const ptreObsoleteGlobalKeys = ['ptre-CheckForUpdateCooldown', 'ptre-LastGarbageCollection', 'GalaxyDataTEST', 'undefined'];
 
 // Config v2 migration: must run before any getConfig()

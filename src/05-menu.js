@@ -239,6 +239,9 @@ function displaySettings() {
             value: configNumberInput('PTREOrionMilitaryTop', 'orionMilitaryTop')},
         {label: configLabel('orionSystemRange'), description: '... located within Y systems around the anomaly (' + configRange('orionSystemRange') + ').',
             value: configNumberInput('PTREOrionSystemRange', 'orionSystemRange')},
+        {label: configLabel('orionMsuTarget'), description: 'MSU per Lithium badge on scanner results (0 = disabled).<br>'
+            + small('Above target', 'ptreSuccess') + ', ' + small('above 75% of target', 'ptreWarning') + ', ' + small('below', 'ptreError') + '.',
+            value: configNumberInput('PTREOrionMsuTarget', 'orionMsuTarget')},
     ];
 
     // Advanced
@@ -416,6 +419,8 @@ function savePTRESettings() {
     settings.orionMilitaryTop = isNaN(orionTop) ? getConfigField('orionMilitaryTop').default : orionTop;
     const orionRange = parseInt(document.getElementById('PTREOrionSystemRange').value);
     settings.orionSystemRange = isNaN(orionRange) ? getConfigField('orionSystemRange').default : orionRange;
+    const orionMsuTarget = parseInt(document.getElementById('PTREOrionMsuTarget').value);
+    settings.orionMsuTarget = isNaN(orionMsuTarget) ? getConfigField('orionMsuTarget').default : orionMsuTarget;
 
     // Manage imcompatible settings
     // Miner Mode disables Galaxy Pop-up

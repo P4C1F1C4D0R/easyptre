@@ -13,6 +13,8 @@ This file is also displayed ingame (EasyPTRE menu > Changelog): it is converted 
 - TM Keys menu: export the configuration (settings, Team Key, sync dates) of one or every universe to a file, and import it back
 - TM Keys menu: current universe configuration is displayed (value and default value of each setting)
 - Logs menu: logs of every universes can be displayed, and exported to a file
+- Orion scanner: MSU per Lithium badge on each mission, colored according to a target set in the settings (default: 20, 0 = disabled)
+- Orion scanner: missions with a Lithium or Premium item reward are highlighted (also disabled with target 0)
 
 ### Changed
 - Configuration of each universe is now stored in a single key (`ptre-<country>-<universe>-Config`). It is migrated automatically the first time each universe is played with this version

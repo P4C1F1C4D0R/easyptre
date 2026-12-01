@@ -561,6 +561,45 @@ ul.ptreList {
     vertical-align: middle;
     margin-left: 4px;
 }
+.ptreOrionTitle {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.ptreOrionBox {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font: bold 12px Verdana, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+}
+/* OGame title text-shadow / filter make the text blurry */
+.scannerResultCard .ptreOrionBox, .scannerResultCard .ptreOrionBox * {
+    text-shadow: none;
+    filter: none;
+}
+.ptreOrionTag {
+    color: var(--ptre-warning);
+    white-space: nowrap;
+}
+.ptreOrionMsuBadge {
+    padding: 1px 8px;
+    border: 1px solid currentColor;
+    border-radius: 5px;
+    line-height: 16px;
+    white-space: nowrap;
+}
+.scannerResultCard.ptreOrionHighlight {
+    outline: 2px solid var(--ptre-warning);
+    outline-offset: -2px;
+    border-radius: 4px;
+    animation: ptreOrionGlow 1.8s ease-in-out infinite;
+}
+@keyframes ptreOrionGlow {
+    0%, 100% { box-shadow: 0 0 6px 1px var(--ptre-warning); }
+    50% { box-shadow: 0 0 16px 4px var(--ptre-warning); }
+}
 .ptreIconAnim {
     cursor: pointer;
     transition: transform 0.15s ease, filter 0.15s ease;
