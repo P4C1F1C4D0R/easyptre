@@ -552,6 +552,32 @@ ul.ptreList {
 #ptreOrionPopUp .ptrePopupBody {
     overflow-y: auto;
 }
+#ptreCombatSimBox {
+    position: fixed;
+    top: 30px;
+    right: 10px;
+    z-index: 100; /* Above the simulator (up to 10), under the game dialogs (jQuery UI: 1000+) */
+    width: 360px;
+}
+#ptreCombatSimBox.ptreMinimized {
+    width: auto;
+    padding: 3px;
+    line-height: 0;
+}
+.ptreCombatSimTable {
+    margin: 4px 0;
+    border-collapse: collapse;
+}
+.ptreCombatSimTable th, .ptreCombatSimTable td {
+    padding: 2px;
+    text-align: center;
+}
+.ptreCombatSimTable .ptreCombatSimShip {
+    min-width: 60px;
+}
+.ptreCombatSimTable .ptreCombatSimShip.ptreSelected {
+    outline: 2px solid var(--ptre-success);
+}
 .ptrePopupFooter {
     padding: 4px 10px;
     border-top: 1px solid var(--ptre-border);

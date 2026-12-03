@@ -39,6 +39,7 @@ cat \
     12-http.js \
     13-ui.js \
     14-orion.js \
+    15-combatsim.js \
 >> $OUTPUT
 
 node --check "$OUTPUT" || { echo "ERROR: Syntax check failed in $OUTPUT"; exit 1; }

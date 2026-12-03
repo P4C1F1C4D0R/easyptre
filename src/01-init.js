@@ -8,6 +8,9 @@ var modeEasyPTRE = "ingame";
 if (/ptre.chez.gg/.test(location.href)) {
     modeEasyPTRE = "ptre";
     console.log("[EasyPTRE] Mode PTRE");
+} else if (/page=standalone/.test(location.href)) {
+    // Empire, combat simulator...: no game time (serverTime) on these pages
+    modeEasyPTRE = "standalone";
 }
 
 // Settings
@@ -70,19 +73,24 @@ var ptrePageLoadServerMiliTS = 0; // Server clock (en ms et TZ dependant)
 var ptrePageLoadUnixTS = 0;
 var ptreTimezoneDiffSec = 0;
 
-if (modeEasyPTRE == "ingame") {
-    // Only get serverTime one time
-    // this is NOT a UNIX timestamp
-    ptrePageLoadServerMiliTS = serverTime.getTime();
+if (modeEasyPTRE == "ingame" || modeEasyPTRE == "standalone") {
     ptrePageLoadClientMiliTS = Date.now();
     ptrePageLoadUnixTS = Number(document.getElementsByName('ogame-timestamp')[0].content); // Unix Timestamp
     ogameVersion = document.getElementsByName('ogame-version')[0].content;
-    if (unsafeWindow.timeZoneDiffSeconds !== undefined) {
-        ptreTimezoneDiffSec = Number(unsafeWindow.timeZoneDiffSeconds);
-    }
     console.log("[EasyPTRE] OGame version: " + ogameVersion);
-    console.log("[EasyPTRE] UNIX TS: " + ptrePageLoadUnixTS + " | Server time: " + new Date(ptrePageLoadServerMiliTS).toLocaleString() + " (timestamp: " + ptrePageLoadServerMiliTS/1000 + ") | ptreTimezoneDiffSec: " + (ptreTimezoneDiffSec/3600) + " hours");
-    //console.log("[EasyPTRE] Client time: " + new Date(ptrePageLoadClientMiliTS).toLocaleString() + " (timestamp: " + ptrePageLoadClientMiliTS/1000 + ")");
+    if (modeEasyPTRE == "ingame") {
+        // Only get serverTime one time
+        // this is NOT a UNIX timestamp
+        ptrePageLoadServerMiliTS = serverTime.getTime();
+        if (unsafeWindow.timeZoneDiffSeconds !== undefined) {
+            ptreTimezoneDiffSec = Number(unsafeWindow.timeZoneDiffSeconds);
+        }
+        console.log("[EasyPTRE] UNIX TS: " + ptrePageLoadUnixTS + " | Server time: " + new Date(ptrePageLoadServerMiliTS).toLocaleString() + " (timestamp: " + ptrePageLoadServerMiliTS/1000 + ") | ptreTimezoneDiffSec: " + (ptreTimezoneDiffSec/3600) + " hours");
+        //console.log("[EasyPTRE] Client time: " + new Date(ptrePageLoadClientMiliTS).toLocaleString() + " (timestamp: " + ptrePageLoadClientMiliTS/1000 + ")");
+    } else {
+        // No game time: IG timestamps (getIGCurrentTS) must not be used in standalone mode
+        console.log("[EasyPTRE] Mode standalone | UNIX TS: " + ptrePageLoadUnixTS);
+    }
     server = document.getElementsByName('ogame-universe')[0].content;
     var splitted = server.split('-');
     universe = splitted[0].slice(1);
@@ -230,28 +238,26 @@ ptreEnableConsoleDebugValue = getConfig('enableConsoleDebug');
 // ****************************************
 
 if (modeEasyPTRE == "ingame") {
-    // Run on EVERY pages (except Empire page)
-    if (!/page=standalone&component=empire/.test(location.href)) {
-        consoleDebug("[INIT] Any page detected");
-        setTimeout(improvePageAny, ptreImprovePageDelay);
+    // Run on EVERY pages (Empire page is in standalone mode)
+    consoleDebug("[INIT] Any page detected");
+    setTimeout(improvePageAny, ptreImprovePageDelay);
 
-        // Global Sync (no need to run it if only browsing pages)
-        if (getIGCurrentTS() > (getConfig('lastGlobalSync') + ptreGlobalPTRESyncTimeout)) {
-            setTimeout(globalPTRESync, 3000);
-        }
+    // Global Sync (no need to run it if only browsing pages)
+    if (getIGCurrentTS() > (getConfig('lastGlobalSync') + ptreGlobalPTRESyncTimeout)) {
+        setTimeout(globalPTRESync, 3000);
+    }
 
-        // Check for new script version only (no need to run it if only browsing pages)
-        setTimeout(updateLastAvailableVersion, 4000);
+    // Check for new script version only (no need to run it if only browsing pages)
+    setTimeout(updateLastAvailableVersion, 4000);
 
-        // Prepare next Backend Check
-        // This is not enabled by default (checkForUpdateCooldown <= 0)
-        // It only check if update is needed, it does not do the update
-        setTimeout(runAutoCheckForPTREUpdate, 5000);
+    // Prepare next Backend Check
+    // This is not enabled by default (checkForUpdateCooldown <= 0)
+    // It only check if update is needed, it does not do the update
+    setTimeout(runAutoCheckForPTREUpdate, 5000);
 
-        // Run garbage collector
-        if (getCurrentUnixTS() > (Number(GM_getValue(ptreLastGarbageCollection, 0)) + ptreGarbageCollectionTimeout)) {
-            setTimeout(runGarbageCollection, 6000);
-        }
+    // Run garbage collector
+    if (getCurrentUnixTS() > (Number(GM_getValue(ptreLastGarbageCollection, 0)) + ptreGarbageCollectionTimeout)) {
+        setTimeout(runGarbageCollection, 6000);
     }
 
     // SPECIFIC PAGES
@@ -286,6 +292,19 @@ if (modeEasyPTRE == "ingame") {
         // Orion page: tabs are loaded with AJAX, improvePageOrion handles them all
         consoleDebug("[INIT] Orion page detected");
         setTimeout(improvePageOrion, ptreImprovePageDelay);
+    }
+}
+
+// ****************************************
+// MAIN EXEC
+// OGame standalone pages (no game time)
+// Empire page: nothing must run on it
+// ****************************************
+
+if (modeEasyPTRE == "standalone") {
+    if (/component=combatsim/.test(location.href)) {
+        consoleDebug("[INIT] Combat simulator page detected");
+        setTimeout(improvePageCombatSim, ptreImprovePageDelay);
     }
 }
 
