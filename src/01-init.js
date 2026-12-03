@@ -271,7 +271,7 @@ if (modeEasyPTRE == "ingame") {
         consoleDebug("[INIT] Buddies page detected");
         setTimeout(improvePageBuddies, ptreImprovePageDelay);
     } else if (/page=ingame&component=orion/.test(location.href)) {
-        // Orion page: add context infos on anomalies (scanner tab)
+        // Orion page: tabs are loaded with AJAX, improvePageOrion handles them all
         consoleDebug("[INIT] Orion page detected");
         setTimeout(improvePageOrion, ptreImprovePageDelay);
     }
