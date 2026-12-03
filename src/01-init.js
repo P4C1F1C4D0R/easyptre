@@ -191,6 +191,8 @@ const ptreAccountData = ptrePerUniKeysPrefix + "AccountData";
 const ptreAccountDataDefaults = {
     lithiumHourlyProd: -1,              // -1: unknown
     lithiumHourlyProdUpdate: 0,         // IG TS
+    shipsCargo: {},                     // {shipId: cargo capacity per ship, bonuses included}
+    shipsCargoUpdate: 0,                // IG TS
 };
 
 // Config v2 migration: must run before any getConfig()

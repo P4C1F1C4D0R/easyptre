@@ -231,10 +231,12 @@ function leaveGalaxyPushesToOGLorOGI() {
     updateHtmlById('ptreDetectedTools', getDetectedTools().join(', '));
 }
 
+// Save ships cargo capacity (each visit)
 // Save lifeforms researchs
 // Save JSON "API 2" from fleet page
 function improvePageFleet() {
     console.log("[EasyPTRE] Improving Fleet Page");
+    saveShipsCargo();
     var currentTime = getIGCurrentTS();
     var lastRefresh = getConfig('lastTechnosRefresh');
     var nextAllowed = lastRefresh + ptreTechnosCheckTimeout;
@@ -285,6 +287,28 @@ function improvePageFleet() {
     // Update last check TS (IG for cooldown, Unix companion for cross-context display on PTRE website)
     setConfigs({lastTechnosRefresh: currentTime, lastTechnosRefreshUnix: getCurrentUnixTS()});
     updateHtmlById("ptreLastTechnosRefreshField", getLastUpdateLabel(currentTime));
+}
+
+// Cargo capacity of each ship given by the game (shipsData of the fleet page): research, lifeforms and class bonuses included
+function saveShipsCargo() {
+    const shipsData = unsafeWindow.shipsData;
+    if (!shipsData || typeof shipsData !== 'object') {
+        consoleDebug("[FLEET] shipsData not found: ships cargo not saved");
+        return;
+    }
+    const cargo = {};
+    Object.keys(shipsData).forEach(id => {
+        const value = Number(shipsData[id] && shipsData[id].baseCargoCapacity);
+        if (value > 0) {
+            cargo[id] = value;
+        }
+    });
+    if (Object.keys(cargo).length === 0) {
+        consoleDebug("[FLEET] No cargo capacity in shipsData: ships cargo not saved");
+        return;
+    }
+    setAccountData({shipsCargo: cargo, shipsCargoUpdate: getIGCurrentTS()});
+    consoleDebug("[FLEET] Ships cargo saved: " + JSON.stringify(cargo));
 }
 
 // Update Phalanx data
