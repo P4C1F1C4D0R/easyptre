@@ -263,6 +263,7 @@ function improveOrionScannerResults() {
         document.querySelectorAll('.ptreOrionTitle').forEach(title => title.classList.remove('ptreOrionTitle'));
         return;
     }
+    const prod = getAccountData('lithiumHourlyProd');
     document.querySelectorAll('.scannerResultCard').forEach(card => {
         const title = card.querySelector('.scannerResultTitle');
         if (!title) {
@@ -271,8 +272,10 @@ function improveOrionScannerResults() {
         const cost = getOrionLithiumCost(card);
         const rewards = getOrionRewards(card);
         const ratio = cost > 0 && rewards.msu > 0 ? rewards.msu / cost : NaN;
+        // Lithium cost in hours of account production (saved by the Lithium production tab)
+        const hours = cost > 0 && prod > 0 ? Math.round(cost / prod) : NaN;
         // Nothing changed: no DOM update (would trigger the page observer again)
-        const key = [ratio, rewards.lithium, rewards.hasLithium, rewards.hasPremium, target].join('|');
+        const key = [ratio, hours, rewards.lithium, rewards.hasLithium, rewards.hasPremium, target].join('|');
         const previousBox = title.querySelector('.ptreOrionBox');
         if (previousBox && card.dataset.ptreOrionMsu === key) {
             return;
@@ -298,9 +301,10 @@ function improveOrionScannerResults() {
         if (!isNaN(ratio)) {
             const badge = document.createElement('span');
             badge.className = 'tooltip ptreOrionMsuBadge ' + (ratio >= target ? 'ptreSuccess' : ratio >= target * 0.75 ? 'ptreWarning' : 'ptreError');
-            badge.textContent = ratio.toFixed(2) + ' MSU/Li';
+            badge.textContent = ratio.toFixed(2) + ' MSU/Li' + (isNaN(hours) ? '' : ' (' + hours + 'h)');
             badge.setAttribute('data-tooltip-title', 'MSU: ' + Math.round(rewards.msu).toLocaleString()
                 + '<br>Lithium cost: ' + Math.round(cost).toLocaleString()
+                + (isNaN(hours) ? '' : ' (' + hours + 'h of production: ' + prod.toLocaleString() + '/h)')
                 + (rewards.lithium ? '<br>Lithium reward: ' + rewards.lithium.toLocaleString() : '')
                 + '<br>Target: ' + target + ' MSU/Li (EasyPTRE settings)');
             box.appendChild(badge);
