@@ -239,7 +239,7 @@ function displaySettings() {
             value: configNumberInput('PTREOrionMilitaryTop', 'orionMilitaryTop')},
         {label: configLabel('orionSystemRange'), description: '... located within Y systems around the anomaly (' + configRange('orionSystemRange') + ').',
             value: configNumberInput('PTREOrionSystemRange', 'orionSystemRange')},
-        {label: configLabel('orionMsuTarget'), description: 'MSU per Lithium badge on scanner results (0 = disabled).<br>'
+        {label: configLabel('orionMsuTarget'), description: 'MSU per Lithium badge on scanner results, transporters needed on delivery missions (0 = disabled).<br>'
             + small('Above target', 'ptreSuccess') + ', ' + small('above 75% of target', 'ptreWarning') + ', ' + small('below', 'ptreError') + '.',
             value: configNumberInput('PTREOrionMsuTarget', 'orionMsuTarget')},
     ];

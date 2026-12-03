@@ -52,7 +52,7 @@ function isOrionContentMutation(mutation) {
         return false;
     }
     const nodes = [...mutation.addedNodes, ...mutation.removedNodes];
-    return !nodes.length || !nodes.every(node => node.nodeType === Node.ELEMENT_NODE && node.matches('.ptreOrionButton, .ptreOrionBox'));
+    return !nodes.length || !nodes.every(node => node.nodeType === Node.ELEMENT_NODE && node.matches('.ptreOrionButton, .ptreOrionBox, .ptreOrionTransporters'));
 }
 
 // Missions tab: PTRE button on the target coords only (cell with the mission name), not on our origin coords
@@ -65,9 +65,105 @@ function improvePageOrionMissions() {
         }
     });
     addOrionInfosButtons(links, (link, btn) => {
+        btn.width = 20;
+        btn.height = 20;
         link.after(btn);
         return true;
     });
+    addOrionDeliveryTransporters();
+}
+
+// NPC transporters cargo (no bonus) and technology-icon attribute of our transporters
+const ptreOrionNpcCargo = {202: 5000, 203: 25000};
+const ptreOrionTransporterIcons = {202: 'transportersmall', 203: 'transporterlarge'};
+
+// Delivery missions: our transporters needed to carry the biggest wave cargo, under the possible rewards
+// Our cargo capacity is saved by the fleet page: nothing is displayed before a visit on it
+// Disabled with the scanner MSU/Li badge (target 0)
+function addOrionDeliveryTransporters() {
+    if (!(getConfig('orionMsuTarget') > 0)) {
+        // Disabled: remove what may have been displayed before the setting change
+        document.querySelectorAll('.ptreOrionTransporters').forEach(line => line.remove());
+        return;
+    }
+    const cargo = getAccountData('shipsCargo');
+    if (!(cargo[202] > 0) || !(cargo[203] > 0)) {
+        return;
+    }
+    let lineAdded = false;
+    document.querySelectorAll('.anomalyMission').forEach(mission => {
+        // Mission type from its class (language independent)
+        const rewardsList = mission.querySelector('.possibleRewardsList');
+        if (!rewardsList || !mission.querySelector('.missionDetailsSubtitle .scannerResultTypeIcon.delivery')) {
+            return;
+        }
+        const waves = Array.from(mission.querySelectorAll('.waveApiButton'), getOrionWave).filter(wave => wave.cargo > 0);
+        if (waves.length === 0) {
+            return;
+        }
+        const biggest = waves.reduce((max, wave) => wave.cargo > max.cargo ? wave : max);
+        const needed = Object.keys(ptreOrionNpcCargo).map(id => ({id: id, amount: Math.ceil(biggest.cargo / cargo[id])}));
+        // Nothing changed: no DOM update (would trigger the page observer again), no new debug logs
+        const key = needed.map(ship => ship.amount).join('|');
+        let line = rewardsList.querySelector('.ptreOrionTransporters');
+        if (line && line.dataset.ptreOrionKey === key) {
+            return;
+        }
+        const missionId = mission.dataset.spaceObjectId;
+        // Waves already arrived are not listed by the game anymore
+        consoleDebug("[ORION] ===== Delivery " + missionId + " (listed waves: " + waves.map(wave => wave.number).join(', ') + ") =====");
+        waves.forEach(wave => {
+            consoleDebug("[ORION] Delivery " + missionId + " wave " + wave.number + " (" + wave.state + "): "
+                + Object.keys(wave.ships).map(id => wave.ships[id].toLocaleString() + ' ' + (ptreShipNames[id] || id)).join(', ')
+                + " -> cargo " + wave.cargo.toLocaleString());
+        });
+        consoleDebug("[ORION] Delivery " + missionId + ": biggest wave " + biggest.number + " (cargo " + biggest.cargo.toLocaleString() + ") -> "
+            + needed.map(ship => ship.amount.toLocaleString() + ' ' + ptreShipNames[ship.id] + ' (' + cargo[ship.id].toLocaleString() + ' each)').join(' or '));
+
+        line?.remove();
+        // Full width line (the rewards list wraps), with the framed box centered in it
+        line = document.createElement('span');
+        line.className = 'ptreOrionTransporters';
+        line.dataset.ptreOrionKey = key;
+        const box = document.createElement('span');
+        box.className = 'ptreOrionTransportersBox tooltip';
+        box.title = 'EasyPTRE: transporters needed for the biggest wave (' + biggest.number + ')<br>Wave cargo: ' + biggest.cargo.toLocaleString()
+            + needed.map(ship => '<br>' + ptreShipNames[ship.id] + ': ' + ship.amount.toLocaleString() + ' (' + cargo[ship.id].toLocaleString() + ' each)').join('');
+        box.innerHTML = '<img src="' + imgPTREOK + '" width="16" height="16">'
+            + needed.map(ship => '<technology-icon regular ' + ptreOrionTransporterIcons[ship.id] + ' sq20></technology-icon>'
+                + '<span>' + ship.amount.toLocaleString() + '</span>').join('');
+        line.appendChild(box);
+        line.appendChild(createOrionDisableInfo());
+        rewardsList.appendChild(line);
+        lineAdded = true;
+    });
+    if (lineAdded) {
+        initPTRETooltips('.ptreOrionTransporters');
+    }
+}
+
+// NPC wave from the JSON of its API button (ships by id: language independent): {number, state, ships: {id: amount}, cargo}
+// Wave state and number from the id of its row ("incoming_<missionId>_w1", "upcoming_<missionId>_w2")
+function getOrionWave(apiButton) {
+    const wave = {number: '?', state: '?', ships: {}, cargo: 0};
+    const row = apiButton.closest('.missionDetailsRow');
+    const match = row && row.querySelector('[id*="_w"]')?.id.match(/^(\w+?)_\d+_w(\d+)$/);
+    if (match) {
+        wave.state = match[1];
+        wave.number = match[2];
+    }
+    const template = document.createElement('template');
+    template.innerHTML = apiButton.getAttribute('data-tooltip-title') || apiButton.getAttribute('title') || '';
+    try {
+        const ships = JSON.parse(template.content.querySelector('input')?.value || '{}').ships || {};
+        Object.keys(ships).forEach(id => {
+            wave.ships[id] = ships[id].amount;
+            wave.cargo += ships[id].amount * (ptreOrionNpcCargo[id] || 0);
+        });
+    } catch (e) {
+        consoleDebug("[ORION] Invalid wave JSON: " + e);
+    }
+    return wave;
 }
 
 // Lithium production tab: account hourly production (total row of the conversions overview) saved on each display
@@ -198,6 +294,15 @@ function createOrionInfosButton(coords) {
     return btn;
 }
 
+// Info icon next to an EasyPTRE badge disabled by the MSU/Li target setting (OGame tooltip: initPTRETooltips)
+function createOrionDisableInfo() {
+    const info = document.createElement('span');
+    info.className = 'tooltip ptreToolbarTitle';
+    info.title = 'EasyPTRE: This badge can be disabled<br>in EasyPTRE settings (MSU/Li target: 0).';
+    info.innerHTML = '&#9432;';
+    return info;
+}
+
 // Currently displayed Orion popup: {anchor, pinned, cleanup}
 let ptreOrionPopUpState = null;
 
@@ -303,17 +408,18 @@ function improveOrionScannerResults() {
             const badge = document.createElement('span');
             badge.className = 'tooltip ptreOrionMsuBadge ' + (ratio >= target ? 'ptreSuccess' : ratio >= target * 0.75 ? 'ptreWarning' : 'ptreError');
             badge.textContent = ratio.toFixed(2) + ' MSU/Li' + (isNaN(hours) ? '' : ' (' + hours + 'h)');
+            const logo = document.createElement('img');
+            logo.src = imgPTREOK;
+            logo.width = 12;
+            logo.height = 12;
+            badge.prepend(logo);
             badge.title = 'MSU: ' + Math.round(rewards.msu).toLocaleString()
                 + '<br>Lithium cost: ' + Math.round(cost).toLocaleString()
                 + (isNaN(hours) ? '' : ' (' + hours + 'h of production: ' + prod.toLocaleString() + '/h)')
                 + (rewards.lithium ? '<br>Lithium reward: ' + rewards.lithium.toLocaleString() : '')
                 + '<br>Target: ' + target + ' MSU/Li (EasyPTRE settings)';
             box.appendChild(badge);
-            const info = document.createElement('span');
-            info.className = 'tooltip ptreToolbarTitle';
-            info.title = 'EasyPTRE: MSU/Li badge can be disabled<br>in EasyPTRE settings (MSU/Li target: 0).';
-            info.innerHTML = '&#9432;';
-            box.appendChild(info);
+            box.appendChild(createOrionDisableInfo());
         }
         title.classList.add('ptreOrionTitle');
         title.appendChild(box);

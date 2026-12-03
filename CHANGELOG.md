@@ -9,8 +9,15 @@ This file is also displayed ingame (EasyPTRE menu > Changelog): it is converted 
 
 ## [0.22.1] - 2026-12-03
 
+### Added
+- Orion missions: transporters needed on delivery missions (Small and Large Cargo)
+- Combat simulator (anomaly waves): EasyPTRE Orion Helper box, to keep only one ship type of your loaded fleet with a chosen amount
+
 ### Changed
-- Orion: tab detection refactored
+- Orion: tab detection refactored, every tab is handled without page reload
+
+### Fixed
+- Orion scanner: MSU/Li badge tooltips were not always displayed
 
 ## [0.22.0] - 2026-12-01
 

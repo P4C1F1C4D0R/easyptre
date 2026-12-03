@@ -587,6 +587,24 @@ ul.ptreList {
     vertical-align: middle;
     margin-left: 4px;
 }
+/* Own line in the rewards list (flex wrap) */
+.ptreOrionTransporters {
+    flex-basis: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+}
+.ptreOrionTransportersBox {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 2px;
+    padding: 2px 8px 2px 4px;
+    border: 1px solid var(--ptre-accent);
+    border-radius: var(--ptre-radius);
+    font-weight: bold;
+}
 .ptreOrionTitle {
     display: flex;
     align-items: center;
@@ -615,6 +633,10 @@ ul.ptreList {
     border-radius: 5px;
     line-height: 16px;
     white-space: nowrap;
+}
+.ptreOrionMsuBadge img {
+    vertical-align: middle;
+    margin: -2px 4px 0 0;
 }
 .scannerResultCard.ptreOrionHighlight {
     outline: 2px solid var(--ptre-warning);
