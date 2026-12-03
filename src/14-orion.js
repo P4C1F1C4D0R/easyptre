@@ -264,6 +264,7 @@ function improveOrionScannerResults() {
         return;
     }
     const prod = getAccountData('lithiumHourlyProd');
+    let boxAdded = false;
     document.querySelectorAll('.scannerResultCard').forEach(card => {
         const title = card.querySelector('.scannerResultTitle');
         if (!title) {
@@ -302,22 +303,25 @@ function improveOrionScannerResults() {
             const badge = document.createElement('span');
             badge.className = 'tooltip ptreOrionMsuBadge ' + (ratio >= target ? 'ptreSuccess' : ratio >= target * 0.75 ? 'ptreWarning' : 'ptreError');
             badge.textContent = ratio.toFixed(2) + ' MSU/Li' + (isNaN(hours) ? '' : ' (' + hours + 'h)');
-            badge.setAttribute('data-tooltip-title', 'MSU: ' + Math.round(rewards.msu).toLocaleString()
+            badge.title = 'MSU: ' + Math.round(rewards.msu).toLocaleString()
                 + '<br>Lithium cost: ' + Math.round(cost).toLocaleString()
                 + (isNaN(hours) ? '' : ' (' + hours + 'h of production: ' + prod.toLocaleString() + '/h)')
                 + (rewards.lithium ? '<br>Lithium reward: ' + rewards.lithium.toLocaleString() : '')
-                + '<br>Target: ' + target + ' MSU/Li (EasyPTRE settings)');
+                + '<br>Target: ' + target + ' MSU/Li (EasyPTRE settings)';
             box.appendChild(badge);
-            // OGame tooltip (handled by the game)
             const info = document.createElement('span');
             info.className = 'tooltip ptreToolbarTitle';
-            info.setAttribute('data-tooltip-title', 'EasyPTRE: MSU/Li badge can be disabled<br>in EasyPTRE settings (MSU/Li target: 0).');
+            info.title = 'EasyPTRE: MSU/Li badge can be disabled<br>in EasyPTRE settings (MSU/Li target: 0).';
             info.innerHTML = '&#9432;';
             box.appendChild(info);
         }
         title.classList.add('ptreOrionTitle');
         title.appendChild(box);
+        boxAdded = true;
     });
+    if (boxAdded) {
+        initPTRETooltips('.ptreOrionBox');
+    }
 }
 
 // Displays the Orion popup (top right corner), the anchor button is animated to show which anomaly it is about

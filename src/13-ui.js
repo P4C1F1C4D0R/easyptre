@@ -94,3 +94,12 @@ function ptreMessageBlock(type, html) {
 function escapeHTML(text) {
     return String(text).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 }
+
+// OGame tooltips of elements added after the page load: class 'tooltip' (or tooltipLeft / Right / Bottom)
+// and content (HTML allowed) in the title attribute, then call this once they are in the page
+// container: selector of an element containing them (OGLight also handles them through initTooltips)
+function initPTRETooltips(container) {
+    if (typeof unsafeWindow.initTooltips === 'function' && typeof unsafeWindow.getTooltipSelector === 'function') {
+        unsafeWindow.initTooltips(unsafeWindow.getTooltipSelector(container));
+    }
+}
