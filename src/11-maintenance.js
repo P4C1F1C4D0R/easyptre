@@ -105,6 +105,20 @@ function setConfigs(values) {
     }
 }
 
+// ----------------------------------------
+// Per-universe account data (see ptreAccountDataDefaults in 01-init.js)
+// ----------------------------------------
+
+function getAccountData(name) {
+    const data = GM_getValue(ptreAccountData, {});
+    return name in data ? data[name] : ptreAccountDataDefaults[name];
+}
+
+// Stored data is read just before writing, to keep values written by other tabs
+function setAccountData(values) {
+    GM_setValue(ptreAccountData, Object.assign(GM_getValue(ptreAccountData, {}), values));
+}
+
 // Keys used before Config v2 (and keys of removed features) that exist for a universe
 function getLegacyConfigKeys(prefix, allKeys) {
     const existingKeys = new Set(allKeys);

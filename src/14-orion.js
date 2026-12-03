@@ -37,6 +37,8 @@ function improveOrionActiveTab() {
     }
     if (tab === 'missions') {
         improvePageOrionMissions();
+    } else if (tab === 'lithiumproduction') {
+        improvePageOrionProduction();
     } else if (tab === 'scanner') {
         improvePageOrionScanner();
     }
@@ -66,6 +68,24 @@ function improvePageOrionMissions() {
         link.after(btn);
         return true;
     });
+}
+
+// Lithium production tab: account hourly production (total row of the conversions overview) saved on each display
+function improvePageOrionProduction() {
+    const total = document.querySelector('.spaceObjectLithiumConversionOverviewTableRow.footer .cell.lithium');
+    if (!total || total.dataset.ptreOrionSaved) {
+        return;
+    }
+    const text = total.textContent.trim();
+    // Full number expected ("2.015.276"), an abbreviated one ("2,01M") would be wrong
+    const prod = /^[\d.,\s]+$/.test(text) ? parseOrionNumber(text) : NaN;
+    if (isNaN(prod)) {
+        consoleDebug("[ORION] Lithium hourly production not found: '" + text + "'");
+        return;
+    }
+    total.dataset.ptreOrionSaved = '1';
+    setAccountData({lithiumHourlyProd: prod, lithiumHourlyProdUpdate: getIGCurrentTS()});
+    consoleDebug("[ORION] Lithium hourly production saved: " + prod);
 }
 
 // Scanner tab: MSU/Li badges, and PTRE button on the first galaxy link of each result

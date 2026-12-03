@@ -173,6 +173,18 @@ const ptreConfigFields = Object.fromEntries(ptreConfigSchema.map(field => [field
 const ptreObsoletePerUniKeySuffixes = ['GalaxyStorageVersion', 'CRSharingEnabled', 'CRPublicSharingEnabled', 'CRSharingSyncedSR'];
 const ptreObsoleteGlobalKeys = ['ptre-CheckForUpdateCooldown', 'ptre-LastGarbageCollection', 'GalaxyDataTEST', 'undefined'];
 
+// ----------------------------------------
+// Per-universe account data (read from game pages, not settings: not exported with the config)
+// Every value is stored in ONE object key: ptre-<country>-<universe>-AccountData
+// Read / write it only via getAccountData() / setAccountData() (11-maintenance.js)
+// A field missing from the stored object has its default value
+// ----------------------------------------
+const ptreAccountData = ptrePerUniKeysPrefix + "AccountData";
+const ptreAccountDataDefaults = {
+    lithiumHourlyProd: -1,              // -1: unknown
+    lithiumHourlyProdUpdate: 0,         // IG TS
+};
+
 // Config v2 migration: must run before any getConfig()
 migrateConfigToV2();
 if (modeEasyPTRE == "ingame") {
