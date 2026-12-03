@@ -268,7 +268,8 @@ function addOrionInfosButtons(links, place) {
 function createOrionInfosButton(coords) {
     const btn = document.createElement('img');
     btn.className = 'ptreOrionButton ptreIconAnim';
-    btn.title = 'EasyPTRE: anomaly infos';
+    // No title: hovering already displays the anomaly infos popup
+    btn.setAttribute('aria-label', 'EasyPTRE: anomaly infos');
     btn.src = imgPTREOK;
     btn.width = 16;
     btn.height = 16;

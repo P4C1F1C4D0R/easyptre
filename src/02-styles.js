@@ -586,6 +586,15 @@ ul.ptreList {
 .ptreOrionButton {
     vertical-align: middle;
     margin-left: 4px;
+    padding: 1px;
+    border: 1px solid var(--ptre-accent);
+    border-radius: 4px;
+}
+/* Border around the icon, not inside its size: more specific than OGame "box-sizing: border-box" rules
+   ("#orioncomponent .orionTabContentWrapper *" on missions tab, "#scanner .scannerResultCard *" on scanner tab) */
+#orioncomponent .orionTabContentWrapper .ptreOrionButton,
+#scanner .scannerResultCard .ptreOrionButton {
+    box-sizing: content-box;
 }
 /* Own line in the rewards list (flex wrap) */
 .ptreOrionTransporters {
