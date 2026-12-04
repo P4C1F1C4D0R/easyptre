@@ -26,7 +26,7 @@
 // ==/UserScript==
 
 // ****************************************
-// Build date: ven. 04 déc. 2026 22:46:57 CET
+// Build date: ven. 04 déc. 2026 22:46:59 CET
 // ****************************************
 
 // Generated from CHANGELOG.md by scripts/changelog-to-html.js

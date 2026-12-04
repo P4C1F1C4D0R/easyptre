@@ -11,6 +11,7 @@ This file is also displayed ingame (EasyPTRE menu > Changelog): it is converted 
 
 ### Added
 - Orion scanner and missions: danger badge on each anomaly (military top players in the system or within the systems range), hover or click it to display the anomaly details
+- Orion: allies (yourself, your alliance members and your PTRE Team members with shared phalanx) are ignored in the danger level
 
 ## [0.23.0] - 2026-12-04
 
