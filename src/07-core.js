@@ -65,6 +65,41 @@ function waitForNextGalaxyChangeTrigger() {
     });
 }
 
+// Border of a galaxy PTRE action button, most important status first: DNP > Galaxy Event > Hot
+function getGalaxyPosBorderStyle(playerId, galaEventDetected, highlightedPlayersList, currentTime) {
+    const highlight = highlightedPlayersList[playerId];
+    if (highlight && highlight.status == "dnp" && highlight.ts >= currentTime) {
+        return ptreBorderStyleDnpList;
+    }
+    if (galaEventDetected === true) {
+        return ptreBorderStyleGalaxyEvent;
+    }
+    if (highlight && highlight.status == "hot") {
+        return ptreBorderStyleHotList;
+    }
+    return '';
+}
+
+// Re-apply PTRE action buttons colors on the displayed system (after highlighted players / galaxy events update)
+function refreshGalaxyHighlights() {
+    const buttons = document.querySelectorAll('.ptreGalaxyActionBtn');
+    if (buttons.length === 0) {
+        return;
+    }
+    const currentTime = getIGCurrentTS();
+    const highlightedPlayersList = GM_getValue(ptreHighlightedPlayers, {});
+    const galaEventsList = GM_getValue(ptreGalaxyEventsPos, []);
+    buttons.forEach(function(btn) {
+        const coords = btn.dataset.galaxy + ":" + btn.dataset.system + ":" + btn.dataset.pos;
+        btn.style.border = getGalaxyPosBorderStyle(Number(btn.dataset.playerId), galaEventsList.includes(coords), highlightedPlayersList, currentTime);
+    });
+    const ptreTrackedPlayerCount = document.getElementById("ptreTrackedPlayerCount");
+    if (ptreTrackedPlayerCount) {
+        ptreTrackedPlayerCount.innerHTML = getMergedTargetsList().length + Object.keys(highlightedPlayersList).length;
+    }
+    consoleDebug("[GALAXY] Highlights refreshed on " + buttons.length + " positions");
+}
+
 /*
     Function called on each new system displayed in order to:
     - parse galaxy table
@@ -198,17 +233,8 @@ function improveGalaxyTable() {
                     btn.dataset.pos = pos;
                     btn.dataset.playerId = newSystemToStore[pos].playerId;
                     btn.dataset.playerName = additionnalSSInfos[pos].playerName;
-                    // We sort status by most important first
-                    if (highlightedPlayersList[newSystemToStore[pos].playerId] && highlightedPlayersList[newSystemToStore[pos].playerId]["status"] == "dnp" && highlightedPlayersList[newSystemToStore[pos].playerId]["ts"] >= currentTime) {
-                        btn.style.border = ptreBorderStyleDnpList;
-                        //consoleDebug("===> "+playerName+" is part of DNP list");
-                    } else if (galaEventDetected === true) {
-                        btn.style.border = ptreBorderStyleGalaxyEvent;
-                        //consoleDebug("===> "+galaxy+":"+system+":"+pos+" is a Galaxy Event");
-                    } else if (highlightedPlayersList[newSystemToStore[pos].playerId] && highlightedPlayersList[newSystemToStore[pos].playerId]["status"] == "hot") {
-                        btn.style.border = ptreBorderStyleHotList;
-                        //consoleDebug("===> "+playerName+" is part of HOT list");
-                    }
+                    btn.className = 'ptreGalaxyActionBtn';
+                    btn.style.border = getGalaxyPosBorderStyle(newSystemToStore[pos].playerId, galaEventDetected, highlightedPlayersList, currentTime);
                     // Display button
                     btn.innerHTML = '<a class="tooltip" title="PTRE actions"><img id="ptreActionPos-' + galaxy + ":" + system + ":" + pos + '" style="cursor:pointer;" class="mouseSwitch" src="' + imgPTREOK + '" height="' + imgSize + 'px" width="' + imgSize + 'px"></a>';
                     cellPlayerName.appendChild(btn);

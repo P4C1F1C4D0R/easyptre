@@ -27,6 +27,7 @@ const ptreTargetListMaxSize = 300;
 const ptreLogsRetentionDuration = 15*24*60*60;
 const ptreLogsMaxEntries = 1000; // All universes
 const ptreGlobalPTRESyncTimeout = 8*60*60;
+const ptreDataSyncCooldown = 60; // Min delay between 2 data syncs
 const ptreGarbageCollectionTimeout = 24*60*60;
 const ptreInactiveUniverseFullPurgeDays = 365; // Other universes: all keys (except TK) are deleted after this inactivity
 const ptreGalaxyStorageRetention = 7; // nb of days we keep planets infos
@@ -272,7 +273,13 @@ if (modeEasyPTRE == "ingame") {
         // Galaxy page: Set routines
         consoleDebug("[INIT] Galaxy page detected");
         setTimeout(improvePageGalaxy, ptreImprovePageDelay);
-        setTimeout(checkForPTREUpdate, 200);//TODO:
+        // Get latest highlighted players (DNP / Hot) and galaxy events before browsing:
+        // icons are colored when systems are displayed, and re-colored when sync answers
+        if (getConfig('teamKey') != '' && getIGCurrentTS() > (getConfig('lastSharedDataSync') + ptreDataSyncCooldown)) {
+            syncDataWithPTRE();
+        } else {
+            consoleDebug("[INIT] Galaxy data sync skipped (" + ptreDataSyncCooldown + "-sec cooldown)");
+        }
     } else if (/component=messages/.test(location.href)) {
         // Message page: Add PTRE send SR button
         consoleDebug("[INIT] Message page detected");

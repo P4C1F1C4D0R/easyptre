@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 This file is also displayed ingame (EasyPTRE menu > Changelog): it is converted at build time by `scripts/changelog-to-html.js`.
 
+## [Unreleased]
+
+### Changed
+- Galaxy: Team data (Do Not Probe, Hot targets, galaxy events) is synced as soon as the galaxy page is opened, and PTRE icons of the displayed system are re-colored when the sync answers
+
 ## [0.22.1] - 2026-12-03
 
 ### Added

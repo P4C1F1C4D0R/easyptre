@@ -470,6 +470,11 @@ function syncDataWithPTRE(mode = "auto") {
 
                 // Update info in menu
                 updateHtmlById("ptreLastDataSyncField", getLastUpdateLabel(currentTime));
+
+                // Galaxy page already displayed: re-color PTRE icons with the new data
+                if (/component=galaxy/.test(location.href)) {
+                    refreshGalaxyHighlights();
+                }
             } else {
                 addToLogs('[SYNC DATA] ' + reponseDecode.message_debug);
             }
