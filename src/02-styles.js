@@ -604,7 +604,8 @@ ul.ptreList {
     align-items: center;
     gap: 6px;
 }
-.ptreOrionTransportersBox {
+/* EasyPTRE framed boxes on Orion pages: PTRE icon on the left */
+.ptreOrionTransportersBox, .ptreOrionDanger {
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -613,6 +614,13 @@ ul.ptreList {
     border: 1px solid var(--ptre-accent);
     border-radius: var(--ptre-radius);
     font-weight: bold;
+}
+.ptreOrionDanger {
+    margin: 0 0 0 6px;
+    font-size: 11px;
+    white-space: nowrap;
+    vertical-align: middle;
+    cursor: pointer;
 }
 .ptreOrionTitle {
     display: flex;
@@ -628,7 +636,8 @@ ul.ptreList {
     -webkit-font-smoothing: antialiased;
 }
 /* OGame title text-shadow / filter make the text blurry */
-.scannerResultCard .ptreOrionBox, .scannerResultCard .ptreOrionBox * {
+.scannerResultCard .ptreOrionBox, .scannerResultCard .ptreOrionBox *,
+.scannerResultCard .ptreOrionDanger, .scannerResultCard .ptreOrionDanger * {
     text-shadow: none;
     filter: none;
 }

@@ -382,7 +382,9 @@ function getFightEventsFromXPD() {
 }
 
 // This function fetchs Orion anomalies context infos (Team Key is optional)
-// onDone always receives an object {"g:s:p": html} (empty on failure)
+// onDone always receives an object {"g:s:p": {html, summary}} (empty on failure)
+// summary (danger badge) is null with PTRE versions not sending it: {level, owner_top, system_top, range_top, closest, best_rank, top}
+// (the badge level is computed from owner_top / system_top / range_top)
 function getOrionInfos(coordsList, onDone) {
     const teamKey = getConfig('teamKey');
     const params = {
@@ -403,8 +405,10 @@ function getOrionInfos(coordsList, onDone) {
             }
             consoleDebug('[ORION] [FROM PTRE] Code ' + reponseDecode.code + ': ' + reponseDecode.message);
             const anomalies = {};
+            const summaries = reponseDecode.summaries || {};
             for (const [coords, html64] of Object.entries(reponseDecode.anomalies || {})) {
-                anomalies[coords] = decodeBase64UTF8(html64);
+                const summary = summaries[coords] ? Object.assign({top: reponseDecode.top}, summaries[coords]) : null;
+                anomalies[coords] = {html: decodeBase64UTF8(html64), summary: summary};
             }
             const missing = coordsList.map(c => c.galaxy + ':' + c.system + ':' + c.position).filter(c => !anomalies[c]);
             consoleDebug('[ORION] [FROM PTRE] Received infos for ' + Object.keys(anomalies).length + '/' + coordsList.length + ' coords: ' + Object.keys(anomalies).join(', ') + (missing.length > 0 ? ' | Missing: ' + missing.join(', ') : ''));

@@ -4,7 +4,7 @@
 // calls improveOrionActiveTab() on each content change, every tab function must be idempotent
 // ****************************************
 
-// PTRE infos of anomalies, shared by all tabs for the page lifetime: {"g:s:p": html}
+// PTRE infos of anomalies, shared by all tabs for the page lifetime: {"g:s:p": {html, summary}}
 const ptreOrionInfos = {};
 const ptreOrionPendingCoords = new Set();
 let ptreOrionCurrentTab = null;
@@ -52,7 +52,7 @@ function isOrionContentMutation(mutation) {
         return false;
     }
     const nodes = [...mutation.addedNodes, ...mutation.removedNodes];
-    return !nodes.length || !nodes.every(node => node.nodeType === Node.ELEMENT_NODE && node.matches('.ptreOrionButton, .ptreOrionBox, .ptreOrionTransporters'));
+    return !nodes.length || !nodes.every(node => node.nodeType === Node.ELEMENT_NODE && node.matches('.ptreOrionButton, .ptreOrionBox, .ptreOrionTransporters, .ptreOrionDanger'));
 }
 
 // Missions tab: PTRE button on the target coords only (cell with the mission name), not on our origin coords
@@ -69,6 +69,13 @@ function improvePageOrionMissions() {
         btn.height = 20;
         link.after(btn);
         return true;
+    });
+    // Danger badge at the end of the mission subtitle (level, type...)
+    links.forEach(link => {
+        const subtitle = link.closest('.anomalyMission')?.querySelector('.missionDetailsSubtitle');
+        if (subtitle) {
+            addOrionDangerBadge(link.dataset.ptreOrion, subtitle, null);
+        }
     });
     addOrionDeliveryTransporters();
 }
@@ -203,6 +210,13 @@ function improvePageOrionScanner() {
         lithiumIcon.closest('.cell').appendChild(btn);
         return true;
     });
+    // Danger badge in the card title, before the MSU/Li box (recreated at the end of the title)
+    links.forEach(link => {
+        const title = link.closest('.scannerResultCard')?.querySelector('.scannerResultTitle');
+        if (title) {
+            addOrionDangerBadge(link.dataset.ptreOrion, title, title.querySelector(':scope > .ptreOrionBox'));
+        }
+    });
 }
 
 // Anomaly coords from a galaxy link: missions tab links have no position in href, only in text ("9:144:9")
@@ -264,7 +278,6 @@ function addOrionInfosButtons(links, place) {
     }
 }
 
-// Hover shows a preview, click pins the popup until closed
 function createOrionInfosButton(coords) {
     const btn = document.createElement('img');
     btn.className = 'ptreOrionButton ptreIconAnim';
@@ -273,26 +286,61 @@ function createOrionInfosButton(coords) {
     btn.src = imgPTREOK;
     btn.width = 16;
     btn.height = 16;
-    btn.addEventListener('mouseenter', function () {
+    bindOrionInfosPopUp(btn, coords, btn);
+    return btn;
+}
+
+// Anomaly infos popup on an element: hover shows a preview, click pins it until closed
+// anchor: icon animated while its popup is displayed
+function bindOrionInfosPopUp(element, coords, anchor) {
+    element.addEventListener('mouseenter', function () {
         if (!ptreOrionPopUpState || !ptreOrionPopUpState.pinned) {
-            openPTREOrionPopUp(coords, ptreOrionInfos[coords], btn, false);
+            openPTREOrionPopUp(coords, ptreOrionInfos[coords].html, anchor, false);
         }
     });
-    btn.addEventListener('mouseleave', function () {
-        if (ptreOrionPopUpState && ptreOrionPopUpState.anchor === btn && !ptreOrionPopUpState.pinned) {
+    element.addEventListener('mouseleave', function () {
+        if (ptreOrionPopUpState && ptreOrionPopUpState.anchor === anchor && !ptreOrionPopUpState.pinned) {
             ptreOrionPopUpState.cleanup();
         }
     });
-    btn.addEventListener('click', function (event) {
+    element.addEventListener('click', function (event) {
         event.preventDefault();
         event.stopPropagation();
-        if (ptreOrionPopUpState && ptreOrionPopUpState.anchor === btn) {
+        if (ptreOrionPopUpState && ptreOrionPopUpState.anchor === anchor) {
             ptreOrionPopUpState.pinned = true;
         } else {
-            openPTREOrionPopUp(coords, ptreOrionInfos[coords], btn, true);
+            openPTREOrionPopUp(coords, ptreOrionInfos[coords].html, anchor, true);
         }
     });
-    return btn;
+}
+
+// Danger badge of an anomaly (PTRE summary), always displayed: same hover / click as the PTRE button (anomaly infos popup)
+// Added in container (before "before" if given), recreated only when its level changes (page observer)
+function addOrionDangerBadge(coords, container, before) {
+    const summary = coords && ptreOrionInfos[coords] ? ptreOrionInfos[coords].summary : null;
+    if (!summary) {
+        return;
+    }
+    // Military top player in the same system (position owner included), else within the systems range
+    const level = (summary.owner_top || summary.system_top > 0) ? 'danger' : summary.range_top > 0 ? 'warning' : 'safe';
+    const previous = container.querySelector(':scope > .ptreOrionDanger');
+    if (previous && previous.dataset.ptreOrionKey === level) {
+        return;
+    }
+    previous?.remove();
+    const badge = document.createElement('span');
+    badge.className = 'ptreOrionDanger';
+    badge.dataset.ptreOrionKey = level;
+    const icon = document.createElement('img');
+    icon.src = imgPTREOK;
+    icon.width = 16;
+    icon.height = 16;
+    const text = document.createElement('span');
+    text.className = {danger: 'ptreError', warning: 'ptreWarning', safe: 'ptreSuccess'}[level];
+    text.textContent = level;
+    badge.append(icon, text);
+    bindOrionInfosPopUp(badge, coords, icon);
+    container.insertBefore(badge, before);
 }
 
 // Info icon next to an EasyPTRE badge disabled by the MSU/Li target setting (OGame tooltip: initPTRETooltips)
