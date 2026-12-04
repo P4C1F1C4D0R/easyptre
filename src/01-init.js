@@ -108,6 +108,9 @@ if (modeEasyPTRE == "ingame" || modeEasyPTRE == "standalone") {
     currentPlanetID = document.getElementsByName('ogame-planet-id')[0].content;
     currentPlanetCoords = document.getElementsByName('ogame-planet-coordinates')[0].content;
     currentPlanetType = document.getElementsByName('ogame-planet-type')[0].content;
+    if (['', '0'].includes(String(GM_getValue(ptreID, '')))) {
+        GM_setValue(ptreID, generateEPID());
+    }
 } else {
     country = document.getElementsByName('ptre-country')[0].content;
     universe = document.getElementsByName('ptre-universe')[0].content;

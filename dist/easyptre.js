@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         EasyPTRE
 // @namespace    https://openuserjs.org/users/GeGe_GM
-// @version      0.23.0
+// @version      0.23.1
 // @description  Plugin to use PTRE's features with AGR / OGL / OGI. Check https://ptre.chez.gg/
 // @author       GeGe_GM
 // @license      MIT
@@ -26,7 +26,7 @@
 // ==/UserScript==
 
 // ****************************************
-// Build date: ven. 04 déc. 2026 17:12:22 CET
+// Build date: ven. 04 déc. 2026 21:10:08 CET
 // ****************************************
 
 // Generated from CHANGELOG.md by scripts/changelog-to-html.js
@@ -142,6 +142,9 @@ if (modeEasyPTRE == "ingame" || modeEasyPTRE == "standalone") {
     currentPlanetID = document.getElementsByName('ogame-planet-id')[0].content;
     currentPlanetCoords = document.getElementsByName('ogame-planet-coordinates')[0].content;
     currentPlanetType = document.getElementsByName('ogame-planet-type')[0].content;
+    if (['', '0'].includes(String(GM_getValue(ptreID, '')))) {
+        GM_setValue(ptreID, generateEPID());
+    }
 } else {
     country = document.getElementsByName('ptre-country')[0].content;
     universe = document.getElementsByName('ptre-universe')[0].content;
@@ -4723,6 +4726,19 @@ function getIGCurrentTS() {
 function getIGCurrentMiliTS() {
     const elapsed = Date.now() - ptrePageLoadClientMiliTS;
     return ptrePageLoadServerMiliTS + elapsed;
+}
+
+function generateEPID() {
+    const chars = '0123456789abcdefghijklmnopqrstuv';
+    let id = '';
+    if (typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function') {
+        crypto.getRandomValues(new Uint8Array(26)).forEach(b => { id += chars[b & 31]; });
+    } else {
+        for (let i = 0; i < 26; i++) {
+            id += chars[Math.floor(Math.random() * 32)];
+        }
+    }
+    return 'ep-' + id;
 }
 
 function getCurrentUnixTS() {

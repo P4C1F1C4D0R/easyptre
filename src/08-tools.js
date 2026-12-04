@@ -184,6 +184,19 @@ function getIGCurrentMiliTS() {
     return ptrePageLoadServerMiliTS + elapsed;
 }
 
+function generateEPID() {
+    const chars = '0123456789abcdefghijklmnopqrstuv';
+    let id = '';
+    if (typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function') {
+        crypto.getRandomValues(new Uint8Array(26)).forEach(b => { id += chars[b & 31]; });
+    } else {
+        for (let i = 0; i < 26; i++) {
+            id += chars[Math.floor(Math.random() * 32)];
+        }
+    }
+    return 'ep-' + id;
+}
+
 function getCurrentUnixTS() {
     const elapsed = Date.now() - ptrePageLoadClientMiliTS;
     return Math.floor(ptrePageLoadUnixTS + elapsed / 1000);
