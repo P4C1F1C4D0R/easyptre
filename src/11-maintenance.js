@@ -459,6 +459,7 @@ function runGarbageCollection() {
 }
 
 function validatePurgeTamperMonkeyKeys(targetCountry, targetUniverse, keys) {
+    ptreCurrentView = () => validatePurgeTamperMonkeyKeys(targetCountry, targetUniverse, keys);
     setupMainBox('Delete keys for ' + targetCountry + '-' + targetUniverse + '?', 'TMKeys');
     const prefix = 'ptre-' + targetCountry + '-' + targetUniverse + '-';
     const tkKey = prefix + 'TK'; // Universe not migrated to Config v2 yet

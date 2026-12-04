@@ -9,8 +9,13 @@ This file is also displayed ingame (EasyPTRE menu > Changelog): it is converted 
 
 ## [Unreleased]
 
+### Added
+- Menu: Previous button, to go back to the previous view (e.g. PTRE Targets after FLEET)
+
 ### Changed
 - Galaxy: Team data (Do Not Probe, Hot targets, galaxy events) is synced as soon as the galaxy page is opened, and PTRE icons of the displayed system are re-colored when the sync answers
+- Galaxy: this sync only gets Team data, phalanx levels are not sent
+- PTRE Targets: Hot targets (recently spied by the Team) are listed with PTRE targets, flagged HOT
 
 ## [0.22.1] - 2026-12-03
 

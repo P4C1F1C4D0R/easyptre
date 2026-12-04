@@ -54,7 +54,10 @@ var currentPlayerName = "";
 var currentPlanetID = -1;
 var currentPlanetCoords = "";
 var currentPlanetType = "";
-var ptreCurrentView = null;
+var ptreCurrentView = null; // Set by each view before calling setupMainBox()
+var ptreDisplayedView = null; // View displayed in the main box (managed by setupMainBox)
+var ptrePreviousView = null; // Only the previous view is kept, not the whole history
+var ptreKeepViewHistory = false; // true while refreshing the current view
 
 var ptreGalaxyActivityCount = 0;
 var ptreGalaxyEventCount = 0;
@@ -276,7 +279,7 @@ if (modeEasyPTRE == "ingame") {
         // Get latest highlighted players (DNP / Hot) and galaxy events before browsing:
         // icons are colored when systems are displayed, and re-colored when sync answers
         if (getConfig('teamKey') != '' && getIGCurrentTS() > (getConfig('lastSharedDataSync') + ptreDataSyncCooldown)) {
-            syncDataWithPTRE();
+            syncDataWithPTRE("auto", false);
         } else {
             consoleDebug("[INIT] Galaxy data sync skipped (" + ptreDataSyncCooldown + "-sec cooldown)");
         }

@@ -47,6 +47,7 @@ function setupMainBox(title, navKey) {
         html += '<div id="ptreMainHeaderTop" title="Drag to move, double-click to reset position">';
         html += '<span id="ptreMainTitle"></span>';
         html += '<div id="ptreMainHeaderButtons">';
+        html += '<div id="ptreMainPrevious" class="button btn_blue ptreHeaderBtn" title="Previous view" style="display:none;">&#8592;<span class="ptreHeaderBtnLabel"> Previous</span></div>';
         html += '<div id="ptreMainRefresh" class="button btn_blue ptreHeaderBtn" title="Refresh view">&#8635;<span class="ptreHeaderBtnLabel"> Refresh View</span></div>';
         html += '<div id="ptreMainClose" class="button btn_blue ptreHeaderBtn" title="Close (Escape)">&#10005;<span class="ptreHeaderBtnLabel"> Close</span></div>';
         html += '</div>';
@@ -74,6 +75,9 @@ function setupMainBox(title, navKey) {
         wrapper.id = 'ptreMainWrapper';
         wrapper.innerHTML = html;
         document.body.appendChild(wrapper);
+        // New main box: no previous view
+        ptreDisplayedView = null;
+        ptrePreviousView = null;
         applyMainPanelPosition(GM_getValue(ptreMainPanelPosition, null));
         setupMainPanelDrag(wrapper);
         document.addEventListener('keydown', onMainPanelKeyDown);
@@ -85,8 +89,14 @@ function setupMainBox(title, navKey) {
             if (ptreCurrentView) {
                 document.getElementById('ptreMainContent').innerHTML = '';
                 setTimeout(() => {
+                    ptreKeepViewHistory = true;
                     ptreCurrentView();
                 }, 100);
+            }
+        });
+        document.getElementById('ptreMainPrevious').addEventListener('click', function() {
+            if (ptrePreviousView) {
+                ptrePreviousView();
             }
         });
         navItems.forEach(function(item) {
@@ -96,6 +106,13 @@ function setupMainBox(title, navKey) {
         });
     }
     document.getElementById('ptreMainTitle').textContent = title;
+    // Previous view: the displayed view, if we are switching to another one (not on refresh)
+    if (!ptreKeepViewHistory && ptreDisplayedView && ptreCurrentView !== ptreDisplayedView) {
+        ptrePreviousView = ptreDisplayedView;
+    }
+    ptreKeepViewHistory = false;
+    ptreDisplayedView = ptreCurrentView;
+    document.getElementById('ptreMainPrevious').style.display = ptrePreviousView ? '' : 'none';
     var badge = document.getElementById('ptreTopRightMenuButton');
     if (badge) { badge.style.display = 'none'; }
     document.querySelectorAll('.ptreNavBtn').forEach(function(b) { b.classList.remove('ptreNavActive'); });
@@ -714,19 +731,32 @@ function displayPTRETargetsList() {
     if (targetJSON != '') {
         targetListPTRE = JSON.parse(targetJSON) || [];
     }
-    const rows = targetListPTRE.map(function(PlayerCheck) {
+    // Hot targets (recently spied by the Team) first, then PTRE targets
+    // A player both Hot and PTRE target is displayed once, as Hot
+    const highlightedPlayersList = GM_getValue(ptreHighlightedPlayers, {});
+    const ptreTargetIds = targetListPTRE.map(PlayerCheck => String(PlayerCheck.id));
+    const hotTargets = Object.keys(highlightedPlayersList)
+        .filter(id => highlightedPlayersList[id].status == "hot")
+        .map(id => ({id: id, pseudo: highlightedPlayersList[id].name, hot: true, ptreTarget: ptreTargetIds.includes(id)}));
+    const hotIds = hotTargets.map(PlayerCheck => PlayerCheck.id);
+    const displayedTargets = hotTargets.concat(targetListPTRE
+        .filter(PlayerCheck => !hotIds.includes(String(PlayerCheck.id)))
+        .map(PlayerCheck => ({id: PlayerCheck.id, pseudo: PlayerCheck.pseudo, hot: false, ptreTarget: true})));
+
+    const rows = displayedTargets.map(function(PlayerCheck) {
         return {id: 'rawPLayer_' + PlayerCheck.id, cells: [
             PlayerCheck.pseudo,
+            {html: PlayerCheck.hot ? '<span class="ptreSuccess" title="Recently spied and shared to PTRE by your Team">HOT</span>' : 'Target', align: 'center'},
             {html: ptreButton('btnGetPlayerInfos' + PlayerCheck.id, 'FLEET'), align: 'center'},
             {html: '<a href="' + buildPTRELinkToPlayer(PlayerCheck.id) + '" target="_blank">Profile</a>', align: 'center'},
-            {html: '<a class="tooltip" id="removePlayerFromListBySettings_' + PlayerCheck.id + '" style="cursor:pointer;"><img class="mouseSwitch" src="' + imgSupPlayer + '" height="12" width="12"></a>', align: 'center'},
+            {html: PlayerCheck.ptreTarget ? '<a class="tooltip" id="removePlayerFromListBySettings_' + PlayerCheck.id + '" style="cursor:pointer;"><img class="mouseSwitch" src="' + imgSupPlayer + '" height="12" width="12"></a>' : '-', align: 'center'},
         ]};
     });
     var content = '<div id="targetsListDiv">';
     content += ptreSection('PTRE Team Target List',
         '<a href="https://ptre.chez.gg/?country=' + country + '&univers=' + universe + '&page=players_list" target="_blank">Manage list on PTRE website</a><br>'
-        + '<span class="ptreSmall">Common list with your Team (' + targetListPTRE.length + ' targets)</span><br><br>'
-        + ptreTable(rows, {header: ['Player Name', 'Fleet Infos', 'PTRE Profile', 'Remove Target'], empty: '<span class="ptreWarning">No PTRE target: sync targets to get your Team list.</span>'}),
+        + '<span class="ptreSmall">Common list with your Team (' + targetListPTRE.length + ' targets, ' + hotTargets.length + ' <span class="ptreSuccess">HOT</span>: recently spied by your Team)</span><br><br>'
+        + ptreTable(rows, {header: ['Player Name', 'Type', 'Fleet Infos', 'PTRE Profile', 'Remove Target'], empty: '<span class="ptreWarning">No PTRE target: sync targets to get your Team list.</span>'}),
         ptreButton('reloadLocalList', '&#8635; RELOAD LOCAL LIST') + ptreButton('synctTargetsWithPTRE', '&#8635; SYNC TARGETS'));
     content += '</div>';
     document.getElementById('ptreMainContent').innerHTML = content;
@@ -740,15 +770,17 @@ function displayPTRETargetsList() {
         syncTargets("manual");
     });
     // Action: Player Infos + Delete
-    targetListPTRE.forEach(function(PlayerCheck) {
+    displayedTargets.forEach(function(PlayerCheck) {
         document.getElementById('btnGetPlayerInfos'+PlayerCheck.id).addEventListener("click", function (event) {
             getPlayerInfos(PlayerCheck.id, PlayerCheck.pseudo);
         });
-        document.getElementById('removePlayerFromListBySettings_'+PlayerCheck.id).addEventListener("click", function (event) {
-            var mess = deletePlayerFromList(PlayerCheck.id, "PTRE");
-            displayMessageInSettings(mess);
-            document.getElementById('rawPLayer_'+PlayerCheck.id).remove();
-        });
+        if (PlayerCheck.ptreTarget) {
+            document.getElementById('removePlayerFromListBySettings_'+PlayerCheck.id).addEventListener("click", function (event) {
+                var mess = deletePlayerFromList(PlayerCheck.id, "PTRE");
+                displayMessageInSettings(mess);
+                document.getElementById('rawPLayer_'+PlayerCheck.id).remove();
+            });
+        }
     });
 }
 
@@ -835,6 +867,7 @@ function displaySharedData() {
 }
 
 function validatePurgeGalaxyTracking() {
+    ptreCurrentView = validatePurgeGalaxyTracking;
     setupMainBox('Delete Galaxy data?', 'Galaxy');
     var content = ptreMessageBlock('error', 'This will delete galaxy data from local storage.');
     content += 'It is recommended to delete thoses data only if you have issues with galaxy feature<br>or if you have not play for a long time this universe.<br><br>';
@@ -1012,6 +1045,7 @@ function getConfigRows(storedConfig) {
 
 // Import: choose the universes to restore from a parsed export file (see parseConfigImport)
 function displayConfigImport(importData) {
+    ptreCurrentView = () => displayConfigImport(importData);
     setupMainBox('Import configuration', 'TMKeys');
     const allKeys = GM_listValues();
     const uniKeys = Object.keys(importData.universes).sort();

@@ -151,6 +151,7 @@ function processPlayerActivities(galaxy, system, activityTab) {
 // And sends results to Info Box
 function getPlayerInfos(playerID, pseudo) {
     const TKey = getConfig('teamKey');
+    ptreCurrentView = () => getPlayerInfos(playerID, pseudo);
     setupMainBox("Player " + pseudo, null);
     if (TKey == '') {
         displayPTREPopUpMessage(ptreMissingTKMessage, 'error');
@@ -419,9 +420,11 @@ function getOrionInfos(coordsList, onDone) {
 // This function sends commun data to Team
 // Like:
 // - Phalanx levels
-function syncDataWithPTRE(mode = "auto") {
+// And gets Team data back (Hot / DNP players, galaxy events)
+// pushData = false: pull only, nothing is sent (no phalanx insert on PTRE side)
+function syncDataWithPTRE(mode = "auto", pushData = true) {
     const currentTime = getIGCurrentTS();
-    console.log("[EasyPTRE] [DATA] Syncing data. IG TS: "+currentTime);
+    console.log("[EasyPTRE] [DATA] Syncing data" + (pushData ? "" : " (pull only)") + ". IG TS: "+currentTime);
     const teamKey = getConfig('teamKey') || "notk";
     const params = {
         team_key: teamKey,
@@ -437,7 +440,7 @@ function syncDataWithPTRE(mode = "auto") {
     }
 
     // Push data to PTRE
-    var dataJSON = GM_getValue(ptreDataToSync, '');
+    const dataJSON = pushData ? GM_getValue(ptreDataToSync, '') : undefined;
     ptreRequest(urlPTRESyncData, {params: params, body: dataJSON})
         .then(function(reponseDecode) {
             if (reponseDecode.code == 1) {
