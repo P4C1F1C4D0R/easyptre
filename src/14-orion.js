@@ -333,8 +333,8 @@ function addOrionDangerBadge(coords, container, before) {
     badge.dataset.ptreOrionKey = level;
     const icon = document.createElement('img');
     icon.src = imgPTREOK;
-    icon.width = 16;
-    icon.height = 16;
+    icon.width = 12;
+    icon.height = 12;
     const text = document.createElement('span');
     text.className = {danger: 'ptreError', warning: 'ptreWarning', safe: 'ptreSuccess'}[level];
     text.textContent = level;
