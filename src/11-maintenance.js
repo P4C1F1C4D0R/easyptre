@@ -86,9 +86,16 @@ function setConfig(name, value) {
 
 // Writes several values in a single storage write (nothing is written if no value changed)
 // Stored config is read just before writing, to keep values written by other tabs
+// Fields removed from ptreConfigSchema are deleted at the same time
 function setConfigs(values) {
     const config = readStoredConfig();
     let changed = false;
+    Object.keys(config).forEach(function(name) {
+        if (!ptreConfigFields[name]) {
+            delete config[name];
+            changed = true;
+        }
+    });
     Object.keys(values).forEach(function(name) {
         const value = sanitizeConfigValue(getConfigField(name), values[name]);
         if (value === undefined) {

@@ -423,14 +423,14 @@ function generateEmptySystem() {
 /*
 Cooldown:
     - 0 => DISABLE
-    - >= 60 => ENABLE
+    - >= ptreMinSyncCooldown => ENABLE
 Last Update:
     - -1 to not update value (and keep the current one)
     - >=0 to update
 */
 function updateLiveCheckConfig(coolddown, last_update = -1) {
     // 0 to disable
-    if (Number(coolddown) == 0 || Number(coolddown) >= 60) {
+    if (Number(coolddown) == 0 || Number(coolddown) >= ptreMinSyncCooldown) {
         setConfig('checkForUpdateCooldown', Number(coolddown));
         consoleDebug('[LIVE] Updated Check Cooldown to ' + coolddown);
     }
@@ -445,7 +445,7 @@ function checkForPTREUpdate() {
     const TKey = getConfig('teamKey');
     if (TKey != '') {
         const currentTime = getIGCurrentTS();
-        if (currentTime > getConfig('lastUpdateCheck') + 60) {// Safety to avoid spamming
+        if (currentTime > getConfig('lastUpdateCheck') + ptreMinSyncCooldown) {// Safety to avoid spamming
             consoleDebug("[LIVE] Checking for Updates...");
             ptreRequest(urlcheckForPTREUpdate, {params: {
                 team_key: TKey,
@@ -462,7 +462,7 @@ function checkForPTREUpdate() {
                             consoleDebug("[LIVE] Update needed!");
                             displayPTREPopUpMessage("New update available");
                             addToLogs("[LIVE] New update available");
-                            setTimeout(syncDataWithPTRE, 100);
+                            setTimeout(() => syncWithPTRE({pull: ptreSyncPullTeamData}), 100);
                         } else {
                             consoleDebug("[LIVE] NO Update needed");
                         }
@@ -502,30 +502,44 @@ function runAutoCheckForPTREUpdate() {
     }
 }
 
-// Sync all data with PTRE
+// Should an automatic Global sync start? maxAge: max delay since the last successful Global sync
+// A failed Global sync is retried after ptreGlobalSyncRetryDelay (it also fetches Account Info from the game)
+function isGlobalSyncDue(maxAge) {
+    const currentTime = getIGCurrentTS();
+    return getConfig('teamKey') != ''
+        && currentTime > getConfig('lastGlobalSync') + maxAge
+        && currentTime > getConfig('lastGlobalSyncAttempt') + ptreGlobalSyncRetryDelay;
+}
+
+// Sync all data with PTRE, both ways (phalanx, targets, Team data)
 async function globalPTRESync(mode = "auto") {
     const startMiliTS = Date.now();
     const currentTime = getIGCurrentTS();
 
-    if (currentTime < getConfig('lastGlobalSync') + 60) {
-        consoleDebug("[SYNC] Global sync skipped (60-sec cooldown)");
-        updateHtmlById("ptreLastDataSyncMessageField", "Global sync skipped (60-sec cooldown)");
-        updateHtmlById("ptreLastTargetsSyncMessageField", "Global sync skipped (60-sec cooldown)");
+    if (getConfig('teamKey') == '') {
+        if (mode == 'manual') {
+            displayPTREPopUpMessage(ptreMissingTKMessage, 'error');
+        }
         return;
     }
-
-    updateHtmlById("ptreLastDataSyncMessageField", "Loading...");
-    updateHtmlById("ptreLastTargetsSyncMessageField", "Loading...");
+    if (currentTime < getConfig('lastGlobalSyncAttempt') + ptreMinSyncCooldown) {
+        consoleDebug("[SYNC] Global sync skipped (" + ptreMinSyncCooldown + "-sec cooldown)");
+        updateHtmlById("ptreLastGlobalSyncMessageField", "Global sync skipped (" + ptreMinSyncCooldown + "-sec cooldown)");
+        return;
+    }
+    setConfig('lastGlobalSyncAttempt', currentTime);
+    updateHtmlById("ptreLastGlobalSyncMessageField", "Loading...");
 
     await updateDataFromEmpireMoonPage();
 
-    syncTargets();
-
-    syncDataWithPTRE(mode);
-
-    setConfig('lastGlobalSync', currentTime);
-    updateHtmlById("ptreLastGlobalSyncField", getLastUpdateLabel(currentTime));
+    const reponseDecode = await syncWithPTRE({push: ['phalanx', 'targets'], pull: ptreSyncPullTeamData.concat(['targets']), mode: mode});
+    const success = (reponseDecode && reponseDecode.code == 1);
+    if (success) {
+        setConfig('lastGlobalSync', currentTime);
+        updateHtmlById("ptreLastGlobalSyncField", getLastUpdateLabel(currentTime));
+    }
+    updateHtmlById("ptreLastGlobalSyncMessageField", reponseDecode ? reponseDecode.message_debug : "PTRE not reachable");
     var tempDuration = Date.now() - startMiliTS;
-    addToLogs("[SYNC] Global Sync (Mode: " + mode + ". Duration: " + round(tempDuration) + " ms)");
+    addToLogs("[SYNC] Global Sync " + (success ? "done" : "failed") + " (Mode: " + mode + ". Duration: " + round(tempDuration) + " ms)");
 }
 

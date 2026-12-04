@@ -26,8 +26,11 @@ const ptreImprovePageDelay = 200;
 const ptreTargetListMaxSize = 300;
 const ptreLogsRetentionDuration = 15*24*60*60;
 const ptreLogsMaxEntries = 1000; // All universes
-const ptreGlobalPTRESyncTimeout = 8*60*60;
-const ptreDataSyncCooldown = 60; // Min delay between 2 data syncs
+const ptreGlobalPTRESyncTimeout = 4*60*60; // Global sync (all data, both ways) on any page
+const ptreMenuGlobalSyncTimeout = 15*60; // Global sync when opening the menu (Overview)
+const ptreGlobalSyncRetryDelay = 15*60; // Min delay before retrying a failed Global sync
+const ptreMinSyncCooldown = 60; // Min delay between 2 automatic syncs of the same kind
+const ptreSyncPullTeamData = ['dnp', 'hot', 'galaxy_events', 'live', 'universe']; // Team data pulled by syncWithPTRE()
 const ptreGarbageCollectionTimeout = 24*60*60;
 const ptreInactiveUniverseFullPurgeDays = 365; // Other universes: all keys (except TK) are deleted after this inactivity
 const ptreGalaxyStorageRetention = 7; // nb of days we keep planets infos
@@ -169,8 +172,8 @@ const ptreConfigSchema = [
     // Internal state
     {name: 'maxCounterSpyTsSeen',           label: 'Last counter-spy message pushed',     type: 'number', default: 0,     legacy: 'MaxCounterSpyTsSeen'},
     {name: 'lastGlobalSync',                label: 'Last Global Sync',                    type: 'number', default: 0, ts: 'ig',   legacy: 'LastGlobalSync'},
-    {name: 'lastSharedDataSync',            label: 'Last Data Sync',                      type: 'number', default: 0, ts: 'ig',   legacy: 'LastSharedDataSync'},
-    {name: 'lastTargetsSync',               label: 'Last Targets Sync',                   type: 'number', default: 0, ts: 'ig',   legacy: 'LastTargetsSync'},
+    {name: 'lastGlobalSyncAttempt',         label: 'Last Global Sync attempt',            type: 'number', default: 0, ts: 'ig'},
+    {name: 'lastTeamDataSync',              label: 'Last Team Data Sync',                 type: 'number', default: 0, ts: 'ig',   legacy: 'LastSharedDataSync'},
     {name: 'lastUpdateCheck',               label: 'Last Live Update check',              type: 'number', default: 0, ts: 'ig',   legacy: 'LastUpdateCheck'},
     {name: 'checkForUpdateCooldown',        label: 'Live Update cooldown (sec, set by PTRE)', type: 'number', default: 0, legacy: 'CheckForUpdateCooldown'},
     {name: 'currentBackendUpdateTS',        label: 'Backend update TS (set by PTRE)',     type: 'number', default: 0,     legacy: 'CurrentBackendUpdateTS'},
@@ -182,7 +185,7 @@ const ptreConfigSchema = [
 ];
 const ptreConfigFields = Object.fromEntries(ptreConfigSchema.map(field => [field.name, field]));
 // Keys of features removed from EasyPTRE: deleted by the Config v2 migration
-const ptreObsoletePerUniKeySuffixes = ['GalaxyStorageVersion', 'CRSharingEnabled', 'CRPublicSharingEnabled', 'CRSharingSyncedSR'];
+const ptreObsoletePerUniKeySuffixes = ['GalaxyStorageVersion', 'CRSharingEnabled', 'CRPublicSharingEnabled', 'CRSharingSyncedSR', 'LastTargetsSync'];
 const ptreObsoleteGlobalKeys = ['ptre-CheckForUpdateCooldown', 'ptre-LastGarbageCollection', 'GalaxyDataTEST', 'undefined'];
 
 // ----------------------------------------
@@ -221,12 +224,11 @@ var ptreEasyPTREUrlParams = ptreCommonUrlParams + '&version=' + GM_info.script.v
 // Common endpoints (with OGL / OGI / EasyPTRE)
 var urlPTREImportSR = 'https://ptre.chez.gg/scripts/oglight_import.php?tool=' + ptreToolName;
 var urlPTREPushActivity = 'https://ptre.chez.gg/scripts/oglight_import_player_activity.php' + ptreCommonUrlParams;
-var urlPTRESyncTargets = 'https://ptre.chez.gg/scripts/api_sync_target_list.php' + ptreCommonUrlParams;
 var urlPTREGetPlayerInfos = 'https://ptre.chez.gg/scripts/oglight_get_player_infos.php' + ptreCommonUrlParams;
 var urlPTREPushGalaUpdate = 'https://ptre.chez.gg/scripts/api_galaxy_import_infos.php' + ptreCommonUrlParams;
 var urlPTREGetRanks = 'https://ptre.chez.gg/scripts/api_get_ranks.php' + ptreCommonUrlParams;
 // EasyPTRE specific endpoints
-var urlPTRESyncData = 'https://ptre.chez.gg/scripts/api_sync_data.php' + ptreEasyPTREUrlParams;
+var urlPTRESyncDataV2 = 'https://ptre.chez.gg/scripts/api_sync_data_v2.php' + ptreEasyPTREUrlParams; // Every data sync (see syncWithPTRE)
 var urlPTREGetPhalanxInfos = 'https://ptre.chez.gg/scripts/api_get_phalanx_infos.php' + ptreEasyPTREUrlParams;
 var urlPTREGetGEEInfos = 'https://ptre.chez.gg/scripts/api_get_gee_infos_v2.php' + ptreEasyPTREUrlParams;
 var urlPTREGetXpdEvents = 'https://ptre.chez.gg/scripts/api_get_xpd_events.php' + ptreEasyPTREUrlParams;
@@ -249,7 +251,8 @@ if (modeEasyPTRE == "ingame") {
     setTimeout(improvePageAny, ptreImprovePageDelay);
 
     // Global Sync (no need to run it if only browsing pages)
-    if (getIGCurrentTS() > (getConfig('lastGlobalSync') + ptreGlobalPTRESyncTimeout)) {
+    const globalSyncDue = isGlobalSyncDue(ptreGlobalPTRESyncTimeout);
+    if (globalSyncDue) {
         setTimeout(globalPTRESync, 3000);
     }
 
@@ -276,12 +279,15 @@ if (modeEasyPTRE == "ingame") {
         // Galaxy page: Set routines
         consoleDebug("[INIT] Galaxy page detected");
         setTimeout(improvePageGalaxy, ptreImprovePageDelay);
-        // Get latest highlighted players (DNP / Hot) and galaxy events before browsing:
+        // Get latest Team data (DNP / Hot / galaxy events) before browsing:
         // icons are colored when systems are displayed, and re-colored when sync answers
-        if (getConfig('teamKey') != '' && getIGCurrentTS() > (getConfig('lastSharedDataSync') + ptreDataSyncCooldown)) {
-            syncDataWithPTRE("auto", false);
+        // Not needed if a Global sync is starting (it gets the same data)
+        if (globalSyncDue) {
+            consoleDebug("[INIT] Team data sync skipped (Global sync starting)");
+        } else if (getConfig('teamKey') != '' && getIGCurrentTS() > (getConfig('lastTeamDataSync') + ptreMinSyncCooldown)) {
+            syncWithPTRE({pull: ptreSyncPullTeamData});
         } else {
-            consoleDebug("[INIT] Galaxy data sync skipped (" + ptreDataSyncCooldown + "-sec cooldown)");
+            consoleDebug("[INIT] Team data sync skipped (" + ptreMinSyncCooldown + "-sec cooldown)");
         }
     } else if (/component=messages/.test(location.href)) {
         // Message page: Add PTRE send SR button

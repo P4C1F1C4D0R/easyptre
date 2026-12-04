@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         EasyPTRE
 // @namespace    https://openuserjs.org/users/GeGe_GM
-// @version      0.22.1
+// @version      0.23.0
 // @description  Plugin to use PTRE's features with AGR / OGL / OGI. Check https://ptre.chez.gg/
 // @author       GeGe_GM
 // @license      MIT
@@ -26,11 +26,11 @@
 // ==/UserScript==
 
 // ****************************************
-// Build date: ven. 04 déc. 2026 14:13:55 CET
+// Build date: ven. 04 déc. 2026 17:12:22 CET
 // ****************************************
 
 // Generated from CHANGELOG.md by scripts/changelog-to-html.js
-const ptreChangelogHTML = "<div class=\"ptreSubTitle\">Unreleased (next version)</div>- [Added] Menu: Previous button, to go back to the previous view (e.g. PTRE Targets after FLEET)<br>- [Changed] Galaxy: Team data (Do Not Probe, Hot targets, galaxy events) is synced as soon as the galaxy page is opened, and PTRE icons of the displayed system are re-colored when the sync answers<br>- [Changed] Galaxy: this sync only gets Team data, phalanx levels are not sent<br>- [Changed] PTRE Targets: Hot targets (recently spied by the Team) are listed with PTRE targets, flagged HOT<div><hr></div><div class=\"ptreSubTitle\">0.22.1 (2026-12-03)</div>- [Added] Orion missions: transporters needed on delivery missions (Small and Large Cargo)<br>- [Added] Combat simulator (anomaly waves): EasyPTRE Orion Helper box, to keep only one ship type of your loaded fleet with a chosen amount<br>- [Changed] Orion: tab detection refactored, every tab is handled without page reload<br>- [Fixed] Orion scanner: MSU/Li badge tooltips were not always displayed<div class=\"ptreSubTitle\">0.22.0 (2026-12-01)</div>- [Added] Orion scanner: MSU per Lithium badge on each mission, colored according to a target set in the settings (default: 20, 0 = disabled)<br>- [Added] Configuration export / import<br>- [Added] Logs export<br>- [Changed] Configuration of each universe is now stored in a single key (<code>ptre-&lt;country&gt;-&lt;universe&gt;-Config</code>). It is migrated automatically the first time each universe is played with this version<br>- [Fixed] Orion: PTRE button was also displayed on our own coords on missions tab, it is now only displayed on the anomaly coords<div><hr></div><div class=\"ptreSubTitle\">0.21.1 (2026-11-25)</div>- [Changed] Galaxy toolbar: more compact, stats on their own line, pop-up legend displayed on hover or click<br>- [Fixed] OGInfinity was sometimes detected too late on the galaxy page: activities and galaxy events were sent by both EasyPTRE and OGI<div class=\"ptreSubTitle\">0.21.0 (2026-11-22)</div>- [Changed] Redesigned EasyPTRE panel: cleaner layout, adapts to small screens, can be moved (drag the title, double-click to reset), closes with Escape<br>- [Changed] New notifications: colored by type (success, warning, error), can be closed, stay displayed while hovered<br>- [Changed] Galaxy toolbar, galaxy pop-up and Orion pop-up redesigned with the same look<div><hr></div><div class=\"ptreSubTitle\">0.20.0 (2026-11-22)</div>- [Added] Inactive universes are automatically cleaned: galaxy data after 7 days of inactivity, every key (except Team Key) after 1 year<br>- [Added] TM Keys menu: option to also delete the Team Key when purging a universe<br>- [Added] Changelog is now available on <a href=\"https://github.com/ogame-paye-ton-re/easyptre/blob/master/CHANGELOG.md\" target=\"_blank\">GitHub</a><br>- [Changed] All calls to PTRE now use a single HTTP client: an error message is displayed instead of an endless &quot;Loading...&quot; when PTRE cannot be reached<br>- [Changed] Galaxy storage is written after 2 seconds of inactivity instead of after each system<br>- [Changed] Live check is paused while the OGame tab is hidden<br>- [Changed] Notifications: each message is removed independently<br>- [Removed] jQuery library<br>- [Removed] OGame V12 compatibility code<div><hr></div><div class=\"ptreSubTitle\">0.19.1 (2026-11-06)</div>- [Fixed] Orion: PTRE button moved to the lithium cost cell on scanner page<div class=\"ptreSubTitle\">0.19.0 (2026-11-06)</div>- [Added] Orion: PTRE button on scanner and missions anomalies, showing players of the system and the military top X within Y systems (settings)<div><hr></div><div class=\"ptreSubTitle\">0.18.1 (2026-11-05)</div>- [Fixed] Lifeform researches not saved anymore from fleet page (OGame changed the fleet API tooltip format)<div class=\"ptreSubTitle\">0.18.0 (2026-08-06)</div>- [Added] Integrate Fight Events module from <a href=\"https://www.expedetector.eu\" target=\"_blank\">Expedetector.eu</a><div><hr></div><div class=\"ptreSubTitle\">0.17.1 (2026-08-06)</div>- [Fixed] Missing menu reload for GEE and F&amp;P<div class=\"ptreSubTitle\">0.17.0 (2026-08-02)</div>- [Added] Full rework of the Galaxy Events Explorer (GEE)<br>- [Changed] Integrate Friends &amp; Phalanx to main menu<br>- [Changed] Rework menu icons<div><hr></div><div class=\"ptreSubTitle\">0.16.0 (2026-07-28)</div>- [Changed] Phalanx list sorted by coordinates<br>- [Fixed] OGame V13 compatibility (should still work on V12)<br>- [Fixed] Lifeform researches are now auto-injected into the simulator when you open a PTRE spy report link (from Discord / Website)<div><hr></div><div class=\"ptreSubTitle\">0.15.1 (2026-04-05)</div>- [Changed] Add pop-up button legend<br>- [Fixed] Disable galaxy pop-up button when no Team Key<div class=\"ptreSubTitle\">0.15.0 (2026-03-29)</div>- [Added] Ingame notes menu<br>- [Added] Improve Phalanx update (all at once)<br>- [Added] Move galaxy pop-up feature from Beta to release<br>- [Added] Setting to disable galaxy pop-up<br>- [Added] Tampermonkey Keys management menu<br>- [Changed] Refacto menus and design<br>- [Fixed] Galaxy pop-up conflict with OGLight<div><hr></div><div class=\"ptreSubTitle\">0.14.3 (2026-03-25)</div>- [Fixed] Add openuserjs.org to connect list<div class=\"ptreSubTitle\">0.14.2 (2026-03-22)</div>- [Added] In-memory cache during galaxy browsing<br>- [Added] Little alert when Team Key is missing or EasyPTRE is not up-to-date<br>- [Fixed] Timestamp management<br>- [Fixed] Several code cleaning and optimizations<div class=\"ptreSubTitle\">0.14.0 (2026-01-13)</div>- [Changed] Global code refacto and polish<div><hr></div><div class=\"ptreSubTitle\">0.13.3 (2026-01-13)</div>- [Fixed] Several bugfix and polish<div class=\"ptreSubTitle\">0.13.0 (2026-01-07)</div>- [Added] Sync galaxy events and recent targets from PTRE<br>- [Added] Highlight galaxy events and targets in galaxy view (beta)<br>- [Added] Improve galaxy pop-up (beta)<br>- [Added] Send debris fields alongside activities<br>- [Changed] Improve galaxy info storage<div><hr></div><div class=\"ptreSubTitle\">0.12.2 (2026-01-03)</div>- [Added] Ingame shared notes, linked to targets (beta)<div class=\"ptreSubTitle\">0.12.0 (2026-01-02)</div>- [Added] Improve galaxy view with recent targets highlighting and ranks (beta)<br>- [Added] Do Not Probe feature (beta)<br>- [Added] Setting: Toggle events on Overview page<br>- [Added] Setting: Miner mode (if you want to help your Team without every UX improvements)<br>- [Added] Setting: Beta mode (to get Tech Preview features in advance)<br>- [Added] Logs system (for debug)<br>- [Changed] Refacto targets display<br>- [Changed] A lot of background improvements<div><hr></div><div class=\"ptreSubTitle\">0.11.4 (2025-10-21)</div>- [Fixed] Phalanx purge and update<div class=\"ptreSubTitle\">0.11.3 (2025-10-20)</div>- [Added] Manual update procedure<br>- [Changed] Improve update visibility<div class=\"ptreSubTitle\">0.11.2 (2024-11-10)</div>- [Fixed] Galaxy pushs<div class=\"ptreSubTitle\">0.11.1 (2024-10-23)</div>- [Added] Buddies in Friends &amp; Phalanx feature<br>- [Added] Filters in Friends &amp; Phalanx feature<div class=\"ptreSubTitle\">0.11.0 (2024-10-21)</div>- [Added] Friends &amp; Phalanx feature<div><hr></div><div class=\"ptreSubTitle\">0.10.4 (2024-10-19)</div>- [Added] Changelog feature<br>- [Fixed] Some minor CSS issues<div class=\"ptreSubTitle\">0.10.3 (2024-10-18)</div>- [Added] Manage moon ID and relocation related to phalanx sharing<br>- [Changed] Rework global design<div class=\"ptreSubTitle\">0.10.2 (2024-10-17)</div>- [Fixed] Counter-spy timestamp after V12 update<div class=\"ptreSubTitle\">0.10.1 (2024-09-16)</div>- [Added] Allow removing Team Key from settings<div class=\"ptreSubTitle\">0.10.0 (2024-09-09)</div>- [Added] Galaxy events tracking and sharing (same feature as OGL/OGI but for AGR)<br>- [Added] Share Phalanx level with PTRE Team (AGR/OGL/OGI)<br>- [Added] PTRE Toolbar in galaxy view (AGR/OGL/OGI)<br>- [Added] New button to fetch events from Galaxy Event Explorer (AGR/OGL/OGI)<br>- [Added] New button to fetch closest friend Phalanx (AGR/OGL/OGI)<br>- [Added] Save lifeform researches to PTRE in order to send them from website to simulator (AGR/OGL/OGI)<br>- [Changed] Rework buttons and UI<div><hr></div><div class=\"ptreSubTitle\">0.8.0 (2024-06-28)</div>- [Added] Send counter spy messages as activities<br>- [Fixed] AGR spy table customization (following message page rework)<br>- [Fixed] Send spy report button in message page (following message page rework)<div><hr></div><div class=\"ptreSubTitle\">0.7.6 (2024-01-09)</div>- [Added] Import AGR custom lists to PTRE tracking list (in addition of basic lists)<br>- [Changed] Improve notification system (keep 5 sec history)<div class=\"ptreSubTitle\">0.7.5 (2023-12-25)</div>- [Added] Display target top fleet directly into EasyPTRE panel<br>- [Added] Help menu<div class=\"ptreSubTitle\">0.7.4 (2023-11-30)</div>- [Added] Sync AGR/PTRE targets list with teammates via PTRE (non-mandatory)<br>- [Added] Private targets list management system (in order to not share)<br>- [Added] Debug mode option<br>- [Added] Script will check, once a day, for updates and display a label<br>- [Fixed] Pushing activities when refreshing same system<br>- [Fixed] Remove AGR &quot;Traders&quot; from targets lists (&quot;Friends&quot; were already removed)<br>- [Fixed] Galaxy page detection (depending on from where player clicks)<br>- [Fixed] Add scrollbar to targets list<br>- [Fixed] Move EasyPTRE panel to right side in order to not overlap with AGR";
+const ptreChangelogHTML = "<div class=\"ptreSubTitle\">0.23.0 (2026-12-04)</div>- [Added] Menu: Previous button, to go back to the previous view<br>- [Changed] Sync: rework sync mechanism<br>- [Changed] PTRE Targets: Hot targets (recently spied by the Team) are listed with PTRE targets<div><hr></div><div class=\"ptreSubTitle\">0.22.1 (2026-12-03)</div>- [Added] Orion missions: transporters needed on delivery missions (Small and Large Cargo)<br>- [Added] Combat simulator (anomaly waves): EasyPTRE Orion Helper box, to keep only one ship type of your loaded fleet with a chosen amount<br>- [Changed] Orion: tab detection refactored, every tab is handled without page reload<br>- [Fixed] Orion scanner: MSU/Li badge tooltips were not always displayed<div class=\"ptreSubTitle\">0.22.0 (2026-12-01)</div>- [Added] Orion scanner: MSU per Lithium badge on each mission, colored according to a target set in the settings (default: 20, 0 = disabled)<br>- [Added] Configuration export / import<br>- [Added] Logs export<br>- [Changed] Configuration of each universe is now stored in a single key (<code>ptre-&lt;country&gt;-&lt;universe&gt;-Config</code>). It is migrated automatically the first time each universe is played with this version<br>- [Fixed] Orion: PTRE button was also displayed on our own coords on missions tab, it is now only displayed on the anomaly coords<div><hr></div><div class=\"ptreSubTitle\">0.21.1 (2026-11-25)</div>- [Changed] Galaxy toolbar: more compact, stats on their own line, pop-up legend displayed on hover or click<br>- [Fixed] OGInfinity was sometimes detected too late on the galaxy page: activities and galaxy events were sent by both EasyPTRE and OGI<div class=\"ptreSubTitle\">0.21.0 (2026-11-22)</div>- [Changed] Redesigned EasyPTRE panel: cleaner layout, adapts to small screens, can be moved (drag the title, double-click to reset), closes with Escape<br>- [Changed] New notifications: colored by type (success, warning, error), can be closed, stay displayed while hovered<br>- [Changed] Galaxy toolbar, galaxy pop-up and Orion pop-up redesigned with the same look<div><hr></div><div class=\"ptreSubTitle\">0.20.0 (2026-11-22)</div>- [Added] Inactive universes are automatically cleaned: galaxy data after 7 days of inactivity, every key (except Team Key) after 1 year<br>- [Added] TM Keys menu: option to also delete the Team Key when purging a universe<br>- [Added] Changelog is now available on <a href=\"https://github.com/ogame-paye-ton-re/easyptre/blob/master/CHANGELOG.md\" target=\"_blank\">GitHub</a><br>- [Changed] All calls to PTRE now use a single HTTP client: an error message is displayed instead of an endless &quot;Loading...&quot; when PTRE cannot be reached<br>- [Changed] Galaxy storage is written after 2 seconds of inactivity instead of after each system<br>- [Changed] Live check is paused while the OGame tab is hidden<br>- [Changed] Notifications: each message is removed independently<br>- [Removed] jQuery library<br>- [Removed] OGame V12 compatibility code<div><hr></div><div class=\"ptreSubTitle\">0.19.1 (2026-11-06)</div>- [Fixed] Orion: PTRE button moved to the lithium cost cell on scanner page<div class=\"ptreSubTitle\">0.19.0 (2026-11-06)</div>- [Added] Orion: PTRE button on scanner and missions anomalies, showing players of the system and the military top X within Y systems (settings)<div><hr></div><div class=\"ptreSubTitle\">0.18.1 (2026-11-05)</div>- [Fixed] Lifeform researches not saved anymore from fleet page (OGame changed the fleet API tooltip format)<div class=\"ptreSubTitle\">0.18.0 (2026-08-06)</div>- [Added] Integrate Fight Events module from <a href=\"https://www.expedetector.eu\" target=\"_blank\">Expedetector.eu</a><div><hr></div><div class=\"ptreSubTitle\">0.17.1 (2026-08-06)</div>- [Fixed] Missing menu reload for GEE and F&amp;P<div class=\"ptreSubTitle\">0.17.0 (2026-08-02)</div>- [Added] Full rework of the Galaxy Events Explorer (GEE)<br>- [Changed] Integrate Friends &amp; Phalanx to main menu<br>- [Changed] Rework menu icons<div><hr></div><div class=\"ptreSubTitle\">0.16.0 (2026-07-28)</div>- [Changed] Phalanx list sorted by coordinates<br>- [Fixed] OGame V13 compatibility (should still work on V12)<br>- [Fixed] Lifeform researches are now auto-injected into the simulator when you open a PTRE spy report link (from Discord / Website)<div><hr></div><div class=\"ptreSubTitle\">0.15.1 (2026-04-05)</div>- [Changed] Add pop-up button legend<br>- [Fixed] Disable galaxy pop-up button when no Team Key<div class=\"ptreSubTitle\">0.15.0 (2026-03-29)</div>- [Added] Ingame notes menu<br>- [Added] Improve Phalanx update (all at once)<br>- [Added] Move galaxy pop-up feature from Beta to release<br>- [Added] Setting to disable galaxy pop-up<br>- [Added] Tampermonkey Keys management menu<br>- [Changed] Refacto menus and design<br>- [Fixed] Galaxy pop-up conflict with OGLight<div><hr></div><div class=\"ptreSubTitle\">0.14.3 (2026-03-25)</div>- [Fixed] Add openuserjs.org to connect list<div class=\"ptreSubTitle\">0.14.2 (2026-03-22)</div>- [Added] In-memory cache during galaxy browsing<br>- [Added] Little alert when Team Key is missing or EasyPTRE is not up-to-date<br>- [Fixed] Timestamp management<br>- [Fixed] Several code cleaning and optimizations<div class=\"ptreSubTitle\">0.14.0 (2026-01-13)</div>- [Changed] Global code refacto and polish<div><hr></div><div class=\"ptreSubTitle\">0.13.3 (2026-01-13)</div>- [Fixed] Several bugfix and polish<div class=\"ptreSubTitle\">0.13.0 (2026-01-07)</div>- [Added] Sync galaxy events and recent targets from PTRE<br>- [Added] Highlight galaxy events and targets in galaxy view (beta)<br>- [Added] Improve galaxy pop-up (beta)<br>- [Added] Send debris fields alongside activities<br>- [Changed] Improve galaxy info storage<div><hr></div><div class=\"ptreSubTitle\">0.12.2 (2026-01-03)</div>- [Added] Ingame shared notes, linked to targets (beta)<div class=\"ptreSubTitle\">0.12.0 (2026-01-02)</div>- [Added] Improve galaxy view with recent targets highlighting and ranks (beta)<br>- [Added] Do Not Probe feature (beta)<br>- [Added] Setting: Toggle events on Overview page<br>- [Added] Setting: Miner mode (if you want to help your Team without every UX improvements)<br>- [Added] Setting: Beta mode (to get Tech Preview features in advance)<br>- [Added] Logs system (for debug)<br>- [Changed] Refacto targets display<br>- [Changed] A lot of background improvements<div><hr></div><div class=\"ptreSubTitle\">0.11.4 (2025-10-21)</div>- [Fixed] Phalanx purge and update<div class=\"ptreSubTitle\">0.11.3 (2025-10-20)</div>- [Added] Manual update procedure<br>- [Changed] Improve update visibility<div class=\"ptreSubTitle\">0.11.2 (2024-11-10)</div>- [Fixed] Galaxy pushs<div class=\"ptreSubTitle\">0.11.1 (2024-10-23)</div>- [Added] Buddies in Friends &amp; Phalanx feature<br>- [Added] Filters in Friends &amp; Phalanx feature<div class=\"ptreSubTitle\">0.11.0 (2024-10-21)</div>- [Added] Friends &amp; Phalanx feature<div><hr></div><div class=\"ptreSubTitle\">0.10.4 (2024-10-19)</div>- [Added] Changelog feature<br>- [Fixed] Some minor CSS issues<div class=\"ptreSubTitle\">0.10.3 (2024-10-18)</div>- [Added] Manage moon ID and relocation related to phalanx sharing<br>- [Changed] Rework global design<div class=\"ptreSubTitle\">0.10.2 (2024-10-17)</div>- [Fixed] Counter-spy timestamp after V12 update<div class=\"ptreSubTitle\">0.10.1 (2024-09-16)</div>- [Added] Allow removing Team Key from settings<div class=\"ptreSubTitle\">0.10.0 (2024-09-09)</div>- [Added] Galaxy events tracking and sharing (same feature as OGL/OGI but for AGR)<br>- [Added] Share Phalanx level with PTRE Team (AGR/OGL/OGI)<br>- [Added] PTRE Toolbar in galaxy view (AGR/OGL/OGI)<br>- [Added] New button to fetch events from Galaxy Event Explorer (AGR/OGL/OGI)<br>- [Added] New button to fetch closest friend Phalanx (AGR/OGL/OGI)<br>- [Added] Save lifeform researches to PTRE in order to send them from website to simulator (AGR/OGL/OGI)<br>- [Changed] Rework buttons and UI<div><hr></div><div class=\"ptreSubTitle\">0.8.0 (2024-06-28)</div>- [Added] Send counter spy messages as activities<br>- [Fixed] AGR spy table customization (following message page rework)<br>- [Fixed] Send spy report button in message page (following message page rework)<div><hr></div><div class=\"ptreSubTitle\">0.7.6 (2024-01-09)</div>- [Added] Import AGR custom lists to PTRE tracking list (in addition of basic lists)<br>- [Changed] Improve notification system (keep 5 sec history)<div class=\"ptreSubTitle\">0.7.5 (2023-12-25)</div>- [Added] Display target top fleet directly into EasyPTRE panel<br>- [Added] Help menu<div class=\"ptreSubTitle\">0.7.4 (2023-11-30)</div>- [Added] Sync AGR/PTRE targets list with teammates via PTRE (non-mandatory)<br>- [Added] Private targets list management system (in order to not share)<br>- [Added] Debug mode option<br>- [Added] Script will check, once a day, for updates and display a label<br>- [Fixed] Pushing activities when refreshing same system<br>- [Fixed] Remove AGR &quot;Traders&quot; from targets lists (&quot;Friends&quot; were already removed)<br>- [Fixed] Galaxy page detection (depending on from where player clicks)<br>- [Fixed] Add scrollbar to targets list<br>- [Fixed] Move EasyPTRE panel to right side in order to not overlap with AGR";
 
 // ****************************************
 // INIT
@@ -60,8 +60,11 @@ const ptreImprovePageDelay = 200;
 const ptreTargetListMaxSize = 300;
 const ptreLogsRetentionDuration = 15*24*60*60;
 const ptreLogsMaxEntries = 1000; // All universes
-const ptreGlobalPTRESyncTimeout = 8*60*60;
-const ptreDataSyncCooldown = 60; // Min delay between 2 data syncs
+const ptreGlobalPTRESyncTimeout = 4*60*60; // Global sync (all data, both ways) on any page
+const ptreMenuGlobalSyncTimeout = 15*60; // Global sync when opening the menu (Overview)
+const ptreGlobalSyncRetryDelay = 15*60; // Min delay before retrying a failed Global sync
+const ptreMinSyncCooldown = 60; // Min delay between 2 automatic syncs of the same kind
+const ptreSyncPullTeamData = ['dnp', 'hot', 'galaxy_events', 'live', 'universe']; // Team data pulled by syncWithPTRE()
 const ptreGarbageCollectionTimeout = 24*60*60;
 const ptreInactiveUniverseFullPurgeDays = 365; // Other universes: all keys (except TK) are deleted after this inactivity
 const ptreGalaxyStorageRetention = 7; // nb of days we keep planets infos
@@ -203,8 +206,8 @@ const ptreConfigSchema = [
     // Internal state
     {name: 'maxCounterSpyTsSeen',           label: 'Last counter-spy message pushed',     type: 'number', default: 0,     legacy: 'MaxCounterSpyTsSeen'},
     {name: 'lastGlobalSync',                label: 'Last Global Sync',                    type: 'number', default: 0, ts: 'ig',   legacy: 'LastGlobalSync'},
-    {name: 'lastSharedDataSync',            label: 'Last Data Sync',                      type: 'number', default: 0, ts: 'ig',   legacy: 'LastSharedDataSync'},
-    {name: 'lastTargetsSync',               label: 'Last Targets Sync',                   type: 'number', default: 0, ts: 'ig',   legacy: 'LastTargetsSync'},
+    {name: 'lastGlobalSyncAttempt',         label: 'Last Global Sync attempt',            type: 'number', default: 0, ts: 'ig'},
+    {name: 'lastTeamDataSync',              label: 'Last Team Data Sync',                 type: 'number', default: 0, ts: 'ig',   legacy: 'LastSharedDataSync'},
     {name: 'lastUpdateCheck',               label: 'Last Live Update check',              type: 'number', default: 0, ts: 'ig',   legacy: 'LastUpdateCheck'},
     {name: 'checkForUpdateCooldown',        label: 'Live Update cooldown (sec, set by PTRE)', type: 'number', default: 0, legacy: 'CheckForUpdateCooldown'},
     {name: 'currentBackendUpdateTS',        label: 'Backend update TS (set by PTRE)',     type: 'number', default: 0,     legacy: 'CurrentBackendUpdateTS'},
@@ -216,7 +219,7 @@ const ptreConfigSchema = [
 ];
 const ptreConfigFields = Object.fromEntries(ptreConfigSchema.map(field => [field.name, field]));
 // Keys of features removed from EasyPTRE: deleted by the Config v2 migration
-const ptreObsoletePerUniKeySuffixes = ['GalaxyStorageVersion', 'CRSharingEnabled', 'CRPublicSharingEnabled', 'CRSharingSyncedSR'];
+const ptreObsoletePerUniKeySuffixes = ['GalaxyStorageVersion', 'CRSharingEnabled', 'CRPublicSharingEnabled', 'CRSharingSyncedSR', 'LastTargetsSync'];
 const ptreObsoleteGlobalKeys = ['ptre-CheckForUpdateCooldown', 'ptre-LastGarbageCollection', 'GalaxyDataTEST', 'undefined'];
 
 // ----------------------------------------
@@ -255,12 +258,11 @@ var ptreEasyPTREUrlParams = ptreCommonUrlParams + '&version=' + GM_info.script.v
 // Common endpoints (with OGL / OGI / EasyPTRE)
 var urlPTREImportSR = 'https://ptre.chez.gg/scripts/oglight_import.php?tool=' + ptreToolName;
 var urlPTREPushActivity = 'https://ptre.chez.gg/scripts/oglight_import_player_activity.php' + ptreCommonUrlParams;
-var urlPTRESyncTargets = 'https://ptre.chez.gg/scripts/api_sync_target_list.php' + ptreCommonUrlParams;
 var urlPTREGetPlayerInfos = 'https://ptre.chez.gg/scripts/oglight_get_player_infos.php' + ptreCommonUrlParams;
 var urlPTREPushGalaUpdate = 'https://ptre.chez.gg/scripts/api_galaxy_import_infos.php' + ptreCommonUrlParams;
 var urlPTREGetRanks = 'https://ptre.chez.gg/scripts/api_get_ranks.php' + ptreCommonUrlParams;
 // EasyPTRE specific endpoints
-var urlPTRESyncData = 'https://ptre.chez.gg/scripts/api_sync_data.php' + ptreEasyPTREUrlParams;
+var urlPTRESyncDataV2 = 'https://ptre.chez.gg/scripts/api_sync_data_v2.php' + ptreEasyPTREUrlParams; // Every data sync (see syncWithPTRE)
 var urlPTREGetPhalanxInfos = 'https://ptre.chez.gg/scripts/api_get_phalanx_infos.php' + ptreEasyPTREUrlParams;
 var urlPTREGetGEEInfos = 'https://ptre.chez.gg/scripts/api_get_gee_infos_v2.php' + ptreEasyPTREUrlParams;
 var urlPTREGetXpdEvents = 'https://ptre.chez.gg/scripts/api_get_xpd_events.php' + ptreEasyPTREUrlParams;
@@ -283,7 +285,8 @@ if (modeEasyPTRE == "ingame") {
     setTimeout(improvePageAny, ptreImprovePageDelay);
 
     // Global Sync (no need to run it if only browsing pages)
-    if (getIGCurrentTS() > (getConfig('lastGlobalSync') + ptreGlobalPTRESyncTimeout)) {
+    const globalSyncDue = isGlobalSyncDue(ptreGlobalPTRESyncTimeout);
+    if (globalSyncDue) {
         setTimeout(globalPTRESync, 3000);
     }
 
@@ -310,12 +313,15 @@ if (modeEasyPTRE == "ingame") {
         // Galaxy page: Set routines
         consoleDebug("[INIT] Galaxy page detected");
         setTimeout(improvePageGalaxy, ptreImprovePageDelay);
-        // Get latest highlighted players (DNP / Hot) and galaxy events before browsing:
+        // Get latest Team data (DNP / Hot / galaxy events) before browsing:
         // icons are colored when systems are displayed, and re-colored when sync answers
-        if (getConfig('teamKey') != '' && getIGCurrentTS() > (getConfig('lastSharedDataSync') + ptreDataSyncCooldown)) {
-            syncDataWithPTRE("auto", false);
+        // Not needed if a Global sync is starting (it gets the same data)
+        if (globalSyncDue) {
+            consoleDebug("[INIT] Team data sync skipped (Global sync starting)");
+        } else if (getConfig('teamKey') != '' && getIGCurrentTS() > (getConfig('lastTeamDataSync') + ptreMinSyncCooldown)) {
+            syncWithPTRE({pull: ptreSyncPullTeamData});
         } else {
-            consoleDebug("[INIT] Galaxy data sync skipped (" + ptreDataSyncCooldown + "-sec cooldown)");
+            consoleDebug("[INIT] Team data sync skipped (" + ptreMinSyncCooldown + "-sec cooldown)");
         }
     } else if (/component=messages/.test(location.href)) {
         // Message page: Add PTRE send SR button
@@ -1909,7 +1915,7 @@ function addDataToPTREData(newData, syncToPTRE = true) {
 
     // Sync data to PTRE
     if (syncToPTRE === true) {
-        setTimeout(syncDataWithPTRE, ptreDataSharingDelay);
+        setTimeout(() => syncWithPTRE({push: ['phalanx']}), ptreDataSharingDelay);
     }
 }
 */
@@ -1949,7 +1955,7 @@ function refreshPhalanxStorage(moonIdNew, coordsNew, phalanxLevelNew, syncToPTRE
         displayPTREPopUpMessage("Phalanx updated", 'success');
         consoleDebug("[PHALANX] 1 phalanx updated");
         if (syncToPTRE === true) {
-            setTimeout(syncDataWithPTRE, ptreDataSharingDelay);
+            setTimeout(() => syncWithPTRE({push: ['phalanx']}), ptreDataSharingDelay);
         }
     }
 }
@@ -2569,11 +2575,10 @@ function displayOverview() {
         {label: 'Do Not Probe list:', description: 'Added via galaxy', value: count(dnpCount)},
     ];
     const syncRows = [
-        {label: 'Last Global Sync:', description: 'All data synchronized', value: '<span id="ptreLastGlobalSyncField">' + getLastUpdateLabel(getConfig('lastGlobalSync')) + '</span>'},
-        {label: 'Last Data Sync:', description: 'Phalanx, Hot Spy reports, Do Not Probe list, Galaxy events<br><span id="ptreLastDataSyncMessageField" class="ptreWarning"></span>',
-            value: '<span id="ptreLastDataSyncField">' + getLastUpdateLabel(getConfig('lastSharedDataSync')) + '</span>'},
-        {label: 'Last Targets Sync:', description: 'Targets list<br><span id="ptreLastTargetsSyncMessageField" class="ptreWarning"></span>',
-            value: '<span id="ptreLastTargetsSyncField">' + getLastUpdateLabel(getConfig('lastTargetsSync')) + '</span>'},
+        {label: 'Last Global Sync:', description: 'All data (phalanx, targets, Team data), both ways<br><span id="ptreLastGlobalSyncMessageField" class="ptreWarning"></span>',
+            value: '<span id="ptreLastGlobalSyncField">' + getLastUpdateLabel(getConfig('lastGlobalSync')) + '</span>'},
+        {label: 'Last Team Data Sync:', description: 'Hot Spy reports, Do Not Probe list, Galaxy events (galaxy page, Live Update, Global Sync)<br><span id="ptreLastTeamDataSyncMessageField" class="ptreWarning"></span>',
+            value: '<span id="ptreLastTeamDataSyncField">' + getLastUpdateLabel(getConfig('lastTeamDataSync')) + '</span>'},
         {label: 'Lifeforms researchs update:', description: '<a href="/game/index.php?page=ingame&component=fleetdispatch">Fleet menu to update</a>. Synced to <a href="https://ptre.chez.gg/?page=lifeforms_researchs" target="_blank">PTRE Lifeforms Researchs</a>',
             value: '<span id="ptreLastTechnosRefreshField">' + getLastUpdateLabel(getConfig('lastTechnosRefresh')) + '</span>'},
     ];
@@ -2626,7 +2631,7 @@ function displayOverview() {
     }
 
     // Global Sync
-    if (currentTime > (getConfig('lastGlobalSync') + 15*60)) {
+    if (isGlobalSyncDue(ptreMenuGlobalSyncTimeout)) {
         setTimeout(globalPTRESync, 1000);
     }
 
@@ -3056,17 +3061,17 @@ function displaySharedData() {
 
     if (getConfig('enableConsoleDebug')) {
         const updateCooldown = getConfig('checkForUpdateCooldown');
-        const lastDataSync = getConfig('lastSharedDataSync');
+        const lastTeamDataSync = getConfig('lastTeamDataSync');
         const lastCheck = getConfig('lastUpdateCheck');
         const lastGlobalSync = getConfig('lastGlobalSync');
-        const nextGlobalSync = Math.round((lastGlobalSync + ptreGlobalPTRESyncTimeout - currentTime) / 3600);
+        const nextGlobalSync = Math.round((lastGlobalSync + ptreGlobalPTRESyncTimeout - currentTime) / 60);
         const syncTimeout = ptreGlobalPTRESyncTimeout / 3600;
         var debug = 'Last Global Sync (every ' + syncTimeout + 'h): ' + getLastUpdateLabel(lastGlobalSync) + '<br>';
-        debug += 'Next Global Sync in ' + nextGlobalSync + 'h<br><br>';
+        debug += 'Next Global Sync in ' + Math.max(0, nextGlobalSync) + ' min<br>';
+        debug += 'Last Team Data Sync: ' + getLastUpdateLabel(lastTeamDataSync) + '<br><br>';
         if (updateCooldown > 0) {
             debug += 'Live Auto-Update is enabled<br>';
             debug += 'Last Check (every ' + updateCooldown + ' sec): ' + getLastUpdateLabel(lastCheck) + '<br>';
-            debug += 'Last Data Sync: ' + getLastUpdateLabel(lastDataSync) + '<br>';
         } else {
             debug += 'Auto-Update is disabled<br>';
         }
@@ -3748,161 +3753,181 @@ function getOrionInfos(coordsList, onDone) {
         .then(onDone);
 }
 
-// This function sends commun data to Team
-// Like:
-// - Phalanx levels
-// And gets Team data back (Hot / DNP players, galaxy events)
-// pushData = false: pull only, nothing is sent (no phalanx insert on PTRE side)
-function syncDataWithPTRE(mode = "auto", pushData = true) {
+// ----------------------------------------
+// Sync API v2 (api_sync_data_v2.php): one endpoint for every data sync
+//   push: data sent to PTRE ('phalanx', 'targets')
+//   pull: data asked to PTRE ('dnp', 'hot', 'galaxy_events', 'targets', 'live', 'universe')
+//   mode: 'manual' displays errors in pop-ups
+// Callers (profiles displayed in PTRE adminzone/sync_v2.php, keep in sync):
+//   - Global sync:    push phalanx + targets, pull ptreSyncPullTeamData + targets
+//   - Team data:      pull ptreSyncPullTeamData (galaxy page, Live Update when a DNP was added)
+//   - Targets sync:   push targets, pull targets
+//   - Phalanx update: push phalanx
+// ----------------------------------------
+function syncWithPTRE({push = [], pull = [], mode = 'auto'} = {}) {
     const currentTime = getIGCurrentTS();
-    console.log("[EasyPTRE] [DATA] Syncing data" + (pushData ? "" : " (pull only)") + ". IG TS: "+currentTime);
-    const teamKey = getConfig('teamKey') || "notk";
-    const params = {
-        team_key: teamKey,
-        cooldown: getConfig('checkForUpdateCooldown'),
-        galaxy_api_update_timestamp: getConfig('galaxyAPIUpdateIGTS')
-    };
-
-    if (mode == "auto") {
-        params.mode = "a";
+    const teamKey = getConfig('teamKey');
+    if (teamKey == '') {
+        if (mode == 'manual') {
+            displayPTREPopUpMessage(ptreMissingTKMessage, 'error');
+        }
+        return Promise.resolve(null);
     }
+    console.log("[EasyPTRE] [SYNC] Push: [" + push.join(', ') + "] Pull: [" + pull.join(', ') + "]. IG TS: " + currentTime);
+
+    const body = {push: {}, pull: pull};
+    var privateTargetsCount = 0;
+    if (push.includes('phalanx')) {
+        body.push.phalanx = getPhalanxToSync();
+    }
+    if (push.includes('targets')) {
+        const publicTargets = getPublicTargetsToSync();
+        body.push.targets = publicTargets.targets;
+        privateTargetsCount = publicTargets.privateCount;
+    }
+    const params = {team_key: teamKey};
     if (getConfig('enableBetaMode')) {
         params.beta = 1;
     }
 
-    // Push data to PTRE
-    const dataJSON = pushData ? GM_getValue(ptreDataToSync, '') : undefined;
-    ptreRequest(urlPTRESyncData, {params: params, body: dataJSON})
+    // Team data are up to date when every Team data type is pulled (galaxy page, Live Update or Global sync)
+    const syncsTeamData = ptreSyncPullTeamData.every(type => pull.includes(type));
+    const displaySyncMessage = function(message) {
+        if (syncsTeamData) {
+            updateHtmlById("ptreLastTeamDataSyncMessageField", message);
+        }
+    };
+
+    return ptreRequest(urlPTRESyncDataV2, {params: params, body: body})
         .then(function(reponseDecode) {
             if (reponseDecode.code == 1) {
-                consoleDebug("[DATA] Received data from PTRE. TS "+reponseDecode.timestamp);
-                // Update Team name
-                setConfig('teamName', reponseDecode.team_name);
-
-                // Update highlighted players received from PTRE
-                GM_deleteValue(ptreHighlightedPlayers);
-                var temp = reponseDecode.player_highlight_array;
-                // Convert TS from Unix to IG (ts received is a duration, not a TS)
-                Object.keys(temp).forEach(i => {
-                    if (temp[i].ts && temp[i].ts > 0) {
-                        temp[i].ts += currentTime;
-                    }
-                });
-                GM_setValue(ptreHighlightedPlayers, temp);
-
-                // Update Galaxy Events positions received from PTRE
-                const galaxyEventsList = JSON.parse(JSON.stringify(reponseDecode.galaxy_events_array));
-                GM_setValue(ptreGalaxyEventsPos, galaxyEventsList);
-
-                // Update configuration
-                updateLiveCheckConfig(reponseDecode.check_for_update_cooldown, reponseDecode.last_update_ts);
-                setConfigs({
-                    lastSharedDataSync: currentTime,
-                    lastUpdateCheck: currentTime,
-                    galaxyAPIUpdateIGTS: convertUnixTSToIGTS(reponseDecode.galaxy_api_update_timestamp)
-                });
-
-                // Update info in menu
-                updateHtmlById("ptreLastDataSyncField", getLastUpdateLabel(currentTime));
-
-                // Galaxy page already displayed: re-color PTRE icons with the new data
-                if (/component=galaxy/.test(location.href)) {
-                    refreshGalaxyHighlights();
+                consoleDebug("[SYNC] " + reponseDecode.message_debug + " (" + reponseDecode.calculation_time_ms + " ms)");
+                applySyncedData(reponseDecode, currentTime);
+                if (syncsTeamData) {
+                    setConfig('lastTeamDataSync', currentTime);
+                    updateHtmlById("ptreLastTeamDataSyncField", getLastUpdateLabel(currentTime));
                 }
+                const message = reponseDecode.message_debug + (privateTargetsCount > 0 ? ' (' + privateTargetsCount + ' private targets not sent)' : '');
+                displayMessageInSettings(message);
+                displaySyncMessage(message);
             } else {
-                addToLogs('[SYNC DATA] ' + reponseDecode.message_debug);
+                addToLogs('[SYNC] ' + reponseDecode.message_debug);
+                displayMessageInSettings(reponseDecode.message_debug);
+                displaySyncMessage(reponseDecode.message_debug);
+                if (mode == 'manual') {
+                    displayPTREPopUpMessage(reponseDecode.message_debug, 'error');
+                }
             }
-            consoleDebug('[FROM PTRE] ' + reponseDecode.message);
-            displayMessageInSettings(reponseDecode.message_debug);
-            updateHtmlById("ptreLastDataSyncMessageField", reponseDecode.message_debug);
+            return reponseDecode;
         })
         .catch(function(error) {
             displayMessageInSettings(getPTRERequestErrorLabel(error));
-            updateHtmlById("ptreLastDataSyncMessageField", getPTRERequestErrorLabel(error));
+            displaySyncMessage(getPTRERequestErrorLabel(error));
+            if (mode == 'manual') {
+                displayPTREPopUpMessage(getPTRERequestErrorLabel(error), 'error');
+            }
+            return null;
         });
 }
 
-// Action: Sync targets
-function syncTargets(mode) {
-    const currentTime = getIGCurrentTS();
-    const ptreStoredTK = getConfig('teamKey');
-    var AGRJSON = GM_getValue(ptreAGRPlayerListJSON, '');
-    var PTREJSON = GM_getValue(ptrePTREPlayerListJSON, '');
-    var targetList = [];
-    var targetListTemp;
-    var player;
-    var nb_private = 0;
+// Phalanx levels of the player, as sent to PTRE: [{id, coords, val}]
+function getPhalanxToSync() {
+    const dataJSON = GM_getValue(ptreDataToSync, '');
+    const dataList = dataJSON != '' ? JSON.parse(dataJSON) : [];
+    return dataList
+        .filter(elem => elem.type == "phalanx")
+        .map(elem => ({id: elem.id, coords: elem.coords, val: elem.val}));
+}
 
-    if (ptreStoredTK == '') {
-        displayPTREPopUpMessage(ptreMissingTKMessage, 'error');
-        return -1;
-    }
-
-    // Create full target list
-    if (AGRJSON != '' && PTREJSON != '') {
-        targetListTemp = JSON.parse(AGRJSON);
-        var targetListPTRE = JSON.parse(PTREJSON);
-        targetListTemp = targetListTemp.concat(targetListPTRE);
-    } else if (AGRJSON != '') {
-        targetListTemp = JSON.parse(AGRJSON);
-    } else if (PTREJSON != '') {
-        targetListTemp = JSON.parse(PTREJSON);
-    } else {
-        targetListTemp = [];
-    }
-
-    // Remove private targets from list
+// AGR + PTRE targets, without private targets: {targets: [{id, pseudo}], privateCount}
+function getPublicTargetsToSync() {
+    const AGRJSON = GM_getValue(ptreAGRPlayerListJSON, '');
+    const PTREJSON = GM_getValue(ptrePTREPlayerListJSON, '');
+    const allTargets = (AGRJSON != '' ? JSON.parse(AGRJSON) : []).concat(PTREJSON != '' ? JSON.parse(PTREJSON) : []);
     const privateTargetIds = getPrivateTargetIds();
-    targetListTemp.forEach(function(item) {
+    const targets = [];
+    var privateCount = 0;
+    allTargets.forEach(function(item) {
         if (privateTargetIds.has(String(item.id))) {
-            //consoleDebug("Ignoring " + item.pseudo);
-            nb_private++;
+            privateCount++;
         } else {
-            player = {id: item.id, pseudo: item.pseudo};
-            targetList.push(player);
+            targets.push({id: item.id, pseudo: item.pseudo});
         }
     });
+    return {targets: targets, privateCount: privateCount};
+}
 
-    // Sync to PTRE
-    ptreRequest(urlPTRESyncTargets, {params: {version: GM_info.script.version, team_key: ptreStoredTK}, body: targetList})
-        .then(function(reponseDecode) {
-            if (reponseDecode.code == 1) {
-                // Rebuild entire local PTRE list (players already in AGR list are skipped)
-                const agrJSON = GM_getValue(ptreAGRPlayerListJSON, '');
-                const agrIds = new Set(agrJSON != '' ? JSON.parse(agrJSON).map(p => String(p.id)) : []);
-                const addedIds = new Set();
-                const newPTREList = [];
-                (reponseDecode.targets_array || []).forEach(function(incomingPlayer) {
-                    const id = String(incomingPlayer.player_id);
-                    if (!agrIds.has(id) && !addedIds.has(id) && newPTREList.length < ptreTargetListMaxSize) {
-                        addedIds.add(id);
-                        newPTREList.push({id: incomingPlayer.player_id, pseudo: incomingPlayer.pseudo});
-                    }
-                });
-                GM_setValue(ptrePTREPlayerListJSON, JSON.stringify(newPTREList));
-                var count = newPTREList.length;
+// Stores data received from PTRE (only pulled types are present in reponseDecode.data)
+function applySyncedData(reponseDecode, currentTime) {
+    const data = reponseDecode.data || {};
+    if (reponseDecode.team_name) {
+        setConfig('teamName', reponseDecode.team_name);
+    }
 
-                // Update configuration
-                setConfig('lastTargetsSync', currentTime);
+    // Highlighted players: Hot and DNP (DNP has priority). A type not pulled keeps its local entries
+    if (data.dnp || data.hot) {
+        const previous = GM_getValue(ptreHighlightedPlayers, {});
+        const keepPrevious = status => Object.keys(previous).filter(id => previous[id].status == status);
+        const highlighted = {};
+        if (data.hot) {
+            Object.keys(data.hot).forEach(id => {
+                highlighted[id] = {name: data.hot[id].name, status: "hot", ts: 0};
+            });
+        } else {
+            keepPrevious("hot").forEach(id => { highlighted[id] = previous[id]; });
+        }
+        if (data.dnp) {
+            // ends_in is a duration: converted to an IG timestamp
+            Object.keys(data.dnp).forEach(id => {
+                highlighted[id] = {name: data.dnp[id].name, status: "dnp", ts: currentTime + Number(data.dnp[id].ends_in)};
+            });
+        } else {
+            keepPrevious("dnp").forEach(id => { highlighted[id] = previous[id]; });
+        }
+        GM_setValue(ptreHighlightedPlayers, highlighted);
+    }
 
-                // Update info in menu
-                displayMessageInSettings(nb_private + ' private targets ignored. ' + reponseDecode.message + ' ' + count + ' new targets added.');
-                updateHtmlById("ptreLastTargetsSyncField", getLastUpdateLabel(currentTime));
+    if (data.galaxy_events) {
+        GM_setValue(ptreGalaxyEventsPos, data.galaxy_events);
+    }
 
-                // Refresh targets list if displayed
-                if (document.getElementById('targetsListDiv')) {
-                    displayPTRETargetsList();
-                }
-            } else {
-                displayMessageInSettings(reponseDecode.message);
-                addToLogs('[SYNC TARGETS] ' + reponseDecode.message);
+    if (data.targets) {
+        // Rebuild entire local PTRE list (players already in AGR list are skipped)
+        const agrJSON = GM_getValue(ptreAGRPlayerListJSON, '');
+        const agrIds = new Set(agrJSON != '' ? JSON.parse(agrJSON).map(p => String(p.id)) : []);
+        const addedIds = new Set();
+        const newPTREList = [];
+        data.targets.forEach(function(target) {
+            const id = String(target.id);
+            if (!agrIds.has(id) && !addedIds.has(id) && newPTREList.length < ptreTargetListMaxSize) {
+                addedIds.add(id);
+                newPTREList.push({id: target.id, pseudo: target.pseudo});
             }
-            updateHtmlById("ptreLastTargetsSyncMessageField", reponseDecode.message);
-        })
-        .catch(function(error) {
-            displayMessageInSettings(getPTRERequestErrorLabel(error));
-            updateHtmlById("ptreLastTargetsSyncMessageField", getPTRERequestErrorLabel(error));
         });
+        GM_setValue(ptrePTREPlayerListJSON, JSON.stringify(newPTREList));
+    }
+
+    if (data.live) {
+        updateLiveCheckConfig(data.live.cooldown, data.live.last_update_ts);
+        setConfig('lastUpdateCheck', currentTime);
+    }
+
+    if (data.universe && Number(data.universe.galaxy_api_update_ts) > 0) {
+        setConfig('galaxyAPIUpdateIGTS', convertUnixTSToIGTS(Number(data.universe.galaxy_api_update_ts)));
+    }
+
+    // Refresh displayed data
+    if ((data.dnp || data.hot || data.galaxy_events) && /component=galaxy/.test(location.href)) {
+        refreshGalaxyHighlights();
+    }
+    if ((data.targets || data.hot) && document.getElementById('targetsListDiv')) {
+        displayPTRETargetsList();
+    }
+}
+
+// Action: Sync targets (send local targets, get Team targets back)
+function syncTargets(mode = 'auto') {
+    return syncWithPTRE({push: ['targets'], pull: ['targets'], mode: mode});
 }
 
 // Get Account Info as JSON
@@ -4394,14 +4419,14 @@ function generateEmptySystem() {
 /*
 Cooldown:
     - 0 => DISABLE
-    - >= 60 => ENABLE
+    - >= ptreMinSyncCooldown => ENABLE
 Last Update:
     - -1 to not update value (and keep the current one)
     - >=0 to update
 */
 function updateLiveCheckConfig(coolddown, last_update = -1) {
     // 0 to disable
-    if (Number(coolddown) == 0 || Number(coolddown) >= 60) {
+    if (Number(coolddown) == 0 || Number(coolddown) >= ptreMinSyncCooldown) {
         setConfig('checkForUpdateCooldown', Number(coolddown));
         consoleDebug('[LIVE] Updated Check Cooldown to ' + coolddown);
     }
@@ -4416,7 +4441,7 @@ function checkForPTREUpdate() {
     const TKey = getConfig('teamKey');
     if (TKey != '') {
         const currentTime = getIGCurrentTS();
-        if (currentTime > getConfig('lastUpdateCheck') + 60) {// Safety to avoid spamming
+        if (currentTime > getConfig('lastUpdateCheck') + ptreMinSyncCooldown) {// Safety to avoid spamming
             consoleDebug("[LIVE] Checking for Updates...");
             ptreRequest(urlcheckForPTREUpdate, {params: {
                 team_key: TKey,
@@ -4433,7 +4458,7 @@ function checkForPTREUpdate() {
                             consoleDebug("[LIVE] Update needed!");
                             displayPTREPopUpMessage("New update available");
                             addToLogs("[LIVE] New update available");
-                            setTimeout(syncDataWithPTRE, 100);
+                            setTimeout(() => syncWithPTRE({pull: ptreSyncPullTeamData}), 100);
                         } else {
                             consoleDebug("[LIVE] NO Update needed");
                         }
@@ -4473,31 +4498,45 @@ function runAutoCheckForPTREUpdate() {
     }
 }
 
-// Sync all data with PTRE
+// Should an automatic Global sync start? maxAge: max delay since the last successful Global sync
+// A failed Global sync is retried after ptreGlobalSyncRetryDelay (it also fetches Account Info from the game)
+function isGlobalSyncDue(maxAge) {
+    const currentTime = getIGCurrentTS();
+    return getConfig('teamKey') != ''
+        && currentTime > getConfig('lastGlobalSync') + maxAge
+        && currentTime > getConfig('lastGlobalSyncAttempt') + ptreGlobalSyncRetryDelay;
+}
+
+// Sync all data with PTRE, both ways (phalanx, targets, Team data)
 async function globalPTRESync(mode = "auto") {
     const startMiliTS = Date.now();
     const currentTime = getIGCurrentTS();
 
-    if (currentTime < getConfig('lastGlobalSync') + 60) {
-        consoleDebug("[SYNC] Global sync skipped (60-sec cooldown)");
-        updateHtmlById("ptreLastDataSyncMessageField", "Global sync skipped (60-sec cooldown)");
-        updateHtmlById("ptreLastTargetsSyncMessageField", "Global sync skipped (60-sec cooldown)");
+    if (getConfig('teamKey') == '') {
+        if (mode == 'manual') {
+            displayPTREPopUpMessage(ptreMissingTKMessage, 'error');
+        }
         return;
     }
-
-    updateHtmlById("ptreLastDataSyncMessageField", "Loading...");
-    updateHtmlById("ptreLastTargetsSyncMessageField", "Loading...");
+    if (currentTime < getConfig('lastGlobalSyncAttempt') + ptreMinSyncCooldown) {
+        consoleDebug("[SYNC] Global sync skipped (" + ptreMinSyncCooldown + "-sec cooldown)");
+        updateHtmlById("ptreLastGlobalSyncMessageField", "Global sync skipped (" + ptreMinSyncCooldown + "-sec cooldown)");
+        return;
+    }
+    setConfig('lastGlobalSyncAttempt', currentTime);
+    updateHtmlById("ptreLastGlobalSyncMessageField", "Loading...");
 
     await updateDataFromEmpireMoonPage();
 
-    syncTargets();
-
-    syncDataWithPTRE(mode);
-
-    setConfig('lastGlobalSync', currentTime);
-    updateHtmlById("ptreLastGlobalSyncField", getLastUpdateLabel(currentTime));
+    const reponseDecode = await syncWithPTRE({push: ['phalanx', 'targets'], pull: ptreSyncPullTeamData.concat(['targets']), mode: mode});
+    const success = (reponseDecode && reponseDecode.code == 1);
+    if (success) {
+        setConfig('lastGlobalSync', currentTime);
+        updateHtmlById("ptreLastGlobalSyncField", getLastUpdateLabel(currentTime));
+    }
+    updateHtmlById("ptreLastGlobalSyncMessageField", reponseDecode ? reponseDecode.message_debug : "PTRE not reachable");
     var tempDuration = Date.now() - startMiliTS;
-    addToLogs("[SYNC] Global Sync (Mode: " + mode + ". Duration: " + round(tempDuration) + " ms)");
+    addToLogs("[SYNC] Global Sync " + (success ? "done" : "failed") + " (Mode: " + mode + ". Duration: " + round(tempDuration) + " ms)");
 }
 
 // ****************************************
@@ -4962,9 +5001,16 @@ function setConfig(name, value) {
 
 // Writes several values in a single storage write (nothing is written if no value changed)
 // Stored config is read just before writing, to keep values written by other tabs
+// Fields removed from ptreConfigSchema are deleted at the same time
 function setConfigs(values) {
     const config = readStoredConfig();
     let changed = false;
+    Object.keys(config).forEach(function(name) {
+        if (!ptreConfigFields[name]) {
+            delete config[name];
+            changed = true;
+        }
+    });
     Object.keys(values).forEach(function(name) {
         const value = sanitizeConfigValue(getConfigField(name), values[name]);
         if (value === undefined) {

@@ -351,11 +351,10 @@ function displayOverview() {
         {label: 'Do Not Probe list:', description: 'Added via galaxy', value: count(dnpCount)},
     ];
     const syncRows = [
-        {label: 'Last Global Sync:', description: 'All data synchronized', value: '<span id="ptreLastGlobalSyncField">' + getLastUpdateLabel(getConfig('lastGlobalSync')) + '</span>'},
-        {label: 'Last Data Sync:', description: 'Phalanx, Hot Spy reports, Do Not Probe list, Galaxy events<br><span id="ptreLastDataSyncMessageField" class="ptreWarning"></span>',
-            value: '<span id="ptreLastDataSyncField">' + getLastUpdateLabel(getConfig('lastSharedDataSync')) + '</span>'},
-        {label: 'Last Targets Sync:', description: 'Targets list<br><span id="ptreLastTargetsSyncMessageField" class="ptreWarning"></span>',
-            value: '<span id="ptreLastTargetsSyncField">' + getLastUpdateLabel(getConfig('lastTargetsSync')) + '</span>'},
+        {label: 'Last Global Sync:', description: 'All data (phalanx, targets, Team data), both ways<br><span id="ptreLastGlobalSyncMessageField" class="ptreWarning"></span>',
+            value: '<span id="ptreLastGlobalSyncField">' + getLastUpdateLabel(getConfig('lastGlobalSync')) + '</span>'},
+        {label: 'Last Team Data Sync:', description: 'Hot Spy reports, Do Not Probe list, Galaxy events (galaxy page, Live Update, Global Sync)<br><span id="ptreLastTeamDataSyncMessageField" class="ptreWarning"></span>',
+            value: '<span id="ptreLastTeamDataSyncField">' + getLastUpdateLabel(getConfig('lastTeamDataSync')) + '</span>'},
         {label: 'Lifeforms researchs update:', description: '<a href="/game/index.php?page=ingame&component=fleetdispatch">Fleet menu to update</a>. Synced to <a href="https://ptre.chez.gg/?page=lifeforms_researchs" target="_blank">PTRE Lifeforms Researchs</a>',
             value: '<span id="ptreLastTechnosRefreshField">' + getLastUpdateLabel(getConfig('lastTechnosRefresh')) + '</span>'},
     ];
@@ -408,7 +407,7 @@ function displayOverview() {
     }
 
     // Global Sync
-    if (currentTime > (getConfig('lastGlobalSync') + 15*60)) {
+    if (isGlobalSyncDue(ptreMenuGlobalSyncTimeout)) {
         setTimeout(globalPTRESync, 1000);
     }
 
@@ -838,17 +837,17 @@ function displaySharedData() {
 
     if (getConfig('enableConsoleDebug')) {
         const updateCooldown = getConfig('checkForUpdateCooldown');
-        const lastDataSync = getConfig('lastSharedDataSync');
+        const lastTeamDataSync = getConfig('lastTeamDataSync');
         const lastCheck = getConfig('lastUpdateCheck');
         const lastGlobalSync = getConfig('lastGlobalSync');
-        const nextGlobalSync = Math.round((lastGlobalSync + ptreGlobalPTRESyncTimeout - currentTime) / 3600);
+        const nextGlobalSync = Math.round((lastGlobalSync + ptreGlobalPTRESyncTimeout - currentTime) / 60);
         const syncTimeout = ptreGlobalPTRESyncTimeout / 3600;
         var debug = 'Last Global Sync (every ' + syncTimeout + 'h): ' + getLastUpdateLabel(lastGlobalSync) + '<br>';
-        debug += 'Next Global Sync in ' + nextGlobalSync + 'h<br><br>';
+        debug += 'Next Global Sync in ' + Math.max(0, nextGlobalSync) + ' min<br>';
+        debug += 'Last Team Data Sync: ' + getLastUpdateLabel(lastTeamDataSync) + '<br><br>';
         if (updateCooldown > 0) {
             debug += 'Live Auto-Update is enabled<br>';
             debug += 'Last Check (every ' + updateCooldown + ' sec): ' + getLastUpdateLabel(lastCheck) + '<br>';
-            debug += 'Last Data Sync: ' + getLastUpdateLabel(lastDataSync) + '<br>';
         } else {
             debug += 'Auto-Update is disabled<br>';
         }

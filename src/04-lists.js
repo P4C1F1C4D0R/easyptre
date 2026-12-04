@@ -46,7 +46,7 @@ function addDataToPTREData(newData, syncToPTRE = true) {
 
     // Sync data to PTRE
     if (syncToPTRE === true) {
-        setTimeout(syncDataWithPTRE, ptreDataSharingDelay);
+        setTimeout(() => syncWithPTRE({push: ['phalanx']}), ptreDataSharingDelay);
     }
 }
 */
@@ -86,7 +86,7 @@ function refreshPhalanxStorage(moonIdNew, coordsNew, phalanxLevelNew, syncToPTRE
         displayPTREPopUpMessage("Phalanx updated", 'success');
         consoleDebug("[PHALANX] 1 phalanx updated");
         if (syncToPTRE === true) {
-            setTimeout(syncDataWithPTRE, ptreDataSharingDelay);
+            setTimeout(() => syncWithPTRE({push: ['phalanx']}), ptreDataSharingDelay);
         }
     }
 }

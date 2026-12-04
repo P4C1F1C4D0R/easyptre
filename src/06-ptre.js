@@ -417,161 +417,181 @@ function getOrionInfos(coordsList, onDone) {
         .then(onDone);
 }
 
-// This function sends commun data to Team
-// Like:
-// - Phalanx levels
-// And gets Team data back (Hot / DNP players, galaxy events)
-// pushData = false: pull only, nothing is sent (no phalanx insert on PTRE side)
-function syncDataWithPTRE(mode = "auto", pushData = true) {
+// ----------------------------------------
+// Sync API v2 (api_sync_data_v2.php): one endpoint for every data sync
+//   push: data sent to PTRE ('phalanx', 'targets')
+//   pull: data asked to PTRE ('dnp', 'hot', 'galaxy_events', 'targets', 'live', 'universe')
+//   mode: 'manual' displays errors in pop-ups
+// Callers (profiles displayed in PTRE adminzone/sync_v2.php, keep in sync):
+//   - Global sync:    push phalanx + targets, pull ptreSyncPullTeamData + targets
+//   - Team data:      pull ptreSyncPullTeamData (galaxy page, Live Update when a DNP was added)
+//   - Targets sync:   push targets, pull targets
+//   - Phalanx update: push phalanx
+// ----------------------------------------
+function syncWithPTRE({push = [], pull = [], mode = 'auto'} = {}) {
     const currentTime = getIGCurrentTS();
-    console.log("[EasyPTRE] [DATA] Syncing data" + (pushData ? "" : " (pull only)") + ". IG TS: "+currentTime);
-    const teamKey = getConfig('teamKey') || "notk";
-    const params = {
-        team_key: teamKey,
-        cooldown: getConfig('checkForUpdateCooldown'),
-        galaxy_api_update_timestamp: getConfig('galaxyAPIUpdateIGTS')
-    };
-
-    if (mode == "auto") {
-        params.mode = "a";
+    const teamKey = getConfig('teamKey');
+    if (teamKey == '') {
+        if (mode == 'manual') {
+            displayPTREPopUpMessage(ptreMissingTKMessage, 'error');
+        }
+        return Promise.resolve(null);
     }
+    console.log("[EasyPTRE] [SYNC] Push: [" + push.join(', ') + "] Pull: [" + pull.join(', ') + "]. IG TS: " + currentTime);
+
+    const body = {push: {}, pull: pull};
+    var privateTargetsCount = 0;
+    if (push.includes('phalanx')) {
+        body.push.phalanx = getPhalanxToSync();
+    }
+    if (push.includes('targets')) {
+        const publicTargets = getPublicTargetsToSync();
+        body.push.targets = publicTargets.targets;
+        privateTargetsCount = publicTargets.privateCount;
+    }
+    const params = {team_key: teamKey};
     if (getConfig('enableBetaMode')) {
         params.beta = 1;
     }
 
-    // Push data to PTRE
-    const dataJSON = pushData ? GM_getValue(ptreDataToSync, '') : undefined;
-    ptreRequest(urlPTRESyncData, {params: params, body: dataJSON})
+    // Team data are up to date when every Team data type is pulled (galaxy page, Live Update or Global sync)
+    const syncsTeamData = ptreSyncPullTeamData.every(type => pull.includes(type));
+    const displaySyncMessage = function(message) {
+        if (syncsTeamData) {
+            updateHtmlById("ptreLastTeamDataSyncMessageField", message);
+        }
+    };
+
+    return ptreRequest(urlPTRESyncDataV2, {params: params, body: body})
         .then(function(reponseDecode) {
             if (reponseDecode.code == 1) {
-                consoleDebug("[DATA] Received data from PTRE. TS "+reponseDecode.timestamp);
-                // Update Team name
-                setConfig('teamName', reponseDecode.team_name);
-
-                // Update highlighted players received from PTRE
-                GM_deleteValue(ptreHighlightedPlayers);
-                var temp = reponseDecode.player_highlight_array;
-                // Convert TS from Unix to IG (ts received is a duration, not a TS)
-                Object.keys(temp).forEach(i => {
-                    if (temp[i].ts && temp[i].ts > 0) {
-                        temp[i].ts += currentTime;
-                    }
-                });
-                GM_setValue(ptreHighlightedPlayers, temp);
-
-                // Update Galaxy Events positions received from PTRE
-                const galaxyEventsList = JSON.parse(JSON.stringify(reponseDecode.galaxy_events_array));
-                GM_setValue(ptreGalaxyEventsPos, galaxyEventsList);
-
-                // Update configuration
-                updateLiveCheckConfig(reponseDecode.check_for_update_cooldown, reponseDecode.last_update_ts);
-                setConfigs({
-                    lastSharedDataSync: currentTime,
-                    lastUpdateCheck: currentTime,
-                    galaxyAPIUpdateIGTS: convertUnixTSToIGTS(reponseDecode.galaxy_api_update_timestamp)
-                });
-
-                // Update info in menu
-                updateHtmlById("ptreLastDataSyncField", getLastUpdateLabel(currentTime));
-
-                // Galaxy page already displayed: re-color PTRE icons with the new data
-                if (/component=galaxy/.test(location.href)) {
-                    refreshGalaxyHighlights();
+                consoleDebug("[SYNC] " + reponseDecode.message_debug + " (" + reponseDecode.calculation_time_ms + " ms)");
+                applySyncedData(reponseDecode, currentTime);
+                if (syncsTeamData) {
+                    setConfig('lastTeamDataSync', currentTime);
+                    updateHtmlById("ptreLastTeamDataSyncField", getLastUpdateLabel(currentTime));
                 }
+                const message = reponseDecode.message_debug + (privateTargetsCount > 0 ? ' (' + privateTargetsCount + ' private targets not sent)' : '');
+                displayMessageInSettings(message);
+                displaySyncMessage(message);
             } else {
-                addToLogs('[SYNC DATA] ' + reponseDecode.message_debug);
+                addToLogs('[SYNC] ' + reponseDecode.message_debug);
+                displayMessageInSettings(reponseDecode.message_debug);
+                displaySyncMessage(reponseDecode.message_debug);
+                if (mode == 'manual') {
+                    displayPTREPopUpMessage(reponseDecode.message_debug, 'error');
+                }
             }
-            consoleDebug('[FROM PTRE] ' + reponseDecode.message);
-            displayMessageInSettings(reponseDecode.message_debug);
-            updateHtmlById("ptreLastDataSyncMessageField", reponseDecode.message_debug);
+            return reponseDecode;
         })
         .catch(function(error) {
             displayMessageInSettings(getPTRERequestErrorLabel(error));
-            updateHtmlById("ptreLastDataSyncMessageField", getPTRERequestErrorLabel(error));
+            displaySyncMessage(getPTRERequestErrorLabel(error));
+            if (mode == 'manual') {
+                displayPTREPopUpMessage(getPTRERequestErrorLabel(error), 'error');
+            }
+            return null;
         });
 }
 
-// Action: Sync targets
-function syncTargets(mode) {
-    const currentTime = getIGCurrentTS();
-    const ptreStoredTK = getConfig('teamKey');
-    var AGRJSON = GM_getValue(ptreAGRPlayerListJSON, '');
-    var PTREJSON = GM_getValue(ptrePTREPlayerListJSON, '');
-    var targetList = [];
-    var targetListTemp;
-    var player;
-    var nb_private = 0;
+// Phalanx levels of the player, as sent to PTRE: [{id, coords, val}]
+function getPhalanxToSync() {
+    const dataJSON = GM_getValue(ptreDataToSync, '');
+    const dataList = dataJSON != '' ? JSON.parse(dataJSON) : [];
+    return dataList
+        .filter(elem => elem.type == "phalanx")
+        .map(elem => ({id: elem.id, coords: elem.coords, val: elem.val}));
+}
 
-    if (ptreStoredTK == '') {
-        displayPTREPopUpMessage(ptreMissingTKMessage, 'error');
-        return -1;
-    }
-
-    // Create full target list
-    if (AGRJSON != '' && PTREJSON != '') {
-        targetListTemp = JSON.parse(AGRJSON);
-        var targetListPTRE = JSON.parse(PTREJSON);
-        targetListTemp = targetListTemp.concat(targetListPTRE);
-    } else if (AGRJSON != '') {
-        targetListTemp = JSON.parse(AGRJSON);
-    } else if (PTREJSON != '') {
-        targetListTemp = JSON.parse(PTREJSON);
-    } else {
-        targetListTemp = [];
-    }
-
-    // Remove private targets from list
+// AGR + PTRE targets, without private targets: {targets: [{id, pseudo}], privateCount}
+function getPublicTargetsToSync() {
+    const AGRJSON = GM_getValue(ptreAGRPlayerListJSON, '');
+    const PTREJSON = GM_getValue(ptrePTREPlayerListJSON, '');
+    const allTargets = (AGRJSON != '' ? JSON.parse(AGRJSON) : []).concat(PTREJSON != '' ? JSON.parse(PTREJSON) : []);
     const privateTargetIds = getPrivateTargetIds();
-    targetListTemp.forEach(function(item) {
+    const targets = [];
+    var privateCount = 0;
+    allTargets.forEach(function(item) {
         if (privateTargetIds.has(String(item.id))) {
-            //consoleDebug("Ignoring " + item.pseudo);
-            nb_private++;
+            privateCount++;
         } else {
-            player = {id: item.id, pseudo: item.pseudo};
-            targetList.push(player);
+            targets.push({id: item.id, pseudo: item.pseudo});
         }
     });
+    return {targets: targets, privateCount: privateCount};
+}
 
-    // Sync to PTRE
-    ptreRequest(urlPTRESyncTargets, {params: {version: GM_info.script.version, team_key: ptreStoredTK}, body: targetList})
-        .then(function(reponseDecode) {
-            if (reponseDecode.code == 1) {
-                // Rebuild entire local PTRE list (players already in AGR list are skipped)
-                const agrJSON = GM_getValue(ptreAGRPlayerListJSON, '');
-                const agrIds = new Set(agrJSON != '' ? JSON.parse(agrJSON).map(p => String(p.id)) : []);
-                const addedIds = new Set();
-                const newPTREList = [];
-                (reponseDecode.targets_array || []).forEach(function(incomingPlayer) {
-                    const id = String(incomingPlayer.player_id);
-                    if (!agrIds.has(id) && !addedIds.has(id) && newPTREList.length < ptreTargetListMaxSize) {
-                        addedIds.add(id);
-                        newPTREList.push({id: incomingPlayer.player_id, pseudo: incomingPlayer.pseudo});
-                    }
-                });
-                GM_setValue(ptrePTREPlayerListJSON, JSON.stringify(newPTREList));
-                var count = newPTREList.length;
+// Stores data received from PTRE (only pulled types are present in reponseDecode.data)
+function applySyncedData(reponseDecode, currentTime) {
+    const data = reponseDecode.data || {};
+    if (reponseDecode.team_name) {
+        setConfig('teamName', reponseDecode.team_name);
+    }
 
-                // Update configuration
-                setConfig('lastTargetsSync', currentTime);
+    // Highlighted players: Hot and DNP (DNP has priority). A type not pulled keeps its local entries
+    if (data.dnp || data.hot) {
+        const previous = GM_getValue(ptreHighlightedPlayers, {});
+        const keepPrevious = status => Object.keys(previous).filter(id => previous[id].status == status);
+        const highlighted = {};
+        if (data.hot) {
+            Object.keys(data.hot).forEach(id => {
+                highlighted[id] = {name: data.hot[id].name, status: "hot", ts: 0};
+            });
+        } else {
+            keepPrevious("hot").forEach(id => { highlighted[id] = previous[id]; });
+        }
+        if (data.dnp) {
+            // ends_in is a duration: converted to an IG timestamp
+            Object.keys(data.dnp).forEach(id => {
+                highlighted[id] = {name: data.dnp[id].name, status: "dnp", ts: currentTime + Number(data.dnp[id].ends_in)};
+            });
+        } else {
+            keepPrevious("dnp").forEach(id => { highlighted[id] = previous[id]; });
+        }
+        GM_setValue(ptreHighlightedPlayers, highlighted);
+    }
 
-                // Update info in menu
-                displayMessageInSettings(nb_private + ' private targets ignored. ' + reponseDecode.message + ' ' + count + ' new targets added.');
-                updateHtmlById("ptreLastTargetsSyncField", getLastUpdateLabel(currentTime));
+    if (data.galaxy_events) {
+        GM_setValue(ptreGalaxyEventsPos, data.galaxy_events);
+    }
 
-                // Refresh targets list if displayed
-                if (document.getElementById('targetsListDiv')) {
-                    displayPTRETargetsList();
-                }
-            } else {
-                displayMessageInSettings(reponseDecode.message);
-                addToLogs('[SYNC TARGETS] ' + reponseDecode.message);
+    if (data.targets) {
+        // Rebuild entire local PTRE list (players already in AGR list are skipped)
+        const agrJSON = GM_getValue(ptreAGRPlayerListJSON, '');
+        const agrIds = new Set(agrJSON != '' ? JSON.parse(agrJSON).map(p => String(p.id)) : []);
+        const addedIds = new Set();
+        const newPTREList = [];
+        data.targets.forEach(function(target) {
+            const id = String(target.id);
+            if (!agrIds.has(id) && !addedIds.has(id) && newPTREList.length < ptreTargetListMaxSize) {
+                addedIds.add(id);
+                newPTREList.push({id: target.id, pseudo: target.pseudo});
             }
-            updateHtmlById("ptreLastTargetsSyncMessageField", reponseDecode.message);
-        })
-        .catch(function(error) {
-            displayMessageInSettings(getPTRERequestErrorLabel(error));
-            updateHtmlById("ptreLastTargetsSyncMessageField", getPTRERequestErrorLabel(error));
         });
+        GM_setValue(ptrePTREPlayerListJSON, JSON.stringify(newPTREList));
+    }
+
+    if (data.live) {
+        updateLiveCheckConfig(data.live.cooldown, data.live.last_update_ts);
+        setConfig('lastUpdateCheck', currentTime);
+    }
+
+    if (data.universe && Number(data.universe.galaxy_api_update_ts) > 0) {
+        setConfig('galaxyAPIUpdateIGTS', convertUnixTSToIGTS(Number(data.universe.galaxy_api_update_ts)));
+    }
+
+    // Refresh displayed data
+    if ((data.dnp || data.hot || data.galaxy_events) && /component=galaxy/.test(location.href)) {
+        refreshGalaxyHighlights();
+    }
+    if ((data.targets || data.hot) && document.getElementById('targetsListDiv')) {
+        displayPTRETargetsList();
+    }
+}
+
+// Action: Sync targets (send local targets, get Team targets back)
+function syncTargets(mode = 'auto') {
+    return syncWithPTRE({push: ['targets'], pull: ['targets'], mode: mode});
 }
 
 // Get Account Info as JSON
