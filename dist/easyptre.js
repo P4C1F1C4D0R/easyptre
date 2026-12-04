@@ -26,7 +26,7 @@
 // ==/UserScript==
 
 // ****************************************
-// Build date: ven. 04 déc. 2026 21:11:50 CET
+// Build date: ven. 04 déc. 2026 21:21:15 CET
 // ****************************************
 
 // Generated from CHANGELOG.md by scripts/changelog-to-html.js
@@ -166,8 +166,8 @@ const ptreMainPanelPosition = "ptre-MainPanelPosition";// {left, top} in px, set
 // GM keys (specific to each universes)
 // Suffixes also used to build keys of OTHER universes (GC cleanup)
 const ptreLastGarbageCollectionKeySuffix = "LastGarbageCollection";
-const ptreInactivitySinceKeySuffix = "InactivitySince";
 const ptreLastGarbageCollection = ptrePerUniKeysPrefix + ptreLastGarbageCollectionKeySuffix;// Unix TS, only written by the universe own GC
+const ptreInactivitySinceKeySuffix = "InactivitySince";
 const ptreInactivitySince = ptrePerUniKeysPrefix + ptreInactivitySinceKeySuffix;// Unix TS, written by another universe GC when activity is unknown
 // Data keys (configuration values are stored in ptreConfig, see ptreConfigSchema)
 const ptrePTREPlayerListJSON = ptrePerUniKeysPrefix + "PTREPlayerListJSON";
