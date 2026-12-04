@@ -26,7 +26,7 @@
 // ==/UserScript==
 
 // ****************************************
-// Build date: ven. 04 déc. 2026 21:10:08 CET
+// Build date: ven. 04 déc. 2026 21:11:50 CET
 // ****************************************
 
 // Generated from CHANGELOG.md by scripts/changelog-to-html.js
@@ -146,9 +146,13 @@ if (modeEasyPTRE == "ingame" || modeEasyPTRE == "standalone") {
         GM_setValue(ptreID, generateEPID());
     }
 } else {
+    // Website mode: get country and universe from the page meta tags
     country = document.getElementsByName('ptre-country')[0].content;
     universe = document.getElementsByName('ptre-universe')[0].content;
-    GM_setValue(ptreID, document.getElementsByName('ptre-id')[0].content);
+    const sitePtreID = document.getElementsByName('ptre-id')[0]?.content;
+    if (sitePtreID && sitePtreID != '0') {
+        GM_setValue(ptreID, sitePtreID);
+    }
 }
 
 const ptrePerUniKeysPrefix = "ptre-" + country + "-" + universe + "-";// Do not change!
