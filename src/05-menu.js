@@ -204,76 +204,66 @@ function displaySettings() {
     }
 
     // Get every settings
-    var improveAGRTableOn = (getConfig('improveAGRSpyTable') ? 'checked' : '');
-    var buddiesOn = (getConfig('addBuddiesToFriendsAndPhalanx') ? 'checked' : '');
-    var galaxyPopupOn = (getConfig('enableGalaxyPopup') ? 'checked' : '');
-    var toogleEventsOn = (getConfig('toggleEventsOverview') ? 'checked' : '');
-    var BetaModeOn = (getConfig('enableBetaMode') ? 'checked' : '');
-    var MinerModeOn = (getConfig('enableMinerMode') ? 'checked' : '');
-    var debugMode = (getConfig('enableConsoleDebug') ? 'checked' : '');
+    var improveAGRTableOn = getConfig('improveAGRSpyTable');
+    var buddiesOn = getConfig('addBuddiesToFriendsAndPhalanx');
+    var galaxyPopupOn = getConfig('enableGalaxyPopup');
+    var MinerModeOn = getConfig('enableMinerMode');
 
+    // Every input with data-config="<config field>" is saved automatically when changed (see saveSettingFromInput)
     const configLabel = name => getConfigField(name).label + ':';
     const configRange = name => getConfigField(name).min + '-' + getConfigField(name).max;
-    const configNumberInput = (id, name) => '<input id="' + id + '" type="number" min="' + getConfigField(name).min + '" max="' + getConfigField(name).max
+    const configNumberInput = name => '<input data-config="' + name + '" type="number" min="' + getConfigField(name).min + '" max="' + getConfigField(name).max
         + '" style="width:60px;" value="' + getConfig(name) + '" />';
-    const checkbox = (id, checked, extra = '') => '<input id="' + id + '" type="checkbox" ' + checked + extra + ' />';
+    const checkbox = (name, extra = '') => '<input data-config="' + name + '" type="checkbox"' + (getConfig(name) ? ' checked' : '') + extra + ' />';
     const small = (text, className = '') => '<span class="ptreSmall' + (className ? ' ' + className : '') + '">' + text + '</span>';
 
     // Team
-    var tkDescription;
-    if (ptreStoredTK == '') {
-        tkDescription = '<span class="ptreError">Add your PTRE TEAM KEY</span><br>' + small('Looks like: TM-????-????-????-????', 'ptreError');
-    } else if (!isValidTeamKey(ptreStoredTK)) {
-        tkDescription = '<span class="ptreError">Invalid PTRE TEAM KEY</span><br>' + small('Looks like: TM-????-????-????-????', 'ptreError');
-    } else {
-        tkDescription = 'Team Name: ' + small(escapeHTML(getConfig('teamName') || '???'), 'ptreSuccess');
-    }
     const teamRows = [
-        {label: configLabel('teamKey'), description: tkDescription, value: '<input style="width:160px;" type="password" id="ptreTK">'},
+        {label: configLabel('teamKey'), description: '<span id="ptreTKDescription">' + getTeamKeyDescription(ptreStoredTK) + '</span>', value: '<input style="width:160px;" type="password" id="ptreTK">'},
     ];
 
     // Features
     const featureRows = [];
     if (isAGROn) {
-        featureRows.push({label: configLabel('improveAGRSpyTable'), description: improveAGRTableOn != 'checked' ? small('Recommended: ON.', 'ptreWarning') : '',
-            value: checkbox('PTREImproveAGRSpyTable', improveAGRTableOn)});
+        featureRows.push({label: configLabel('improveAGRSpyTable'), description: !improveAGRTableOn ? small('Recommended: ON.', 'ptreWarning') : '',
+            value: checkbox('improveAGRSpyTable')});
     }
     featureRows.push({label: configLabel('addBuddiesToFriendsAndPhalanx'),
         description: 'List is not shared, nor stored by PTRE. <a href="/game/index.php?page=ingame&component=buddies">Update</a>.<br>(Last Refresh: ' + getLastUpdateLabel(getConfig('buddiesListLastRefresh')) + ')'
-            + (buddiesOn != 'checked' ? '<br>' + small('Recommended: ON.', 'ptreWarning') : ''),
-        value: checkbox('PTREAddBuddiesToFriendsAndPhalanx', buddiesOn)});
+            + (!buddiesOn ? '<br>' + small('Recommended: ON.', 'ptreWarning') : ''),
+        value: checkbox('addBuddiesToFriendsAndPhalanx')});
     featureRows.push({label: configLabel('enableGalaxyPopup'),
         description: 'Add a PTRE icon close to players in galaxy view.'
-            + (galaxyPopupOn != 'checked' ? '<br>' + small('Recommended: ON.', 'ptreWarning') : '')
-            + (MinerModeOn == 'checked' ? '<br>' + small('Disable Miner Mode if you want to enable it.', 'ptreWarning') : ''),
-        value: checkbox('PTREToogleGalaxyPopup', galaxyPopupOn, MinerModeOn == 'checked' ? ' disabled' : '')});
+            + (!galaxyPopupOn ? '<br>' + small('Recommended: ON.', 'ptreWarning') : '')
+            + (MinerModeOn ? '<br>' + small('Disable Miner Mode if you want to enable it.', 'ptreWarning') : ''),
+        value: checkbox('enableGalaxyPopup', MinerModeOn ? ' disabled' : '')});
     featureRows.push({label: configLabel('toggleEventsOverview'), description: 'Works well with option "Always show events" set to "Hide".',
-        value: checkbox('PTREToogleEventOnOverviewPage', toogleEventsOn)});
+        value: checkbox('toggleEventsOverview')});
 
     // Orion
     const orionRows = [
         {label: configLabel('orionMilitaryTop'), description: 'Show players of the universe military top X (' + configRange('orionMilitaryTop') + ').',
-            value: configNumberInput('PTREOrionMilitaryTop', 'orionMilitaryTop')},
+            value: configNumberInput('orionMilitaryTop')},
         {label: configLabel('orionSystemRange'), description: '... located within Y systems around the anomaly (' + configRange('orionSystemRange') + ').',
-            value: configNumberInput('PTREOrionSystemRange', 'orionSystemRange')},
+            value: configNumberInput('orionSystemRange')},
         {label: configLabel('orionMsuTarget'), description: 'MSU per Lithium badge on scanner results, transporters needed on delivery missions (0 = disabled).<br>'
             + small('Above target', 'ptreSuccess') + ', ' + small('above 75% of target', 'ptreWarning') + ', ' + small('below', 'ptreError') + '.',
-            value: configNumberInput('PTREOrionMsuTarget', 'orionMsuTarget')},
+            value: configNumberInput('orionMsuTarget')},
     ];
 
     // Advanced
     const advancedRows = [
         {label: configLabel('enableBetaMode'), description: small('No Beta feature, at the moment. Previous one: Galaxy Pop-up (jan 2026).', 'ptreSuccess'),
-            value: checkbox('PTREToogleBetaMode', BetaModeOn)},
+            value: checkbox('enableBetaMode')},
         {label: configLabel('enableConsoleDebug'), description: 'Displays debug information in the console.',
-            value: checkbox('PTREEnableConsoleDebug', debugMode)},
+            value: checkbox('enableConsoleDebug')},
         {label: configLabel('enableMinerMode'),
             description: 'If you do not want every UX improvements, but you still want to help your Team.<br>This will disable some active features (Galaxy Toolbar, Galaxy pop-up).'
-                + (MinerModeOn == 'checked' ? '<br>' + small('Recommended: OFF.', 'ptreWarning') : ''),
-            value: checkbox('PTREToogleMinerMode', MinerModeOn)},
+                + (MinerModeOn ? '<br>' + small('Recommended: OFF.', 'ptreWarning') : ''),
+            value: checkbox('enableMinerMode')},
     ];
 
-    var divPTRE = ptreSection('Team', ptreInfoTable(teamRows), ptreButton('btnSaveOptPTRE', '&#128190; SAVE'));
+    var divPTRE = ptreSection('Team', ptreInfoTable(teamRows), small('Settings are saved automatically (some of them apply on next page load)'));
     divPTRE += ptreSection('Features', ptreInfoTable(featureRows));
     divPTRE += ptreSection('Orion', ptreInfoTable(orionRows));
     divPTRE += ptreSection('Advanced', ptreInfoTable(advancedRows));
@@ -287,10 +277,14 @@ function displaySettings() {
         tkInput.type = 'text';
     });
 
-    // Action: Save
-    document.getElementById('btnSaveOptPTRE').addEventListener("click", function (event) {
-        savePTRESettings();
-        displaySettings();
+    // Auto save: Team Key and every data-config input
+    tkInput.addEventListener('change', function() {
+        saveTeamKeyFromInput(tkInput);
+    });
+    document.querySelectorAll('#ptreMainContent [data-config]').forEach(function(input) {
+        input.addEventListener('change', function() {
+            saveSettingFromInput(input);
+        });
     });
 }
 
@@ -420,48 +414,106 @@ function displayOverview() {
     updateLastAvailableVersion(false);
 }
 
-function savePTRESettings() {
-    const settings = {
-        enableConsoleDebug: document.getElementById('PTREEnableConsoleDebug').checked,
-        addBuddiesToFriendsAndPhalanx: document.getElementById('PTREAddBuddiesToFriendsAndPhalanx').checked,
-        toggleEventsOverview: document.getElementById('PTREToogleEventOnOverviewPage').checked,
-        enableBetaMode: document.getElementById('PTREToogleBetaMode').checked,
-    };
-    if (isAGREnabled()) {
-        settings.improveAGRSpyTable = document.getElementById('PTREImproveAGRSpyTable').checked;
+// Team Key description in settings (format check and Team name)
+function getTeamKeyDescription(teamKey) {
+    const hint = '<br><span class="ptreSmall ptreError">Looks like: TM-????-????-????-????</span>';
+    if (teamKey == '') {
+        return '<span class="ptreError">Add your PTRE TEAM KEY</span>' + hint;
     }
-    // Orion settings (invalid input falls back to default, out of range values are clamped)
-    const orionTop = parseInt(document.getElementById('PTREOrionMilitaryTop').value);
-    settings.orionMilitaryTop = isNaN(orionTop) ? getConfigField('orionMilitaryTop').default : orionTop;
-    const orionRange = parseInt(document.getElementById('PTREOrionSystemRange').value);
-    settings.orionSystemRange = isNaN(orionRange) ? getConfigField('orionSystemRange').default : orionRange;
-    const orionMsuTarget = parseInt(document.getElementById('PTREOrionMsuTarget').value);
-    settings.orionMsuTarget = isNaN(orionMsuTarget) ? getConfigField('orionMsuTarget').default : orionMsuTarget;
+    if (!isValidTeamKey(teamKey)) {
+        return '<span class="ptreError">Invalid PTRE TEAM KEY</span>' + hint;
+    }
+    return 'Team Name: <span class="ptreSmall ptreSuccess">' + escapeHTML(getConfig('teamName') || '???') + '</span>';
+}
 
-    // Manage imcompatible settings
-    // Miner Mode disables Galaxy Pop-up
-    const minerMode = document.getElementById('PTREToogleMinerMode').checked;
-    settings.enableMinerMode = minerMode;
-    settings.enableGalaxyPopup = minerMode ? false : document.getElementById('PTREToogleGalaxyPopup').checked;
-
-    // Save PTRE Team Key
-    var newTK = document.getElementById('ptreTK').value;
-    // Check PTRE Team Key Format
-    if (newTK == '' || isValidTeamKey(newTK)) {
-        settings.teamKey = newTK;
-        if (newTK == '') {
-            displayMessageInSettings('Team Key removed');
-        } else {
-            displayMessageInSettings('Team Key Format OK');
-        }
+// Settings auto save: one input (data-config="<config field>"), saved when changed
+function saveSettingFromInput(input) {
+    const name = input.dataset.config;
+    const field = getConfigField(name);
+    let value;
+    if (input.type === 'checkbox') {
+        value = input.checked;
     } else {
-        displayMessageInSettings('Wrong Team Key Format');
+        // Invalid input falls back to default, out of range values are clamped by setConfigs()
+        value = parseInt(input.value, 10);
+        if (isNaN(value)) {
+            value = field.default;
+        }
+    }
+    const settings = {[name]: value};
+    // Miner Mode disables Galaxy Pop-up
+    if (name === 'enableMinerMode' && value) {
+        settings.enableGalaxyPopup = false;
     }
     setConfigs(settings);
-    addToLogs('[SETTINGS] Saving settings (Miner mode: ' + minerMode + ' | Beta mode: ' + settings.enableBetaMode + ')');
-    // Update menu image and remove it after few sec
-    document.getElementById('ptreMenuImg').src = imgPTRESaveOK;
-    setTimeout(function() {document.getElementById('ptreMenuImg').src = imgPTRE;}, ptreMenuImageDisplayTime);
+    if (name === 'enableConsoleDebug') {
+        ptreEnableConsoleDebugValue = value;
+    }
+    if (name === 'enableMinerMode' || name === 'enableBetaMode') {
+        addToLogs('[SETTINGS] Saving settings (Miner mode: ' + getConfig('enableMinerMode') + ' | Beta mode: ' + getConfig('enableBetaMode') + ')');
+    }
+    flashMenuSaveIcon();
+
+    if (input.type === 'checkbox') {
+        // Checkboxes may change other settings or hints: view is displayed again (same scroll position)
+        const content = document.getElementById('ptreMainContent');
+        const scrollTop = content ? content.scrollTop : 0;
+        displaySettings();
+        const newContent = document.getElementById('ptreMainContent');
+        if (newContent) {
+            newContent.scrollTop = scrollTop;
+        }
+        showSavedMark(document.querySelector('#ptreMainContent [data-config="' + name + '"]'));
+    } else {
+        // Number inputs: no full refresh (a click on another input would be lost), stored value is displayed
+        input.value = getConfig(name);
+        showSavedMark(input);
+    }
+}
+
+// Settings auto save: Team Key, saved only if empty or valid
+function saveTeamKeyFromInput(input) {
+    const newTK = input.value;
+    const description = document.getElementById('ptreTKDescription');
+    if (newTK == '' || isValidTeamKey(newTK)) {
+        setConfig('teamKey', newTK);
+        displayMessageInSettings(newTK == '' ? 'Team Key removed' : 'Team Key Format OK');
+        if (description) {
+            description.innerHTML = getTeamKeyDescription(newTK);
+        }
+        flashMenuSaveIcon();
+        showSavedMark(input);
+    } else {
+        displayMessageInSettings('Wrong Team Key Format');
+        if (description) {
+            description.innerHTML = '<span class="ptreError">Wrong Team Key Format: not saved</span><br><span class="ptreSmall ptreError">Looks like: TM-????-????-????-????</span>';
+        }
+    }
+}
+
+// "Saved" mark displayed next to an input for a few seconds
+function showSavedMark(input) {
+    if (!input || !input.parentNode) {
+        return;
+    }
+    const previous = input.parentNode.querySelector('.ptreSavedMark');
+    if (previous) {
+        previous.remove();
+    }
+    const mark = document.createElement('span');
+    mark.className = 'ptreSavedMark';
+    mark.textContent = '\u2713 Saved';
+    input.insertAdjacentElement('afterend', mark);
+    setTimeout(() => mark.remove(), 2000);
+}
+
+// Menu icon displays "saved" for a few seconds
+function flashMenuSaveIcon() {
+    const menuImg = document.getElementById('ptreMenuImg');
+    if (menuImg) {
+        menuImg.src = imgPTRESaveOK;
+        setTimeout(() => { menuImg.src = imgPTRE; }, ptreMenuImageDisplayTime);
+    }
 }
 
 function displayHelp() {

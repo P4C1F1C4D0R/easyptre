@@ -435,8 +435,11 @@ ul.ptreList {
 .ptreToast-error .ptreToastIcon {
     color: var(--ptre-error);
 }
-#btnSaveOptPTRE {
-    cursor:pointer;
+.ptreSavedMark {
+    margin-left: 6px;
+    font-size: 8pt;
+    color: var(--ptre-success);
+    white-space: nowrap;
 }
 #ptreGalaxyToolBar {
     display: flex;
