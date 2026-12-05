@@ -169,7 +169,7 @@ const ptreConfigSchema = [
     {name: 'improveAGRSpyTable',            label: 'Improve AGR Spy Table',               type: 'bool',   default: true,  legacy: 'ImproveAGRSpyTable'},
     {name: 'addBuddiesToFriendsAndPhalanx', label: 'Add Buddies to Friends & Phalanx feature', type: 'bool', default: true, legacy: 'AddBuddiesToFriendsAndPhalanx'},
     {name: 'enableGalaxyPopup',             label: 'Enable Galaxy Pop-up',                type: 'bool',   default: true,  legacy: 'EnableGalaxyPopup'},
-    {name: 'toggleEventsOverview',          label: 'Toogle Events on Overview Page',      type: 'bool',   default: false, legacy: 'ToogleEventsOverview'},
+    {name: 'toggleEventsOverview',          label: 'Toggle Events on Overview Page',      type: 'bool',   default: false, legacy: 'ToogleEventsOverview'},
     {name: 'orionMilitaryTop',              label: 'Orion anomalies - Military top',      type: 'number', default: 30, min: 1, max: 200, legacy: 'OrionMilitaryTop'},
     {name: 'orionSystemRange',              label: 'Orion anomalies - Systems range',     type: 'number', default: 10, min: 0, max: 50,  legacy: 'OrionSystemRange'},
     {name: 'orionMsuTarget',                label: 'Orion scanner - MSU/Li target',       type: 'number', default: 20, min: 0, max: 1000},
@@ -278,7 +278,7 @@ if (modeEasyPTRE == "ingame") {
 
     // SPECIFIC PAGES
     if (/component=overview/.test(location.href)) {
-        // Toogle events on Overview page
+        // Toggle events on Overview page
         if (getConfig('toggleEventsOverview')) {
             toggleEvents();
         }

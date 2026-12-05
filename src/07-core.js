@@ -204,8 +204,9 @@ function improveGalaxyTable() {
                     // Player ID
                     const rel = playerSpan.getAttribute('rel');
                     newSystemToStore[pos].playerId = Number(rel.replace(/\D/g, ''));
-                    // Player rank
-                    additionnalSSInfos[pos].playerRank = Number(document.getElementById(playerSpan.getAttribute('rel'))?.querySelector('li.rank a')?.textContent);
+                    // Player rank: -1 if unknown (no rank link: admin, banned...): PTRE then uses the last ranks snapshot
+                    const playerRank = Number(document.getElementById(playerSpan.getAttribute('rel'))?.querySelector('li.rank a')?.textContent);
+                    additionnalSSInfos[pos].playerRank = playerRank > 0 ? playerRank : -1;
                     // Player name
                     const playerSpanName = row.querySelector('.galaxyCell .playerName.tooltipRel');
                     if (playerSpanName) {
