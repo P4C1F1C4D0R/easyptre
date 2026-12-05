@@ -644,18 +644,15 @@ ul.ptreList {
     text-shadow: none;
     filter: none;
 }
-.ptreOrionTag {
-    color: var(--ptre-warning);
-    white-space: nowrap;
-}
-.ptreOrionMsuBadge {
+/* EasyPTRE Orion badges (MSU/Li, Premium item, Lithium, Random ships): framed, with PTRE logo */
+.ptreOrionBadge {
     padding: 1px 8px;
     border: 1px solid currentColor;
     border-radius: 5px;
     line-height: 16px;
     white-space: nowrap;
 }
-.ptreOrionMsuBadge img {
+.ptreOrionBadge img {
     vertical-align: middle;
     margin: -2px 4px 0 0;
 }

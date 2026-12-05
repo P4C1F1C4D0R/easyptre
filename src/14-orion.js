@@ -387,12 +387,16 @@ function getOrionLithiumCost(card) {
     return parseFloat(parts.join('') + '.' + decimals) * 1e6;
 }
 
+// Rewards of a scanner result: resources MSU (3:2:1), Lithium and Premium item rewards
+// Random ships are only reported (amount text as displayed): their type is unknown, they are not counted in MSU
 function getOrionRewards(card) {
-    const rewards = {msu: 0, lithium: 0, hasLithium: false, hasPremium: false};
+    const rewards = {msu: 0, lithium: 0, hasLithium: false, hasPremium: false, randomShips: ''};
     card.querySelectorAll('.rewardLine').forEach(line => {
         const amount = parseOrionNumber(line.querySelector('.rewardAmount')?.textContent);
         if (line.querySelector('shopitem-icon.mysteryItem')) {
             rewards.hasPremium = true;
+        } else if (line.querySelector('technology-icon.randomShips')) {
+            rewards.randomShips = (line.querySelector('.rewardAmount')?.textContent || '?').replace(/\s+/g, ' ').trim();
         } else if (line.querySelector('lithium-icon, resource-icon.lithium')) {
             rewards.hasLithium = true;
             rewards.lithium += isNaN(amount) ? 0 : amount;
@@ -430,7 +434,7 @@ function improveOrionScannerResults() {
         // Lithium cost in hours of account production (saved by the Lithium production tab)
         const hours = cost > 0 && prod > 0 ? Math.round(cost / prod) : NaN;
         // Nothing changed: no DOM update (would trigger the page observer again)
-        const key = [ratio, hours, rewards.lithium, rewards.hasLithium, rewards.hasPremium, target].join('|');
+        const key = [ratio, hours, rewards.lithium, rewards.hasLithium, rewards.hasPremium, rewards.randomShips, target].join('|');
         const previousBox = title.querySelector('.ptreOrionBox');
         if (previousBox && card.dataset.ptreOrionMsu === key) {
             return;
@@ -441,33 +445,40 @@ function improveOrionScannerResults() {
 
         const box = document.createElement('span');
         box.className = 'ptreOrionBox';
-        const addTag = (text) => {
-            const tag = document.createElement('span');
-            tag.className = 'ptreOrionTag';
-            tag.textContent = text;
-            box.appendChild(tag);
-        };
-        if (rewards.hasPremium) {
-            addTag('Premium item');
-        }
-        if (rewards.hasLithium) {
-            addTag('Lithium');
-        }
-        if (!isNaN(ratio)) {
+        // Framed badge with PTRE logo (OGame tooltip: initPTRETooltips)
+        const addBadge = (text, colorClass, tooltip) => {
             const badge = document.createElement('span');
-            badge.className = 'tooltip ptreOrionMsuBadge ' + (ratio >= target ? 'ptreSuccess' : ratio >= target * 0.75 ? 'ptreWarning' : 'ptreError');
-            badge.textContent = ratio.toFixed(2) + ' MSU/Li' + (isNaN(hours) ? '' : ' (' + hours + 'h)');
+            badge.className = 'tooltip ptreOrionBadge ' + colorClass;
+            badge.textContent = text;
             const logo = document.createElement('img');
             logo.src = imgPTREOK;
             logo.width = 12;
             logo.height = 12;
             badge.prepend(logo);
-            badge.title = 'MSU: ' + Math.round(rewards.msu).toLocaleString()
+            badge.title = tooltip;
+            box.appendChild(badge);
+        };
+        if (rewards.hasPremium) {
+            addBadge('Premium item', 'ptreWarning', 'EasyPTRE: Premium item in possible rewards');
+        }
+        if (rewards.hasLithium) {
+            addBadge('Lithium', 'ptreWarning', 'EasyPTRE: Lithium in possible rewards' + (rewards.lithium ? '<br>Lithium reward: ' + rewards.lithium.toLocaleString() : ''));
+        }
+        if (rewards.randomShips) {
+            addBadge('Random ships', 'ptreWarning', 'EasyPTRE: Random ships in possible rewards: ' + escapeHTML(rewards.randomShips)
+                + '<br>Unknown types: not counted in MSU/Li');
+        }
+        if (!isNaN(ratio)) {
+            addBadge(ratio.toFixed(2) + ' MSU/Li' + (isNaN(hours) ? '' : ' (' + hours + 'h)'),
+                ratio >= target ? 'ptreSuccess' : ratio >= target * 0.75 ? 'ptreWarning' : 'ptreError',
+                'MSU: ' + Math.round(rewards.msu).toLocaleString()
                 + '<br>Lithium cost: ' + Math.round(cost).toLocaleString()
                 + (isNaN(hours) ? '' : ' (' + hours + 'h of production: ' + prod.toLocaleString() + '/h)')
                 + (rewards.lithium ? '<br>Lithium reward: ' + rewards.lithium.toLocaleString() : '')
-                + '<br>Target: ' + target + ' MSU/Li (EasyPTRE settings)';
-            box.appendChild(badge);
+                + (rewards.randomShips ? '<br>Random ships: not counted' : '')
+                + '<br>Target: ' + target + ' MSU/Li (EasyPTRE settings)');
+        }
+        if (box.childElementCount > 0) {
             box.appendChild(createOrionDisableInfo());
         }
         title.classList.add('ptreOrionTitle');
