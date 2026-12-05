@@ -52,7 +52,7 @@ function isOrionContentMutation(mutation) {
         return false;
     }
     const nodes = [...mutation.addedNodes, ...mutation.removedNodes];
-    return !nodes.length || !nodes.every(node => node.nodeType === Node.ELEMENT_NODE && node.matches('.ptreOrionButton, .ptreOrionBox, .ptreOrionTransporters, .ptreOrionDanger'));
+    return !nodes.length || !nodes.every(node => node.nodeType === Node.ELEMENT_NODE && node.matches('.ptreOrionButton, .ptreOrionBox, .ptreOrionTransporters, .ptreOrionDanger, .ptreOrionScannerBar'));
 }
 
 // Missions tab: PTRE button on the target coords only (cell with the mission name), not on our origin coords
@@ -191,9 +191,11 @@ function improvePageOrionProduction() {
     consoleDebug("[ORION] Lithium hourly production saved: " + prod);
 }
 
-// Scanner tab: MSU/Li badges, and PTRE button on the first galaxy link of each result
+// Scanner tab: MSU/Li badges, sort bar, and PTRE button on the first galaxy link of each result
 function improvePageOrionScanner() {
     improveOrionScannerResults();
+    addOrionScannerSortBar();
+    sortOrionScannerResults();
     const links = [];
     document.querySelectorAll('.scannerResultRow').forEach(row => {
         const link = row.querySelector('a[href*="component=galaxy"]');
@@ -433,6 +435,9 @@ function improveOrionScannerResults() {
         const ratio = cost > 0 && rewards.msu > 0 ? rewards.msu / cost : NaN;
         // Lithium cost in hours of account production (saved by the Lithium production tab)
         const hours = cost > 0 && prod > 0 ? Math.round(cost / prod) : NaN;
+        // Values used by the scanner sort (attributes are not watched by the page observer)
+        card.dataset.ptreOrionRatio = isNaN(ratio) ? '' : String(ratio);
+        card.dataset.ptreOrionMsuValue = String(rewards.msu);
         // Nothing changed: no DOM update (would trigger the page observer again)
         const key = [ratio, hours, rewards.lithium, rewards.hasLithium, rewards.hasPremium, rewards.randomShips, target].join('|');
         const previousBox = title.querySelector('.ptreOrionBox');
@@ -488,6 +493,111 @@ function improveOrionScannerResults() {
     if (boxAdded) {
         initPTRETooltips('.ptreOrionBox');
     }
+}
+
+// Scanner sort options (Orion Helper feature), saved in config: also in EasyPTRE settings
+const ptreOrionSortOptions = [
+    {name: 'orionSortMsuLi', label: 'Sort by MSU/Li'},
+    {name: 'orionSortMsu', label: 'Sort by MSU'},
+    {name: 'orionDeliveryFirst', label: 'Delivery missions first'},
+];
+
+// Settings to save for a sort option: both sorts are exclusive, enabling one disables the other
+function getOrionSortSettings(name, value) {
+    const settings = {[name]: value};
+    if (value && name === 'orionSortMsuLi') {
+        settings.orionSortMsu = false;
+    } else if (value && name === 'orionSortMsu') {
+        settings.orionSortMsuLi = false;
+    }
+    return settings;
+}
+
+// Sort bar under the "Scanned anomalies" title: changes are applied at once on the displayed results
+function addOrionScannerSortBar() {
+    let bar = document.getElementById('ptreOrionScannerBar');
+    if (!getConfig('enableOrionHelper')) {
+        bar?.remove();
+        return;
+    }
+    const title = document.getElementById('scannerResultTitle');
+    if (!title) {
+        return;
+    }
+    if (!bar) {
+        bar = document.createElement('div');
+        bar.id = 'ptreOrionScannerBar';
+        bar.className = 'ptreOrionScannerBar';
+        const logo = document.createElement('img');
+        logo.src = imgPTREOK;
+        logo.width = 14;
+        logo.height = 14;
+        bar.appendChild(logo);
+        ptreOrionSortOptions.forEach(option => {
+            const label = document.createElement('label');
+            const input = document.createElement('input');
+            input.type = 'checkbox';
+            input.dataset.ptreOrionSort = option.name;
+            input.addEventListener('change', () => {
+                setConfigs(getOrionSortSettings(option.name, input.checked));
+                updateOrionScannerSortBar();
+                sortOrionScannerResults();
+            });
+            label.append(input, option.label);
+            bar.appendChild(label);
+        });
+        bar.appendChild(createOrionDisableInfo());
+        title.insertAdjacentElement('afterend', bar);
+        initPTRETooltips('#ptreOrionScannerBar');
+    }
+    updateOrionScannerSortBar();
+}
+
+function updateOrionScannerSortBar() {
+    document.querySelectorAll('#ptreOrionScannerBar input[data-ptre-orion-sort]').forEach(input => {
+        input.checked = getConfig(input.dataset.ptreOrionSort);
+    });
+}
+
+// Sorts the scanner results (DOM order only): delivery missions first, then MSU/Li or MSU (highest first)
+// Game order is kept in data-ptre-orion-index to restore it when sort options are disabled
+// Cards are moved only if the order changes: the page observer is triggered once, the next call changes nothing
+function sortOrionScannerResults() {
+    const holder = document.getElementById('scannerResultHolder');
+    if (!holder) {
+        return;
+    }
+    const cards = Array.from(holder.querySelectorAll(':scope > .scannerResultCard'));
+    let nextIndex = cards.reduce((max, card) => card.dataset.ptreOrionIndex !== undefined ? Math.max(max, Number(card.dataset.ptreOrionIndex) + 1) : max, 0);
+    cards.forEach(card => {
+        if (card.dataset.ptreOrionIndex === undefined) {
+            card.dataset.ptreOrionIndex = nextIndex++;
+        }
+    });
+    const helper = getConfig('enableOrionHelper');
+    const byRatio = helper && getConfig('orionSortMsuLi');
+    const byMsu = helper && getConfig('orionSortMsu');
+    const deliveryFirst = helper && getConfig('orionDeliveryFirst');
+    // Mission type from its class (language independent)
+    const isDelivery = card => card.querySelector('.scannerResultRow:not(.header) .scannerResultTypeIcon.delivery') !== null;
+    const sortValue = card => {
+        const value = parseFloat(byRatio ? card.dataset.ptreOrionRatio : card.dataset.ptreOrionMsuValue);
+        return isNaN(value) ? -1 : value;
+    };
+    const sorted = cards.slice().sort((a, b) => {
+        if (deliveryFirst && isDelivery(a) !== isDelivery(b)) {
+            return isDelivery(a) ? -1 : 1;
+        }
+        if ((byRatio || byMsu) && sortValue(a) !== sortValue(b)) {
+            return sortValue(b) - sortValue(a);
+        }
+        return Number(a.dataset.ptreOrionIndex) - Number(b.dataset.ptreOrionIndex);
+    });
+    if (sorted.every((card, i) => card === cards[i])) {
+        return;
+    }
+    sorted.forEach(card => holder.appendChild(card));
+    consoleDebug("[ORION] Scanner results sorted (MSU/Li: " + byRatio + " | MSU: " + byMsu + " | Delivery first: " + deliveryFirst + ")");
 }
 
 // Displays the Orion popup (top right corner), the anchor button is animated to show which anomaly it is about

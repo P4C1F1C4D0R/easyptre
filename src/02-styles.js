@@ -656,6 +656,29 @@ ul.ptreList {
     vertical-align: middle;
     margin: -2px 4px 0 0;
 }
+/* Scanner sort bar (under the "Scanned anomalies" title) */
+.ptreOrionScannerBar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin: 4px 0 8px;
+    padding: 4px 10px;
+    border: 1px solid var(--ptre-accent);
+    border-radius: 5px;
+    font: bold 11px Verdana, Arial, sans-serif;
+    color: var(--ptre-title);
+}
+.ptreOrionScannerBar label {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+}
+.ptreOrionScannerBar input {
+    margin: 0;
+    cursor: pointer;
+}
 .scannerResultCard.ptreOrionHighlight {
     outline: 2px solid var(--ptre-warning);
     outline-offset: -2px;

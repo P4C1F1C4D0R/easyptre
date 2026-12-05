@@ -9,6 +9,9 @@ This file is also displayed ingame (EasyPTRE menu > Changelog): it is converted 
 
 ## [0.23.2] - 2026-12-05
 
+### Added
+- Orion scanner: sort missions by MSU/Li or by MSU, and display delivery missions first (in the scanner tab)
+
 ### Changed
 - Settings: saved automatically, no more SAVE button
 - Settings: rework Orion parameters
