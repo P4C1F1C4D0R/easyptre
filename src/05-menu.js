@@ -208,12 +208,13 @@ function displaySettings() {
     var buddiesOn = getConfig('addBuddiesToFriendsAndPhalanx');
     var galaxyPopupOn = getConfig('enableGalaxyPopup');
     var MinerModeOn = getConfig('enableMinerMode');
+    var orionHelperOn = getConfig('enableOrionHelper');
 
     // Every input with data-config="<config field>" is saved automatically when changed (see saveSettingFromInput)
     const configLabel = name => getConfigField(name).label + ':';
     const configRange = name => getConfigField(name).min + '-' + getConfigField(name).max;
-    const configNumberInput = name => '<input data-config="' + name + '" type="number" min="' + getConfigField(name).min + '" max="' + getConfigField(name).max
-        + '" style="width:60px;" value="' + getConfig(name) + '" />';
+    const configNumberInput = (name, extra = '') => '<input data-config="' + name + '" type="number" min="' + getConfigField(name).min + '" max="' + getConfigField(name).max
+        + '" style="width:60px;" value="' + getConfig(name) + '"' + extra + ' />';
     const checkbox = (name, extra = '') => '<input data-config="' + name + '" type="checkbox"' + (getConfig(name) ? ' checked' : '') + extra + ' />';
     const small = (text, className = '') => '<span class="ptreSmall' + (className ? ' ' + className : '') + '">' + text + '</span>';
 
@@ -239,6 +240,8 @@ function displaySettings() {
         value: checkbox('enableGalaxyPopup', MinerModeOn ? ' disabled' : '')});
     featureRows.push({label: configLabel('toggleEventsOverview'), description: 'Works well with option "Always show events" set to "Hide".',
         value: checkbox('toggleEventsOverview')});
+    featureRows.push({label: configLabel('enableSimulatorHelper'), description: 'Combat simulator: keep only one ship type of your loaded fleet, with a chosen amount (e.g. for Orion anomaly waves).',
+        value: checkbox('enableSimulatorHelper')});
 
     // Orion
     const orionRows = [
@@ -246,9 +249,12 @@ function displaySettings() {
             value: configNumberInput('orionMilitaryTop')},
         {label: configLabel('orionSystemRange'), description: '... located within Y systems around the anomaly (' + configRange('orionSystemRange') + ').',
             value: configNumberInput('orionSystemRange')},
-        {label: configLabel('orionMsuTarget'), description: 'MSU per Lithium badge on scanner results, transporters needed on delivery missions (0 = disabled).<br>'
-            + small('Above target', 'ptreSuccess') + ', ' + small('above 75% of target', 'ptreWarning') + ', ' + small('below', 'ptreError') + '.',
-            value: configNumberInput('orionMsuTarget')},
+        {label: configLabel('enableOrionHelper'), description: 'Gains optimization: MSU per Lithium badge on scanner results, transporters needed on delivery missions.',
+            value: checkbox('enableOrionHelper')},
+        {label: configLabel('orionMsuTarget'), description: 'MSU per Lithium badge colors (' + configRange('orionMsuTarget') + '): '
+            + small('above target', 'ptreSuccess') + ', ' + small('above 75% of target', 'ptreWarning') + ', ' + small('below', 'ptreError') + '.'
+            + (!orionHelperOn ? '<br>' + small('Enable Orion Helper to use it.', 'ptreWarning') : ''),
+            value: configNumberInput('orionMsuTarget', orionHelperOn ? '' : ' disabled')},
     ];
 
     // Advanced

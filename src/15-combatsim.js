@@ -37,6 +37,10 @@ function ptrePageFunction(fn) {
 }
 
 function improvePageCombatSim() {
+    if (!getConfig('enableSimulatorHelper')) {
+        consoleDebug("[COMBATSIM] Simulator Helper disabled in settings");
+        return;
+    }
     console.log("[EasyPTRE] [COMBATSIM] Improving Combat Simulator Page");
     if (typeof unsafeWindow.$ !== 'function') {
         consoleDebug("[COMBATSIM] jQuery not found");
@@ -97,7 +101,7 @@ function displayCombatSimBox() {
     }
     box.classList.toggle('ptreMinimized', ptreCombatSimBoxMinimized);
     if (ptreCombatSimBoxMinimized) {
-        box.innerHTML = '<img class="ptreButton ptreCombatSimToggle" src="' + imgPTRE + '" width="26" height="26" title="Show EasyPTRE Orion Helper">';
+        box.innerHTML = '<img class="ptreButton ptreCombatSimToggle" src="' + imgPTRE + '" width="26" height="26" title="Show EasyPTRE Simulator Helper">';
         box.querySelector('.ptreCombatSimToggle').addEventListener('click', toggleCombatSimBox);
         return;
     }
@@ -128,7 +132,7 @@ function displayCombatSimBox() {
                 + '</table>';
         }
     }
-    box.innerHTML = '<div class="ptrePopupHeader"><span class="ptrePopupTitle">EasyPTRE Orion Helper</span>'
+    box.innerHTML = '<div class="ptrePopupHeader"><span class="ptrePopupTitle">EasyPTRE Simulator Helper</span>'
         + '<div class="button btn_blue ptreHeaderBtn ptreCombatSimToggle" title="Minimize">&#8211;</div></div>'
         + '<div class="ptrePopupBody"><ol class="ptreList">'
         + '<li>' + loadStep + '</li>'

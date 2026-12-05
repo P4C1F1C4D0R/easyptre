@@ -86,9 +86,9 @@ const ptreOrionTransporterIcons = {202: 'transportersmall', 203: 'transporterlar
 
 // Delivery missions: our transporters needed to carry the biggest wave cargo, under the possible rewards
 // Our cargo capacity is saved by the fleet page: nothing is displayed before a visit on it
-// Disabled with the scanner MSU/Li badge (target 0)
+// Orion Helper feature (enableOrionHelper setting)
 function addOrionDeliveryTransporters() {
-    if (!(getConfig('orionMsuTarget') > 0)) {
+    if (!getConfig('enableOrionHelper')) {
         // Disabled: remove what may have been displayed before the setting change
         document.querySelectorAll('.ptreOrionTransporters').forEach(line => line.remove());
         return;
@@ -343,11 +343,11 @@ function addOrionDangerBadge(coords, container, before) {
     container.insertBefore(badge, before);
 }
 
-// Info icon next to an EasyPTRE badge disabled by the MSU/Li target setting (OGame tooltip: initPTRETooltips)
+// Info icon next to an Orion Helper badge (OGame tooltip: initPTRETooltips)
 function createOrionDisableInfo() {
     const info = document.createElement('span');
     info.className = 'tooltip ptreToolbarTitle';
-    info.title = 'EasyPTRE: This badge can be disabled<br>in EasyPTRE settings (MSU/Li target: 0).';
+    info.title = 'EasyPTRE Orion Helper: it can be disabled<br>in EasyPTRE settings (Enable Orion Helper).';
     info.innerHTML = '&#9432;';
     return info;
 }
@@ -407,10 +407,10 @@ function getOrionRewards(card) {
     return rewards;
 }
 
-// Scanner results: MSU per Lithium badge, Lithium / Premium item missions highlighted (target 0 = disabled)
+// Scanner results: MSU per Lithium badge, Lithium / Premium item missions highlighted (Orion Helper feature)
 function improveOrionScannerResults() {
     const target = getConfig('orionMsuTarget');
-    if (!(target > 0)) {
+    if (!getConfig('enableOrionHelper')) {
         // Disabled: remove what may have been displayed before the setting change
         document.querySelectorAll('.ptreOrionBox').forEach(box => box.remove());
         document.querySelectorAll('.ptreOrionHighlight').forEach(card => card.classList.remove('ptreOrionHighlight'));

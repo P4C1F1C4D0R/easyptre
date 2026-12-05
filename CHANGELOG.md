@@ -11,6 +11,7 @@ This file is also displayed ingame (EasyPTRE menu > Changelog): it is converted 
 
 ### Changed
 - Settings: saved automatically, no more SAVE button
+- Settings: rework Orion parameters
 
 ## [0.23.1] - 2026-12-04
 
