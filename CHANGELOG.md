@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 This file is also displayed ingame (EasyPTRE menu > Changelog): it is converted at build time by `scripts/changelog-to-html.js`.
 
+## [Unreleased]
+
+### Added
+- Optional live translation of the EasyPTRE interface with Google Translate (globe button in the panel header, "Translation" section in Settings). Disabled by default
+
 ## [0.23.2] - 2026-12-05
 
 ### Added
