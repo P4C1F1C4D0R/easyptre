@@ -128,6 +128,9 @@ const ptreLastAvailableVersion = "ptre-LastAvailableVersion";
 const ptreLastAvailableVersionRefresh = "ptre-LastAvailableVersionRefresh";// Unix TS
 const ptreLogsList = "ptre-Logs";// Unix TS
 const ptreMainPanelPosition = "ptre-MainPanelPosition";// {left, top} in px, set when the panel is dragged
+const ptreTranslateEnabledKey = "ptre-TranslateEnabled";
+const ptreTranslateLangKey = "ptre-TranslateLang";
+const ptreTranslateCacheKey = "ptre-TranslateCache";
 
 // GM keys (specific to each universes)
 // Suffixes also used to build keys of OTHER universes (GC cleanup)
@@ -336,6 +339,10 @@ if (modeEasyPTRE == "standalone") {
         consoleDebug("[INIT] Combat simulator page detected");
         setTimeout(improvePageCombatSim, ptreImprovePageDelay);
     }
+}
+
+if (modeEasyPTRE == "ingame" || modeEasyPTRE == "standalone") {
+    setTimeout(initPTRETranslator, ptreImprovePageDelay);
 }
 
 // ****************************************

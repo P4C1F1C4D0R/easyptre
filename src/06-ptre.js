@@ -167,7 +167,7 @@ function getPlayerInfos(playerID, pseudo) {
                     return [shipName, {html: '<span class="ptre_ship ptre_ship_' + item.ship_type + '"></span>', align: 'center'}, {html: '<span class="ptreBold">' + setNumber(item.count) + '</span>', align: 'right'}];
                 });
                 content = ptreSection('Best known fleet',
-                    'Player: ' + pseudo + ' | Fleet points: <b>' + setNumber(reponse.top_sr_fleet_points) + '</b> | <a href="' + buildPTRELinkToPlayer(playerID) + '" target="_blank">PTRE Profile</a> | <a href="' + reponse.top_sr_link + '" target="_blank">Best Spy Report</a><br><br>'
+                    'Player: ' + ptreNoTranslate(pseudo) + ' | Fleet points: <b>' + setNumber(reponse.top_sr_fleet_points) + '</b> | <a href="' + buildPTRELinkToPlayer(playerID) + '" target="_blank">PTRE Profile</a> | <a href="' + reponse.top_sr_link + '" target="_blank">Best Spy Report</a><br><br>'
                     + ptreTable(rows, {header: ['Ship', '', 'Count'], empty: '-'}));
             } else {
                 content = ptreMessageBlock('error', reponse.message);

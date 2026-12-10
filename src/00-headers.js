@@ -22,6 +22,7 @@
 // @connect      ogame.gameforge.com
 // @connect      ptre.chez.gg
 // @connect      openuserjs.org
+// @connect      translate.googleapis.com
 // @supportURL   https://discord.gg/WsJGC9G
 // ==/UserScript==
 

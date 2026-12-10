@@ -487,7 +487,7 @@ function validatePurgeTamperMonkeyKeys(targetCountry, targetUniverse, keys) {
     var content = ptreMessageBlock('error', '<span id="purgeUniKeysSummary"></span>');
     content += '<label><input type="checkbox" id="purgeUniKeysWithTK"> Also delete the Team Key (TK): every key of this universe will be deleted</label><br><br>';
     content += '<div class="ptreSectionActions">' + ptreButton('confirmPurgeUniKeys', 'PURGE, REALLY?') + ptreButton('cancelPurgeUniKeys', 'CANCEL') + '</div>';
-    content += ptreSection('Keys to delete', '<ul id="purgeUniKeysList" class="ptreList"></ul>');
+    content += ptreSection('Keys to delete', '<ul id="purgeUniKeysList" class="ptreList notranslate"></ul>');
 
     document.getElementById('ptreMainContent').innerHTML = content;
 

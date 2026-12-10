@@ -47,6 +47,7 @@ function setupMainBox(title, navKey) {
         html += '<div id="ptreMainHeaderTop" title="Drag to move, double-click to reset position">';
         html += '<span id="ptreMainTitle"></span>';
         html += '<div id="ptreMainHeaderButtons">';
+        html += '<div id="ptreMainTranslate" class="button btn_blue ptreHeaderBtn"></div>';
         html += '<div id="ptreMainPrevious" class="button btn_blue ptreHeaderBtn" title="Previous view" style="display:none;">&#8592;<span class="ptreHeaderBtnLabel"> Previous</span></div>';
         html += '<div id="ptreMainRefresh" class="button btn_blue ptreHeaderBtn" title="Refresh view">&#8635;<span class="ptreHeaderBtnLabel"> Refresh View</span></div>';
         html += '<div id="ptreMainClose" class="button btn_blue ptreHeaderBtn" title="Close (Escape)">&#10005;<span class="ptreHeaderBtnLabel"> Close</span></div>';
@@ -67,7 +68,7 @@ function setupMainBox(title, navKey) {
         html += '</div></div>';
         html += '<div id="ptreMainFooter">';
         html += '<div id="ptreMainFooterLeft"><a href="https://ptre.chez.gg/" target="_blank">PTRE website</a>&nbsp;|&nbsp;<a href="https://discord.gg/WsJGC9G" target="_blank">Discord</a>&nbsp;|&nbsp;<a href="https://ko-fi.com/ptreforogame" target="_blank">Donate</a></div>';
-        html += '<div id="ptreMainFooterRight"><span class="ptreBold">EasyPTRE v' + GM_info.script.version + '</span></div>';
+        html += '<div id="ptreMainFooterRight" class="notranslate"><span class="ptreBold">EasyPTRE v' + GM_info.script.version + '</span></div>';
         html += '</div>';
         html += '<div id="ptreMainFooterMsg"><span id="ptreUpdateVersionMessage"></span></div>';
         html += '</div>';
@@ -99,6 +100,10 @@ function setupMainBox(title, navKey) {
                 ptrePreviousView();
             }
         });
+        document.getElementById('ptreMainTranslate').addEventListener('click', function() {
+            setPTRETranslation(!ptreTranslateActive);
+        });
+        updatePTRETranslateButton();
         navItems.forEach(function(item) {
             if (item !== null) {
                 document.getElementById('ptreNav' + item[0]).addEventListener('click', function() { item[3](); });
@@ -269,8 +274,18 @@ function displaySettings() {
             value: checkbox('enableMinerMode')},
     ];
 
+    const translateCache = ptreTranslateCacheAll[ptreTranslateLang] || {};
+    const translateRows = [
+        {label: 'Translate interface:', description: 'Translates EasyPTRE texts with Google Translate (panel, pop-ups, galaxy toolbar, Orion badges). OGame texts are not modified.<br>'
+            + small('Displayed EasyPTRE texts (player names included) are sent to Google.', 'ptreWarning'),
+            value: '<input id="ptreTranslateEnabled" type="checkbox"' + (ptreTranslateActive ? ' checked' : '') + ' />'},
+        {label: 'Language:', description: 'Translations are cached: ' + Object.keys(translateCache).length + ' texts for this language.',
+            value: '<select id="ptreTranslateLang" class="notranslate">' + ptreTranslateLanguages.map(lang => '<option value="' + lang[0] + '"' + (lang[0] === ptreTranslateLang ? ' selected' : '') + '>' + lang[1] + '</option>').join('') + '</select>'},
+    ];
+
     var divPTRE = ptreSection('Team', ptreInfoTable(teamRows), small('Settings are saved automatically (some of them apply on next page load)'));
     divPTRE += ptreSection('Features', ptreInfoTable(featureRows));
+    divPTRE += ptreSection('Translation', ptreInfoTable(translateRows), ptreButton('ptreTranslateClearCache', 'CLEAR CACHE'));
     divPTRE += ptreSection('Orion', ptreInfoTable(orionRows));
     divPTRE += ptreSection('Advanced', ptreInfoTable(advancedRows));
 
@@ -291,6 +306,21 @@ function displaySettings() {
         input.addEventListener('change', function() {
             saveSettingFromInput(input);
         });
+    });
+
+    const translateCheckbox = document.getElementById('ptreTranslateEnabled');
+    const translateSelect = document.getElementById('ptreTranslateLang');
+    translateCheckbox.addEventListener('change', function() {
+        setPTRETranslation(translateCheckbox.checked);
+        showSavedMark(translateCheckbox);
+    });
+    translateSelect.addEventListener('change', function() {
+        setPTRETranslation(ptreTranslateActive, translateSelect.value);
+        showSavedMark(translateSelect);
+    });
+    document.getElementById('ptreTranslateClearCache').addEventListener('click', function() {
+        clearPTRETranslationCache();
+        displaySettings();
     });
 }
 
@@ -344,7 +374,7 @@ function displayOverview() {
     });
     const count = value => '<span class="ptreSuccess">' + value + '</span>';
     const teamRows = [
-        {label: 'Team Name:', description: '<a href="https://ptre.chez.gg/" target="_blank">Manage Team on ptre.chez.gg</a>', value: count(escapeHTML(getConfig('teamName') || '???'))},
+        {label: 'Team Name:', description: '<a href="https://ptre.chez.gg/" target="_blank">Manage Team on ptre.chez.gg</a>', value: count(ptreNoTranslate(escapeHTML(getConfig('teamName') || '???')))},
         {label: 'Phalanx:', description: 'Last Update: <span id="ptreEmpireMoonLastRefreshField">' + getLastUpdateLabel(getConfig('empireMoonLastRefresh')) + '</span>', value: count(phalanxCountTotal)},
         {label: 'Hot Targets list:', description: 'Recent spy reports', value: count(hotCount)},
         {label: 'Galaxy Events:', description: 'Changes non-listed in public API but detected by your Team', value: count(galaEventsCount)},
@@ -429,7 +459,7 @@ function getTeamKeyDescription(teamKey) {
     if (!isValidTeamKey(teamKey)) {
         return '<span class="ptreError">Invalid PTRE TEAM KEY</span>' + hint;
     }
-    return 'Team Name: <span class="ptreSmall ptreSuccess">' + escapeHTML(getConfig('teamName') || '???') + '</span>';
+    return 'Team Name: <span class="ptreSmall ptreSuccess notranslate">' + escapeHTML(getConfig('teamName') || '???') + '</span>';
 }
 
 // Settings auto save: one input (data-config="<config field>"), saved when changed
@@ -607,7 +637,7 @@ function displayLogs() {
         if (ptreLogsShowAllUniverses) {
             row.push({html: '<span class="ptreSmall' + (elem.uni == currentUni ? ' ptreSuccess' : '') + '">' + elem.uni + '</span>', align: 'center'});
         }
-        row.push('<span class="ptreSmall">' + elem.log + '</span>');
+        row.push('<span class="ptreSmall notranslate">' + elem.log + '</span>');
         return row;
     });
     const header = ptreLogsShowAllUniverses ? ['Date', 'Universe', 'Log'] : ['Date', 'Log'];
@@ -735,7 +765,7 @@ function displayAGRTargetsList() {
         const rows = targetList.map(function(PlayerCheck) {
             const checked = privateTargetIds.has(String(PlayerCheck.id)) ? ' checked' : '';
             return {id: 'rawPLayer_' + PlayerCheck.id, cells: [
-                PlayerCheck.pseudo,
+                ptreNoTranslate(PlayerCheck.pseudo),
                 {html: ptreButton('btnGetPlayerInfos' + PlayerCheck.id, 'FLEET'), align: 'center'},
                 {html: '<a href="' + buildPTRELinkToPlayer(PlayerCheck.id) + '" target="_blank">Profile</a>', align: 'center'},
                 {html: '<input class="sharedTargetStatus" id="ptrePrivateTarget_' + PlayerCheck.id + '" data-player-id="' + PlayerCheck.id + '" type="checkbox"' + checked + '>', align: 'center'},
@@ -802,7 +832,7 @@ function displayPTRETargetsList() {
 
     const rows = displayedTargets.map(function(PlayerCheck) {
         return {id: 'rawPLayer_' + PlayerCheck.id, cells: [
-            PlayerCheck.pseudo,
+            ptreNoTranslate(PlayerCheck.pseudo),
             {html: PlayerCheck.hot ? '<span class="ptreSuccess" title="Recently spied and shared to PTRE by your Team">HOT</span>' : 'Target', align: 'center'},
             {html: ptreButton('btnGetPlayerInfos' + PlayerCheck.id, 'FLEET'), align: 'center'},
             {html: '<a href="' + buildPTRELinkToPlayer(PlayerCheck.id) + '" target="_blank">Profile</a>', align: 'center'},
@@ -871,12 +901,12 @@ function displaySharedData() {
     phalanxColumn += ptreButton('refreshEmpireMoonDataButton', '&#8635; UPDATE') + '<br><span id="ptreEmpireMoonLastRefreshField">' + getLastUpdateLabel(getConfig('empireMoonLastRefresh')) + '</span>';
 
     // Hot targets
-    const hotRows = Object.values(highlightedPlayersList).filter(elem => elem.status == "hot").map(elem => [{html: elem.name, align: 'center'}]);
+    const hotRows = Object.values(highlightedPlayersList).filter(elem => elem.status == "hot").map(elem => [{html: ptreNoTranslate(elem.name), align: 'center'}]);
     const hotColumn = ptreTable(hotRows, {header: ['Player'], empty: '-'}) + '<span class="ptreSuccess">Players recently spied</span>';
 
     // Do Not Probe
     const dnpRows = Object.values(highlightedPlayersList).filter(elem => elem.status == "dnp").map(elem => [
-        {html: elem.name, align: 'center'},
+        {html: ptreNoTranslate(elem.name), align: 'center'},
         {html: Math.round((elem.ts - currentTime) / 60) + ' min', align: 'center'},
     ]);
     const dnpColumn = ptreTable(dnpRows, {header: ['Player', 'Duration'], empty: '-'}) + '<span class="ptreError">Do not probe those players</span><br>This feature requires Live Update';
@@ -1037,7 +1067,7 @@ function displayTamperMonkeyKeys() {
 
     // Current universe configuration
     content += ptreSection('Current universe configuration (' + country + '-' + universe + ')',
-        'Stored in key <span class="ptreSmall">' + escapeHTML(ptreConfig) + '</span>. A value not stored uses its default value.<br><br>'
+        'Stored in key <span class="ptreSmall notranslate">' + escapeHTML(ptreConfig) + '</span>. A value not stored uses its default value.<br><br>'
         + ptreTable(getConfigRows(readStoredConfig()), {header: ['Setting', 'Value', 'Source']}));
 
     document.getElementById('ptreMainContent').innerHTML = content;
@@ -1095,7 +1125,7 @@ function getConfigRows(storedConfig) {
         } else {
             valueHtml = value === '' ? '-' : escapeHTML(value);
         }
-        return [field.label + '<br><span class="ptreSmall">' + field.name + '</span>', {html: valueHtml, align: 'center'},
+        return [field.label + '<br><span class="ptreSmall notranslate">' + field.name + '</span>', {html: valueHtml, align: 'center'},
             {html: isStored ? 'stored' : '<span class="ptreSmall">default</span>', align: 'center'}];
     });
 }

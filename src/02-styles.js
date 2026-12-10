@@ -718,6 +718,9 @@ ul.ptreList {
     padding: 3px 0;
     cursor: pointer;
 }
+#ptreMainTranslate.ptreTranslateOn {
+    outline: 2px solid var(--ptre-accent);
+}
 #ptreMissingTKBadge {
     position: absolute;
     top: 2px;
