@@ -22,15 +22,16 @@
 // @connect      ogame.gameforge.com
 // @connect      ptre.chez.gg
 // @connect      openuserjs.org
+// @connect      translate.googleapis.com
 // @supportURL   https://discord.gg/WsJGC9G
 // ==/UserScript==
 
 // ****************************************
-// Build date: sam. 05 déc. 2026 20:48:20 CET
+// Build date: Thu Dec 10 17:08:25 CET 2026
 // ****************************************
 
 // Generated from CHANGELOG.md by scripts/changelog-to-html.js
-const ptreChangelogHTML = "<div class=\"ptreSubTitle\">0.23.2 (2026-12-05)</div>- [Added] Orion scanner: sort missions by MSU/Li or by MSU, and display delivery missions first (in the scanner tab)<br>- [Changed] Settings: saved automatically, no more SAVE button<br>- [Changed] Settings: rework Orion parameters<div class=\"ptreSubTitle\">0.23.1 (2026-12-04)</div>- [Added] Orion scanner and missions: danger badge on each anomaly (military top players in the system or within the systems range), hover or click it to display the anomaly details<br>- [Added] Orion: allies (yourself, your alliance members and your PTRE Team members with shared phalanx) are ignored in the danger level<div class=\"ptreSubTitle\">0.23.0 (2026-12-04)</div>- [Added] Menu: Previous button, to go back to the previous view<br>- [Changed] Sync: rework sync mechanism<br>- [Changed] PTRE Targets: Hot targets (recently spied by the Team) are listed with PTRE targets<div><hr></div><div class=\"ptreSubTitle\">0.22.1 (2026-12-03)</div>- [Added] Orion missions: transporters needed on delivery missions (Small and Large Cargo)<br>- [Added] Combat simulator (anomaly waves): EasyPTRE Orion Helper box, to keep only one ship type of your loaded fleet with a chosen amount<br>- [Changed] Orion: tab detection refactored, every tab is handled without page reload<br>- [Fixed] Orion scanner: MSU/Li badge tooltips were not always displayed<div class=\"ptreSubTitle\">0.22.0 (2026-12-01)</div>- [Added] Orion scanner: MSU per Lithium badge on each mission, colored according to a target set in the settings (default: 20, 0 = disabled)<br>- [Added] Configuration export / import<br>- [Added] Logs export<br>- [Changed] Configuration of each universe is now stored in a single key (<code>ptre-&lt;country&gt;-&lt;universe&gt;-Config</code>). It is migrated automatically the first time each universe is played with this version<br>- [Fixed] Orion: PTRE button was also displayed on our own coords on missions tab, it is now only displayed on the anomaly coords<div><hr></div><div class=\"ptreSubTitle\">0.21.1 (2026-11-25)</div>- [Changed] Galaxy toolbar: more compact, stats on their own line, pop-up legend displayed on hover or click<br>- [Fixed] OGInfinity was sometimes detected too late on the galaxy page: activities and galaxy events were sent by both EasyPTRE and OGI<div class=\"ptreSubTitle\">0.21.0 (2026-11-22)</div>- [Changed] Redesigned EasyPTRE panel: cleaner layout, adapts to small screens, can be moved (drag the title, double-click to reset), closes with Escape<br>- [Changed] New notifications: colored by type (success, warning, error), can be closed, stay displayed while hovered<br>- [Changed] Galaxy toolbar, galaxy pop-up and Orion pop-up redesigned with the same look<div><hr></div><div class=\"ptreSubTitle\">0.20.0 (2026-11-22)</div>- [Added] Inactive universes are automatically cleaned: galaxy data after 7 days of inactivity, every key (except Team Key) after 1 year<br>- [Added] TM Keys menu: option to also delete the Team Key when purging a universe<br>- [Added] Changelog is now available on <a href=\"https://github.com/ogame-paye-ton-re/easyptre/blob/master/CHANGELOG.md\" target=\"_blank\">GitHub</a><br>- [Changed] All calls to PTRE now use a single HTTP client: an error message is displayed instead of an endless &quot;Loading...&quot; when PTRE cannot be reached<br>- [Changed] Galaxy storage is written after 2 seconds of inactivity instead of after each system<br>- [Changed] Live check is paused while the OGame tab is hidden<br>- [Changed] Notifications: each message is removed independently<br>- [Removed] jQuery library<br>- [Removed] OGame V12 compatibility code<div><hr></div><div class=\"ptreSubTitle\">0.19.1 (2026-11-06)</div>- [Fixed] Orion: PTRE button moved to the lithium cost cell on scanner page<div class=\"ptreSubTitle\">0.19.0 (2026-11-06)</div>- [Added] Orion: PTRE button on scanner and missions anomalies, showing players of the system and the military top X within Y systems (settings)<div><hr></div><div class=\"ptreSubTitle\">0.18.1 (2026-11-05)</div>- [Fixed] Lifeform researches not saved anymore from fleet page (OGame changed the fleet API tooltip format)<div class=\"ptreSubTitle\">0.18.0 (2026-08-06)</div>- [Added] Integrate Fight Events module from <a href=\"https://www.expedetector.eu\" target=\"_blank\">Expedetector.eu</a><div><hr></div><div class=\"ptreSubTitle\">0.17.1 (2026-08-06)</div>- [Fixed] Missing menu reload for GEE and F&amp;P<div class=\"ptreSubTitle\">0.17.0 (2026-08-02)</div>- [Added] Full rework of the Galaxy Events Explorer (GEE)<br>- [Changed] Integrate Friends &amp; Phalanx to main menu<br>- [Changed] Rework menu icons<div><hr></div><div class=\"ptreSubTitle\">0.16.0 (2026-07-28)</div>- [Changed] Phalanx list sorted by coordinates<br>- [Fixed] OGame V13 compatibility (should still work on V12)<br>- [Fixed] Lifeform researches are now auto-injected into the simulator when you open a PTRE spy report link (from Discord / Website)<div><hr></div><div class=\"ptreSubTitle\">0.15.1 (2026-04-05)</div>- [Changed] Add pop-up button legend<br>- [Fixed] Disable galaxy pop-up button when no Team Key<div class=\"ptreSubTitle\">0.15.0 (2026-03-29)</div>- [Added] Ingame notes menu<br>- [Added] Improve Phalanx update (all at once)<br>- [Added] Move galaxy pop-up feature from Beta to release<br>- [Added] Setting to disable galaxy pop-up<br>- [Added] Tampermonkey Keys management menu<br>- [Changed] Refacto menus and design<br>- [Fixed] Galaxy pop-up conflict with OGLight<div><hr></div><div class=\"ptreSubTitle\">0.14.3 (2026-03-25)</div>- [Fixed] Add openuserjs.org to connect list<div class=\"ptreSubTitle\">0.14.2 (2026-03-22)</div>- [Added] In-memory cache during galaxy browsing<br>- [Added] Little alert when Team Key is missing or EasyPTRE is not up-to-date<br>- [Fixed] Timestamp management<br>- [Fixed] Several code cleaning and optimizations<div class=\"ptreSubTitle\">0.14.0 (2026-01-13)</div>- [Changed] Global code refacto and polish<div><hr></div><div class=\"ptreSubTitle\">0.13.3 (2026-01-13)</div>- [Fixed] Several bugfix and polish<div class=\"ptreSubTitle\">0.13.0 (2026-01-07)</div>- [Added] Sync galaxy events and recent targets from PTRE<br>- [Added] Highlight galaxy events and targets in galaxy view (beta)<br>- [Added] Improve galaxy pop-up (beta)<br>- [Added] Send debris fields alongside activities<br>- [Changed] Improve galaxy info storage<div><hr></div><div class=\"ptreSubTitle\">0.12.2 (2026-01-03)</div>- [Added] Ingame shared notes, linked to targets (beta)<div class=\"ptreSubTitle\">0.12.0 (2026-01-02)</div>- [Added] Improve galaxy view with recent targets highlighting and ranks (beta)<br>- [Added] Do Not Probe feature (beta)<br>- [Added] Setting: Toggle events on Overview page<br>- [Added] Setting: Miner mode (if you want to help your Team without every UX improvements)<br>- [Added] Setting: Beta mode (to get Tech Preview features in advance)<br>- [Added] Logs system (for debug)<br>- [Changed] Refacto targets display<br>- [Changed] A lot of background improvements<div><hr></div><div class=\"ptreSubTitle\">0.11.4 (2025-10-21)</div>- [Fixed] Phalanx purge and update<div class=\"ptreSubTitle\">0.11.3 (2025-10-20)</div>- [Added] Manual update procedure<br>- [Changed] Improve update visibility<div class=\"ptreSubTitle\">0.11.2 (2024-11-10)</div>- [Fixed] Galaxy pushs<div class=\"ptreSubTitle\">0.11.1 (2024-10-23)</div>- [Added] Buddies in Friends &amp; Phalanx feature<br>- [Added] Filters in Friends &amp; Phalanx feature<div class=\"ptreSubTitle\">0.11.0 (2024-10-21)</div>- [Added] Friends &amp; Phalanx feature<div><hr></div><div class=\"ptreSubTitle\">0.10.4 (2024-10-19)</div>- [Added] Changelog feature<br>- [Fixed] Some minor CSS issues<div class=\"ptreSubTitle\">0.10.3 (2024-10-18)</div>- [Added] Manage moon ID and relocation related to phalanx sharing<br>- [Changed] Rework global design<div class=\"ptreSubTitle\">0.10.2 (2024-10-17)</div>- [Fixed] Counter-spy timestamp after V12 update<div class=\"ptreSubTitle\">0.10.1 (2024-09-16)</div>- [Added] Allow removing Team Key from settings<div class=\"ptreSubTitle\">0.10.0 (2024-09-09)</div>- [Added] Galaxy events tracking and sharing (same feature as OGL/OGI but for AGR)<br>- [Added] Share Phalanx level with PTRE Team (AGR/OGL/OGI)<br>- [Added] PTRE Toolbar in galaxy view (AGR/OGL/OGI)<br>- [Added] New button to fetch events from Galaxy Event Explorer (AGR/OGL/OGI)<br>- [Added] New button to fetch closest friend Phalanx (AGR/OGL/OGI)<br>- [Added] Save lifeform researches to PTRE in order to send them from website to simulator (AGR/OGL/OGI)<br>- [Changed] Rework buttons and UI<div><hr></div><div class=\"ptreSubTitle\">0.8.0 (2024-06-28)</div>- [Added] Send counter spy messages as activities<br>- [Fixed] AGR spy table customization (following message page rework)<br>- [Fixed] Send spy report button in message page (following message page rework)<div><hr></div><div class=\"ptreSubTitle\">0.7.6 (2024-01-09)</div>- [Added] Import AGR custom lists to PTRE tracking list (in addition of basic lists)<br>- [Changed] Improve notification system (keep 5 sec history)<div class=\"ptreSubTitle\">0.7.5 (2023-12-25)</div>- [Added] Display target top fleet directly into EasyPTRE panel<br>- [Added] Help menu<div class=\"ptreSubTitle\">0.7.4 (2023-11-30)</div>- [Added] Sync AGR/PTRE targets list with teammates via PTRE (non-mandatory)<br>- [Added] Private targets list management system (in order to not share)<br>- [Added] Debug mode option<br>- [Added] Script will check, once a day, for updates and display a label<br>- [Fixed] Pushing activities when refreshing same system<br>- [Fixed] Remove AGR &quot;Traders&quot; from targets lists (&quot;Friends&quot; were already removed)<br>- [Fixed] Galaxy page detection (depending on from where player clicks)<br>- [Fixed] Add scrollbar to targets list<br>- [Fixed] Move EasyPTRE panel to right side in order to not overlap with AGR";
+const ptreChangelogHTML = "<div class=\"ptreSubTitle\">Unreleased (next version)</div>- [Added] Optional live translation of the EasyPTRE interface with Google Translate (globe button in the panel header, &quot;Translation&quot; section in Settings). Disabled by default<div><hr></div><div class=\"ptreSubTitle\">0.23.2 (2026-12-05)</div>- [Added] Orion scanner: sort missions by MSU/Li or by MSU, and display delivery missions first (in the scanner tab)<br>- [Changed] Settings: saved automatically, no more SAVE button<br>- [Changed] Settings: rework Orion parameters<div class=\"ptreSubTitle\">0.23.1 (2026-12-04)</div>- [Added] Orion scanner and missions: danger badge on each anomaly (military top players in the system or within the systems range), hover or click it to display the anomaly details<br>- [Added] Orion: allies (yourself, your alliance members and your PTRE Team members with shared phalanx) are ignored in the danger level<div class=\"ptreSubTitle\">0.23.0 (2026-12-04)</div>- [Added] Menu: Previous button, to go back to the previous view<br>- [Changed] Sync: rework sync mechanism<br>- [Changed] PTRE Targets: Hot targets (recently spied by the Team) are listed with PTRE targets<div><hr></div><div class=\"ptreSubTitle\">0.22.1 (2026-12-03)</div>- [Added] Orion missions: transporters needed on delivery missions (Small and Large Cargo)<br>- [Added] Combat simulator (anomaly waves): EasyPTRE Orion Helper box, to keep only one ship type of your loaded fleet with a chosen amount<br>- [Changed] Orion: tab detection refactored, every tab is handled without page reload<br>- [Fixed] Orion scanner: MSU/Li badge tooltips were not always displayed<div class=\"ptreSubTitle\">0.22.0 (2026-12-01)</div>- [Added] Orion scanner: MSU per Lithium badge on each mission, colored according to a target set in the settings (default: 20, 0 = disabled)<br>- [Added] Configuration export / import<br>- [Added] Logs export<br>- [Changed] Configuration of each universe is now stored in a single key (<code>ptre-&lt;country&gt;-&lt;universe&gt;-Config</code>). It is migrated automatically the first time each universe is played with this version<br>- [Fixed] Orion: PTRE button was also displayed on our own coords on missions tab, it is now only displayed on the anomaly coords<div><hr></div><div class=\"ptreSubTitle\">0.21.1 (2026-11-25)</div>- [Changed] Galaxy toolbar: more compact, stats on their own line, pop-up legend displayed on hover or click<br>- [Fixed] OGInfinity was sometimes detected too late on the galaxy page: activities and galaxy events were sent by both EasyPTRE and OGI<div class=\"ptreSubTitle\">0.21.0 (2026-11-22)</div>- [Changed] Redesigned EasyPTRE panel: cleaner layout, adapts to small screens, can be moved (drag the title, double-click to reset), closes with Escape<br>- [Changed] New notifications: colored by type (success, warning, error), can be closed, stay displayed while hovered<br>- [Changed] Galaxy toolbar, galaxy pop-up and Orion pop-up redesigned with the same look<div><hr></div><div class=\"ptreSubTitle\">0.20.0 (2026-11-22)</div>- [Added] Inactive universes are automatically cleaned: galaxy data after 7 days of inactivity, every key (except Team Key) after 1 year<br>- [Added] TM Keys menu: option to also delete the Team Key when purging a universe<br>- [Added] Changelog is now available on <a href=\"https://github.com/ogame-paye-ton-re/easyptre/blob/master/CHANGELOG.md\" target=\"_blank\">GitHub</a><br>- [Changed] All calls to PTRE now use a single HTTP client: an error message is displayed instead of an endless &quot;Loading...&quot; when PTRE cannot be reached<br>- [Changed] Galaxy storage is written after 2 seconds of inactivity instead of after each system<br>- [Changed] Live check is paused while the OGame tab is hidden<br>- [Changed] Notifications: each message is removed independently<br>- [Removed] jQuery library<br>- [Removed] OGame V12 compatibility code<div><hr></div><div class=\"ptreSubTitle\">0.19.1 (2026-11-06)</div>- [Fixed] Orion: PTRE button moved to the lithium cost cell on scanner page<div class=\"ptreSubTitle\">0.19.0 (2026-11-06)</div>- [Added] Orion: PTRE button on scanner and missions anomalies, showing players of the system and the military top X within Y systems (settings)<div><hr></div><div class=\"ptreSubTitle\">0.18.1 (2026-11-05)</div>- [Fixed] Lifeform researches not saved anymore from fleet page (OGame changed the fleet API tooltip format)<div class=\"ptreSubTitle\">0.18.0 (2026-08-06)</div>- [Added] Integrate Fight Events module from <a href=\"https://www.expedetector.eu\" target=\"_blank\">Expedetector.eu</a><div><hr></div><div class=\"ptreSubTitle\">0.17.1 (2026-08-06)</div>- [Fixed] Missing menu reload for GEE and F&amp;P<div class=\"ptreSubTitle\">0.17.0 (2026-08-02)</div>- [Added] Full rework of the Galaxy Events Explorer (GEE)<br>- [Changed] Integrate Friends &amp; Phalanx to main menu<br>- [Changed] Rework menu icons<div><hr></div><div class=\"ptreSubTitle\">0.16.0 (2026-07-28)</div>- [Changed] Phalanx list sorted by coordinates<br>- [Fixed] OGame V13 compatibility (should still work on V12)<br>- [Fixed] Lifeform researches are now auto-injected into the simulator when you open a PTRE spy report link (from Discord / Website)<div><hr></div><div class=\"ptreSubTitle\">0.15.1 (2026-04-05)</div>- [Changed] Add pop-up button legend<br>- [Fixed] Disable galaxy pop-up button when no Team Key<div class=\"ptreSubTitle\">0.15.0 (2026-03-29)</div>- [Added] Ingame notes menu<br>- [Added] Improve Phalanx update (all at once)<br>- [Added] Move galaxy pop-up feature from Beta to release<br>- [Added] Setting to disable galaxy pop-up<br>- [Added] Tampermonkey Keys management menu<br>- [Changed] Refacto menus and design<br>- [Fixed] Galaxy pop-up conflict with OGLight<div><hr></div><div class=\"ptreSubTitle\">0.14.3 (2026-03-25)</div>- [Fixed] Add openuserjs.org to connect list<div class=\"ptreSubTitle\">0.14.2 (2026-03-22)</div>- [Added] In-memory cache during galaxy browsing<br>- [Added] Little alert when Team Key is missing or EasyPTRE is not up-to-date<br>- [Fixed] Timestamp management<br>- [Fixed] Several code cleaning and optimizations<div class=\"ptreSubTitle\">0.14.0 (2026-01-13)</div>- [Changed] Global code refacto and polish<div><hr></div><div class=\"ptreSubTitle\">0.13.3 (2026-01-13)</div>- [Fixed] Several bugfix and polish<div class=\"ptreSubTitle\">0.13.0 (2026-01-07)</div>- [Added] Sync galaxy events and recent targets from PTRE<br>- [Added] Highlight galaxy events and targets in galaxy view (beta)<br>- [Added] Improve galaxy pop-up (beta)<br>- [Added] Send debris fields alongside activities<br>- [Changed] Improve galaxy info storage<div><hr></div><div class=\"ptreSubTitle\">0.12.2 (2026-01-03)</div>- [Added] Ingame shared notes, linked to targets (beta)<div class=\"ptreSubTitle\">0.12.0 (2026-01-02)</div>- [Added] Improve galaxy view with recent targets highlighting and ranks (beta)<br>- [Added] Do Not Probe feature (beta)<br>- [Added] Setting: Toggle events on Overview page<br>- [Added] Setting: Miner mode (if you want to help your Team without every UX improvements)<br>- [Added] Setting: Beta mode (to get Tech Preview features in advance)<br>- [Added] Logs system (for debug)<br>- [Changed] Refacto targets display<br>- [Changed] A lot of background improvements<div><hr></div><div class=\"ptreSubTitle\">0.11.4 (2025-10-21)</div>- [Fixed] Phalanx purge and update<div class=\"ptreSubTitle\">0.11.3 (2025-10-20)</div>- [Added] Manual update procedure<br>- [Changed] Improve update visibility<div class=\"ptreSubTitle\">0.11.2 (2024-11-10)</div>- [Fixed] Galaxy pushs<div class=\"ptreSubTitle\">0.11.1 (2024-10-23)</div>- [Added] Buddies in Friends &amp; Phalanx feature<br>- [Added] Filters in Friends &amp; Phalanx feature<div class=\"ptreSubTitle\">0.11.0 (2024-10-21)</div>- [Added] Friends &amp; Phalanx feature<div><hr></div><div class=\"ptreSubTitle\">0.10.4 (2024-10-19)</div>- [Added] Changelog feature<br>- [Fixed] Some minor CSS issues<div class=\"ptreSubTitle\">0.10.3 (2024-10-18)</div>- [Added] Manage moon ID and relocation related to phalanx sharing<br>- [Changed] Rework global design<div class=\"ptreSubTitle\">0.10.2 (2024-10-17)</div>- [Fixed] Counter-spy timestamp after V12 update<div class=\"ptreSubTitle\">0.10.1 (2024-09-16)</div>- [Added] Allow removing Team Key from settings<div class=\"ptreSubTitle\">0.10.0 (2024-09-09)</div>- [Added] Galaxy events tracking and sharing (same feature as OGL/OGI but for AGR)<br>- [Added] Share Phalanx level with PTRE Team (AGR/OGL/OGI)<br>- [Added] PTRE Toolbar in galaxy view (AGR/OGL/OGI)<br>- [Added] New button to fetch events from Galaxy Event Explorer (AGR/OGL/OGI)<br>- [Added] New button to fetch closest friend Phalanx (AGR/OGL/OGI)<br>- [Added] Save lifeform researches to PTRE in order to send them from website to simulator (AGR/OGL/OGI)<br>- [Changed] Rework buttons and UI<div><hr></div><div class=\"ptreSubTitle\">0.8.0 (2024-06-28)</div>- [Added] Send counter spy messages as activities<br>- [Fixed] AGR spy table customization (following message page rework)<br>- [Fixed] Send spy report button in message page (following message page rework)<div><hr></div><div class=\"ptreSubTitle\">0.7.6 (2024-01-09)</div>- [Added] Import AGR custom lists to PTRE tracking list (in addition of basic lists)<br>- [Changed] Improve notification system (keep 5 sec history)<div class=\"ptreSubTitle\">0.7.5 (2023-12-25)</div>- [Added] Display target top fleet directly into EasyPTRE panel<br>- [Added] Help menu<div class=\"ptreSubTitle\">0.7.4 (2023-11-30)</div>- [Added] Sync AGR/PTRE targets list with teammates via PTRE (non-mandatory)<br>- [Added] Private targets list management system (in order to not share)<br>- [Added] Debug mode option<br>- [Added] Script will check, once a day, for updates and display a label<br>- [Fixed] Pushing activities when refreshing same system<br>- [Fixed] Remove AGR &quot;Traders&quot; from targets lists (&quot;Friends&quot; were already removed)<br>- [Fixed] Galaxy page detection (depending on from where player clicks)<br>- [Fixed] Add scrollbar to targets list<br>- [Fixed] Move EasyPTRE panel to right side in order to not overlap with AGR";
 
 // ****************************************
 // INIT
@@ -162,6 +163,9 @@ const ptreLastAvailableVersion = "ptre-LastAvailableVersion";
 const ptreLastAvailableVersionRefresh = "ptre-LastAvailableVersionRefresh";// Unix TS
 const ptreLogsList = "ptre-Logs";// Unix TS
 const ptreMainPanelPosition = "ptre-MainPanelPosition";// {left, top} in px, set when the panel is dragged
+const ptreTranslateEnabledKey = "ptre-TranslateEnabled";
+const ptreTranslateLangKey = "ptre-TranslateLang";
+const ptreTranslateCacheKey = "ptre-TranslateCache";
 
 // GM keys (specific to each universes)
 // Suffixes also used to build keys of OTHER universes (GC cleanup)
@@ -370,6 +374,10 @@ if (modeEasyPTRE == "standalone") {
         consoleDebug("[INIT] Combat simulator page detected");
         setTimeout(improvePageCombatSim, ptreImprovePageDelay);
     }
+}
+
+if (modeEasyPTRE == "ingame" || modeEasyPTRE == "standalone") {
+    setTimeout(initPTRETranslator, ptreImprovePageDelay);
 }
 
 // ****************************************
@@ -1179,6 +1187,9 @@ ul.ptreList {
     padding: 3px 0;
     cursor: pointer;
 }
+#ptreMainTranslate.ptreTranslateOn {
+    outline: 2px solid var(--ptre-accent);
+}
 #ptreMissingTKBadge {
     position: absolute;
     top: 2px;
@@ -1780,7 +1791,7 @@ function openPTREGalaxyActions(galaxy, system, pos, playerId, playerName) {
 
         // Create panel
         const posKey = galaxy + ':' + system + ':' + pos;
-        var body = ptreSection('Informations', '<div id="ptreGalaxyActionsContent">[' + posKey + '] - <b>' + playerName + '</b> - <a href="' + buildPTRELinkToPlayer(playerId) + '" target="_blank">PTRE Profile</a> - <a href="' + buildPTRELinkToAdvancedActivityTable(playerId) + '" target="_blank">Activity Table</a>'
+        var body = ptreSection('Informations', '<div id="ptreGalaxyActionsContent">[' + posKey + '] - <b class="notranslate">' + playerName + '</b> - <a href="' + buildPTRELinkToPlayer(playerId) + '" target="_blank">PTRE Profile</a> - <a href="' + buildPTRELinkToAdvancedActivityTable(playerId) + '" target="_blank">Activity Table</a>'
             + (targetComment != '' ? '<br><br>' + targetComment : '') + '</div>');
         body += ptreSection('New Galaxy Events', '<div id="ptreGalaxyPosEvent-' + posKey + '"></div>');
         if (playerId > 0) {
@@ -2315,6 +2326,7 @@ function setupMainBox(title, navKey) {
         html += '<div id="ptreMainHeaderTop" title="Drag to move, double-click to reset position">';
         html += '<span id="ptreMainTitle"></span>';
         html += '<div id="ptreMainHeaderButtons">';
+        html += '<div id="ptreMainTranslate" class="button btn_blue ptreHeaderBtn"></div>';
         html += '<div id="ptreMainPrevious" class="button btn_blue ptreHeaderBtn" title="Previous view" style="display:none;">&#8592;<span class="ptreHeaderBtnLabel"> Previous</span></div>';
         html += '<div id="ptreMainRefresh" class="button btn_blue ptreHeaderBtn" title="Refresh view">&#8635;<span class="ptreHeaderBtnLabel"> Refresh View</span></div>';
         html += '<div id="ptreMainClose" class="button btn_blue ptreHeaderBtn" title="Close (Escape)">&#10005;<span class="ptreHeaderBtnLabel"> Close</span></div>';
@@ -2335,7 +2347,7 @@ function setupMainBox(title, navKey) {
         html += '</div></div>';
         html += '<div id="ptreMainFooter">';
         html += '<div id="ptreMainFooterLeft"><a href="https://ptre.chez.gg/" target="_blank">PTRE website</a>&nbsp;|&nbsp;<a href="https://discord.gg/WsJGC9G" target="_blank">Discord</a>&nbsp;|&nbsp;<a href="https://ko-fi.com/ptreforogame" target="_blank">Donate</a></div>';
-        html += '<div id="ptreMainFooterRight"><span class="ptreBold">EasyPTRE v' + GM_info.script.version + '</span></div>';
+        html += '<div id="ptreMainFooterRight" class="notranslate"><span class="ptreBold">EasyPTRE v' + GM_info.script.version + '</span></div>';
         html += '</div>';
         html += '<div id="ptreMainFooterMsg"><span id="ptreUpdateVersionMessage"></span></div>';
         html += '</div>';
@@ -2367,6 +2379,10 @@ function setupMainBox(title, navKey) {
                 ptrePreviousView();
             }
         });
+        document.getElementById('ptreMainTranslate').addEventListener('click', function() {
+            setPTRETranslation(!ptreTranslateActive);
+        });
+        updatePTRETranslateButton();
         navItems.forEach(function(item) {
             if (item !== null) {
                 document.getElementById('ptreNav' + item[0]).addEventListener('click', function() { item[3](); });
@@ -2537,8 +2553,18 @@ function displaySettings() {
             value: checkbox('enableMinerMode')},
     ];
 
+    const translateCache = ptreTranslateCacheAll[ptreTranslateLang] || {};
+    const translateRows = [
+        {label: 'Translate interface:', description: 'Translates EasyPTRE texts with Google Translate (panel, pop-ups, galaxy toolbar, Orion badges). OGame texts are not modified.<br>'
+            + small('Displayed EasyPTRE texts (player names included) are sent to Google.', 'ptreWarning'),
+            value: '<input id="ptreTranslateEnabled" type="checkbox"' + (ptreTranslateActive ? ' checked' : '') + ' />'},
+        {label: 'Language:', description: 'Translations are cached: ' + Object.keys(translateCache).length + ' texts for this language.',
+            value: '<select id="ptreTranslateLang" class="notranslate">' + ptreTranslateLanguages.map(lang => '<option value="' + lang[0] + '"' + (lang[0] === ptreTranslateLang ? ' selected' : '') + '>' + lang[1] + '</option>').join('') + '</select>'},
+    ];
+
     var divPTRE = ptreSection('Team', ptreInfoTable(teamRows), small('Settings are saved automatically (some of them apply on next page load)'));
     divPTRE += ptreSection('Features', ptreInfoTable(featureRows));
+    divPTRE += ptreSection('Translation', ptreInfoTable(translateRows), ptreButton('ptreTranslateClearCache', 'CLEAR CACHE'));
     divPTRE += ptreSection('Orion', ptreInfoTable(orionRows));
     divPTRE += ptreSection('Advanced', ptreInfoTable(advancedRows));
 
@@ -2559,6 +2585,21 @@ function displaySettings() {
         input.addEventListener('change', function() {
             saveSettingFromInput(input);
         });
+    });
+
+    const translateCheckbox = document.getElementById('ptreTranslateEnabled');
+    const translateSelect = document.getElementById('ptreTranslateLang');
+    translateCheckbox.addEventListener('change', function() {
+        setPTRETranslation(translateCheckbox.checked);
+        showSavedMark(translateCheckbox);
+    });
+    translateSelect.addEventListener('change', function() {
+        setPTRETranslation(ptreTranslateActive, translateSelect.value);
+        showSavedMark(translateSelect);
+    });
+    document.getElementById('ptreTranslateClearCache').addEventListener('click', function() {
+        clearPTRETranslationCache();
+        displaySettings();
     });
 }
 
@@ -2612,7 +2653,7 @@ function displayOverview() {
     });
     const count = value => '<span class="ptreSuccess">' + value + '</span>';
     const teamRows = [
-        {label: 'Team Name:', description: '<a href="https://ptre.chez.gg/" target="_blank">Manage Team on ptre.chez.gg</a>', value: count(escapeHTML(getConfig('teamName') || '???'))},
+        {label: 'Team Name:', description: '<a href="https://ptre.chez.gg/" target="_blank">Manage Team on ptre.chez.gg</a>', value: count(ptreNoTranslate(escapeHTML(getConfig('teamName') || '???')))},
         {label: 'Phalanx:', description: 'Last Update: <span id="ptreEmpireMoonLastRefreshField">' + getLastUpdateLabel(getConfig('empireMoonLastRefresh')) + '</span>', value: count(phalanxCountTotal)},
         {label: 'Hot Targets list:', description: 'Recent spy reports', value: count(hotCount)},
         {label: 'Galaxy Events:', description: 'Changes non-listed in public API but detected by your Team', value: count(galaEventsCount)},
@@ -2697,7 +2738,7 @@ function getTeamKeyDescription(teamKey) {
     if (!isValidTeamKey(teamKey)) {
         return '<span class="ptreError">Invalid PTRE TEAM KEY</span>' + hint;
     }
-    return 'Team Name: <span class="ptreSmall ptreSuccess">' + escapeHTML(getConfig('teamName') || '???') + '</span>';
+    return 'Team Name: <span class="ptreSmall ptreSuccess notranslate">' + escapeHTML(getConfig('teamName') || '???') + '</span>';
 }
 
 // Settings auto save: one input (data-config="<config field>"), saved when changed
@@ -2875,7 +2916,7 @@ function displayLogs() {
         if (ptreLogsShowAllUniverses) {
             row.push({html: '<span class="ptreSmall' + (elem.uni == currentUni ? ' ptreSuccess' : '') + '">' + elem.uni + '</span>', align: 'center'});
         }
-        row.push('<span class="ptreSmall">' + elem.log + '</span>');
+        row.push('<span class="ptreSmall notranslate">' + elem.log + '</span>');
         return row;
     });
     const header = ptreLogsShowAllUniverses ? ['Date', 'Universe', 'Log'] : ['Date', 'Log'];
@@ -3003,7 +3044,7 @@ function displayAGRTargetsList() {
         const rows = targetList.map(function(PlayerCheck) {
             const checked = privateTargetIds.has(String(PlayerCheck.id)) ? ' checked' : '';
             return {id: 'rawPLayer_' + PlayerCheck.id, cells: [
-                PlayerCheck.pseudo,
+                ptreNoTranslate(PlayerCheck.pseudo),
                 {html: ptreButton('btnGetPlayerInfos' + PlayerCheck.id, 'FLEET'), align: 'center'},
                 {html: '<a href="' + buildPTRELinkToPlayer(PlayerCheck.id) + '" target="_blank">Profile</a>', align: 'center'},
                 {html: '<input class="sharedTargetStatus" id="ptrePrivateTarget_' + PlayerCheck.id + '" data-player-id="' + PlayerCheck.id + '" type="checkbox"' + checked + '>', align: 'center'},
@@ -3070,7 +3111,7 @@ function displayPTRETargetsList() {
 
     const rows = displayedTargets.map(function(PlayerCheck) {
         return {id: 'rawPLayer_' + PlayerCheck.id, cells: [
-            PlayerCheck.pseudo,
+            ptreNoTranslate(PlayerCheck.pseudo),
             {html: PlayerCheck.hot ? '<span class="ptreSuccess" title="Recently spied and shared to PTRE by your Team">HOT</span>' : 'Target', align: 'center'},
             {html: ptreButton('btnGetPlayerInfos' + PlayerCheck.id, 'FLEET'), align: 'center'},
             {html: '<a href="' + buildPTRELinkToPlayer(PlayerCheck.id) + '" target="_blank">Profile</a>', align: 'center'},
@@ -3139,12 +3180,12 @@ function displaySharedData() {
     phalanxColumn += ptreButton('refreshEmpireMoonDataButton', '&#8635; UPDATE') + '<br><span id="ptreEmpireMoonLastRefreshField">' + getLastUpdateLabel(getConfig('empireMoonLastRefresh')) + '</span>';
 
     // Hot targets
-    const hotRows = Object.values(highlightedPlayersList).filter(elem => elem.status == "hot").map(elem => [{html: elem.name, align: 'center'}]);
+    const hotRows = Object.values(highlightedPlayersList).filter(elem => elem.status == "hot").map(elem => [{html: ptreNoTranslate(elem.name), align: 'center'}]);
     const hotColumn = ptreTable(hotRows, {header: ['Player'], empty: '-'}) + '<span class="ptreSuccess">Players recently spied</span>';
 
     // Do Not Probe
     const dnpRows = Object.values(highlightedPlayersList).filter(elem => elem.status == "dnp").map(elem => [
-        {html: elem.name, align: 'center'},
+        {html: ptreNoTranslate(elem.name), align: 'center'},
         {html: Math.round((elem.ts - currentTime) / 60) + ' min', align: 'center'},
     ]);
     const dnpColumn = ptreTable(dnpRows, {header: ['Player', 'Duration'], empty: '-'}) + '<span class="ptreError">Do not probe those players</span><br>This feature requires Live Update';
@@ -3305,7 +3346,7 @@ function displayTamperMonkeyKeys() {
 
     // Current universe configuration
     content += ptreSection('Current universe configuration (' + country + '-' + universe + ')',
-        'Stored in key <span class="ptreSmall">' + escapeHTML(ptreConfig) + '</span>. A value not stored uses its default value.<br><br>'
+        'Stored in key <span class="ptreSmall notranslate">' + escapeHTML(ptreConfig) + '</span>. A value not stored uses its default value.<br><br>'
         + ptreTable(getConfigRows(readStoredConfig()), {header: ['Setting', 'Value', 'Source']}));
 
     document.getElementById('ptreMainContent').innerHTML = content;
@@ -3363,7 +3404,7 @@ function getConfigRows(storedConfig) {
         } else {
             valueHtml = value === '' ? '-' : escapeHTML(value);
         }
-        return [field.label + '<br><span class="ptreSmall">' + field.name + '</span>', {html: valueHtml, align: 'center'},
+        return [field.label + '<br><span class="ptreSmall notranslate">' + field.name + '</span>', {html: valueHtml, align: 'center'},
             {html: isStored ? 'stored' : '<span class="ptreSmall">default</span>', align: 'center'}];
     });
 }
@@ -3605,7 +3646,7 @@ function getPlayerInfos(playerID, pseudo) {
                     return [shipName, {html: '<span class="ptre_ship ptre_ship_' + item.ship_type + '"></span>', align: 'center'}, {html: '<span class="ptreBold">' + setNumber(item.count) + '</span>', align: 'right'}];
                 });
                 content = ptreSection('Best known fleet',
-                    'Player: ' + pseudo + ' | Fleet points: <b>' + setNumber(reponse.top_sr_fleet_points) + '</b> | <a href="' + buildPTRELinkToPlayer(playerID) + '" target="_blank">PTRE Profile</a> | <a href="' + reponse.top_sr_link + '" target="_blank">Best Spy Report</a><br><br>'
+                    'Player: ' + ptreNoTranslate(pseudo) + ' | Fleet points: <b>' + setNumber(reponse.top_sr_fleet_points) + '</b> | <a href="' + buildPTRELinkToPlayer(playerID) + '" target="_blank">PTRE Profile</a> | <a href="' + reponse.top_sr_link + '" target="_blank">Best Spy Report</a><br><br>'
                     + ptreTable(rows, {header: ['Ship', '', 'Count'], empty: '-'}));
             } else {
                 content = ptreMessageBlock('error', reponse.message);
@@ -5522,7 +5563,7 @@ function validatePurgeTamperMonkeyKeys(targetCountry, targetUniverse, keys) {
     var content = ptreMessageBlock('error', '<span id="purgeUniKeysSummary"></span>');
     content += '<label><input type="checkbox" id="purgeUniKeysWithTK"> Also delete the Team Key (TK): every key of this universe will be deleted</label><br><br>';
     content += '<div class="ptreSectionActions">' + ptreButton('confirmPurgeUniKeys', 'PURGE, REALLY?') + ptreButton('cancelPurgeUniKeys', 'CANCEL') + '</div>';
-    content += ptreSection('Keys to delete', '<ul id="purgeUniKeysList" class="ptreList"></ul>');
+    content += ptreSection('Keys to delete', '<ul id="purgeUniKeysList" class="ptreList notranslate"></ul>');
 
     document.getElementById('ptreMainContent').innerHTML = content;
 
@@ -6563,4 +6604,694 @@ function displayCombatSimBox() {
 function toggleCombatSimBox() {
     ptreCombatSimBoxMinimized = !ptreCombatSimBoxMinimized;
     displayCombatSimBox();
+}
+const ptreTranslateLanguages = [
+    ['es', 'Español'], ['fr', 'Français'], ['de', 'Deutsch'], ['it', 'Italiano'], ['pt', 'Português'],
+    ['pl', 'Polski'], ['nl', 'Nederlands'], ['tr', 'Türkçe'], ['ro', 'Română'], ['cs', 'Čeština'],
+    ['hu', 'Magyar'], ['el', 'Ελληνικά'], ['ru', 'Русский'], ['ja', '日本語'], ['zh-CN', '中文'],
+];
+const ptreTranslateRootSelector = '#ptreMainWrapper, .ptrePopup, #ptreGalaxyToolBar, #ptreToasts, #ptreTopRightMenuButton, #optionPTRE, .ptreMessageButton, .ptreOrionBox, .ptreOrionDanger, .ptreOrionTransporters, .ptreOrionScannerBar';
+const ptreTranslateSkipSelector = '.notranslate, [translate="no"], script, style, textarea, input, select, code, .ptreMonospace';
+const ptreTranslateAttributes = ['title', 'data-tooltip-title', 'placeholder', 'aria-label'];
+const ptreTranslateAttributeSelector = ptreTranslateAttributes.map(name => '[' + name + ']').join(',');
+const ptreTranslateBatchMaxChars = 1500;
+const ptreTranslateCacheMaxEntries = 5000;
+const ptreTranslatePauseMiliSec = 5*60*1000;
+const ptreTranslateNamesKey = "ptre-TranslateNames";
+const ptreTranslateProtectedTerms = ['EasyPTRE', 'PTRE', 'AGR', 'OGLight', 'OGInfinity', 'OGL', 'OGI', 'GEE', 'XPD', 'Expedetector', 'Discord', 'GitHub', 'Tampermonkey', 'TM', 'MD', 'ML', 'DNP', 'MSU', 'Li', 'ID', 'API', 'F&P', 'Infinity', 'Phalanxes', 'phalanxes', 'Phalanx', 'phalanx', 'Coords', 'coords', 'Coord', 'coord'];
+const ptreTranslateProtectedRegex = new RegExp('(\\b\\d+:\\d+:\\d+\\b|\\b\\d{1,2}:\\d{2}(?::\\d{2})?\\b|\\b[A-Z]{2,}-\\d+\\b|\\b(?:' + ptreTranslateProtectedTerms.map(escapePTRERegex).join('|') + ')\\b)');
+const ptreTranslateProtectedRegexGlobal = new RegExp(ptreTranslateProtectedRegex.source, 'g');
+const ptreTranslateSplitMarker = '\u0001split';
+const ptreTranslateFixes = {
+    es: {
+        'Planeta izquierdo': 'Planeta abandonado',
+        'planeta izquierdo': 'planeta abandonado',
+        'Luna izquierda': 'Luna abandonada',
+        'luna izquierda': 'luna abandonada',
+        '<- detrás': '<- atrás',
+    },
+};
+const ptreTranslateOverrides = {
+    es: {
+        'Overview': 'Vista general',
+        'Settings': 'Ajustes',
+        'Galaxy Events': 'Eventos de galaxia',
+        'Fight Events': 'Eventos de combate',
+        'Friends & Phalanx': 'Amigos y Phalanx',
+        'Shared Data': 'Datos compartidos',
+        'PTRE Targets': 'Objetivos PTRE',
+        'AGR Targets': 'Objetivos AGR',
+        'Shared Notes': 'Notas compartidas',
+        'Help': 'Ayuda',
+        'Tools Compat': 'Compatibilidad',
+        'Changelog': 'Novedades',
+        'Galaxy': 'Galaxia',
+        'Updates': 'Actualizaciones',
+        'Logs': 'Registros',
+        'TM Keys': 'Claves TM',
+        'Discord': 'Discord',
+    },
+};
+let ptreTranslateNames = new Set();
+let ptreTranslateNamesLoading = false;
+
+let ptreTranslateActive = false;
+let ptreTranslateLang = 'es';
+let ptreTranslateCacheAll = {};
+let ptreTranslateReverse = new Map();
+let ptreTranslateObserver = null;
+let ptreTranslateTextRecords = new WeakMap();
+let ptreTranslateAttrRecords = new WeakMap();
+const ptreTranslateQueue = new Set();
+const ptreTranslatePending = new Set();
+const ptreTranslateFailedKeys = new Set();
+let ptreTranslateBusy = false;
+let ptreTranslateFlushTimer = null;
+let ptreTranslateSaveTimer = null;
+let ptreTranslatePausedUntil = 0;
+let ptreTranslateErrorShown = false;
+
+function initPTRETranslator() {
+    const stored = GM_getValue(ptreTranslateCacheKey, {});
+    ptreTranslateCacheAll = (stored && typeof stored === 'object' && !Array.isArray(stored)) ? stored : {};
+    const storedLang = GM_getValue(ptreTranslateLangKey, '');
+    ptreTranslateLang = ptreTranslateLanguages.some(lang => lang[0] === storedLang) ? storedLang : getPTRETranslateDefaultLang();
+    rebuildPTRETranslateReverse();
+    window.addEventListener('pagehide', function() {
+        if (ptreTranslateSaveTimer) {
+            savePTRETranslationCache();
+        }
+    });
+    if (GM_getValue(ptreTranslateEnabledKey, false) === true) {
+        ptreTranslateActive = true;
+        loadPTRETranslateNames();
+        startPTRETranslateObserver();
+        translatePTREAll();
+    }
+    updatePTRETranslateButton();
+}
+
+function getPTRETranslateDefaultLang() {
+    const browserLang = String(navigator.language || '').toLowerCase();
+    const found = ptreTranslateLanguages.find(lang => browserLang === lang[0].toLowerCase() || browserLang.split('-')[0] === lang[0].split('-')[0].toLowerCase());
+    return found ? found[0] : 'es';
+}
+
+function getPTRETranslateLangName(code) {
+    const found = ptreTranslateLanguages.find(lang => lang[0] === code);
+    return found ? found[1] : code;
+}
+
+function setPTRETranslation(enabled, lang) {
+    if (lang && ptreTranslateLanguages.some(item => item[0] === lang)) {
+        ptreTranslateLang = lang;
+        GM_setValue(ptreTranslateLangKey, lang);
+    }
+    rebuildPTRETranslateReverse();
+    GM_setValue(ptreTranslateEnabledKey, enabled === true);
+    stopPTRETranslateObserver();
+    ptreTranslateActive = false;
+    restorePTREOriginalTexts();
+    ptreTranslateActive = enabled === true;
+    if (ptreTranslateActive) {
+        ptreTranslateErrorShown = false;
+        ptreTranslatePausedUntil = 0;
+        ptreTranslateFailedKeys.clear();
+        loadPTRETranslateNames();
+        startPTRETranslateObserver();
+        translatePTREAll();
+    }
+    updatePTRETranslateButton();
+}
+
+function updatePTRETranslateButton() {
+    const btn = document.getElementById('ptreMainTranslate');
+    if (btn) {
+        const langName = getPTRETranslateLangName(ptreTranslateLang);
+        btn.classList.toggle('ptreTranslateOn', ptreTranslateActive);
+        btn.innerHTML = '&#127760;<span class="ptreHeaderBtnLabel notranslate"> ' + (ptreTranslateActive ? ptreTranslateLang.toUpperCase() : 'EN') + '</span>';
+        btn.title = ptreTranslateActive
+            ? 'Google Translate: ' + langName + '. Click to display the original texts'
+            : 'Translate EasyPTRE with Google Translate (' + langName + ')';
+    }
+    const checkbox = document.getElementById('ptreTranslateEnabled');
+    if (checkbox) {
+        checkbox.checked = ptreTranslateActive;
+    }
+}
+
+function clearPTRETranslationCache() {
+    clearTimeout(ptreTranslateSaveTimer);
+    ptreTranslateSaveTimer = null;
+    ptreTranslateCacheAll = {};
+    rebuildPTRETranslateReverse();
+    GM_deleteValue(ptreTranslateCacheKey);
+    addToLogs('[TRANSLATE] Cache cleared');
+    setPTRETranslation(ptreTranslateActive);
+}
+
+function startPTRETranslateObserver() {
+    if (ptreTranslateObserver || !document.body) {
+        return;
+    }
+    ptreTranslateObserver = new MutationObserver(function(mutations) {
+        mutations.forEach(function(mutation) {
+            if (mutation.type === 'attributes') {
+                if (mutation.target.closest && mutation.target.closest(ptreTranslateRootSelector)) {
+                    translatePTREAttribute(mutation.target, mutation.attributeName);
+                }
+                return;
+            }
+            mutation.addedNodes.forEach(translatePTREAddedNode);
+        });
+    });
+    ptreTranslateObserver.observe(document.body, {childList: true, subtree: true, attributes: true, attributeFilter: ptreTranslateAttributes});
+}
+
+function stopPTRETranslateObserver() {
+    if (ptreTranslateObserver) {
+        ptreTranslateObserver.disconnect();
+        ptreTranslateObserver = null;
+    }
+}
+
+function translatePTREAddedNode(node) {
+    if (node.nodeType === Node.TEXT_NODE) {
+        if (node.parentElement && node.parentElement.closest(ptreTranslateRootSelector)) {
+            translatePTRETextNode(node);
+        }
+        return;
+    }
+    if (node.nodeType !== Node.ELEMENT_NODE) {
+        return;
+    }
+    if (node.closest(ptreTranslateRootSelector)) {
+        translatePTRETree(node);
+    } else {
+        node.querySelectorAll(ptreTranslateRootSelector).forEach(translatePTRETree);
+    }
+}
+
+function translatePTREAll() {
+    if (!ptreTranslateActive) {
+        return;
+    }
+    document.querySelectorAll(ptreTranslateRootSelector).forEach(translatePTRETree);
+}
+
+function walkPTRETextNodes(root, callback) {
+    if (root.nodeType === Node.TEXT_NODE) {
+        callback(root);
+        return;
+    }
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    let node;
+    while ((node = walker.nextNode())) {
+        callback(node);
+    }
+}
+
+function getPTRETranslatableElements(root) {
+    const list = Array.from(root.querySelectorAll(ptreTranslateAttributeSelector));
+    if (root.matches(ptreTranslateAttributeSelector)) {
+        list.unshift(root);
+    }
+    return list;
+}
+
+function translatePTRETree(root) {
+    walkPTRETextNodes(root, translatePTRETextNode);
+    getPTRETranslatableElements(root).forEach(function(element) {
+        ptreTranslateAttributes.forEach(name => translatePTREAttribute(element, name));
+    });
+}
+
+function getPTRETranslateKey(text) {
+    return String(text).replace(/\s+/g, ' ').trim();
+}
+
+function isPTRETranslateNeeded(key) {
+    return key.length > 1 && /\p{L}{2,}/u.test(key);
+}
+
+function escapePTRERegex(text) {
+    return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function capitalizePTREText(text) {
+    return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+function matchPTRETranslateCase(source, translated) {
+    const first = source.charAt(0);
+    if (first !== first.toLowerCase() && translated.charAt(0) === translated.charAt(0).toLowerCase()) {
+        return capitalizePTREText(translated);
+    }
+    return translated;
+}
+
+function getPTRETranslateOverride(key) {
+    const overrides = ptreTranslateOverrides[ptreTranslateLang];
+    return (overrides && overrides[key] !== undefined) ? overrides[key] : undefined;
+}
+
+function getPTRECachedTranslation(key) {
+    const override = getPTRETranslateOverride(key);
+    if (override !== undefined) {
+        return override;
+    }
+    const cache = ptreTranslateCacheAll[ptreTranslateLang];
+    if (cache && cache[key] !== undefined && cache[key] !== ptreTranslateSplitMarker) {
+        return applyPTRETranslateFixes(matchPTRETranslateCase(key, cache[key]));
+    }
+    if (ptreTranslateFailedKeys.has(key) || ptreTranslateReverse.has(key)) {
+        return key;
+    }
+    return undefined;
+}
+
+function addPTRETranslateReverse(key, translation) {
+    if (translation === key || translation === ptreTranslateSplitMarker) {
+        return;
+    }
+    ptreTranslateReverse.set(translation, key);
+    ptreTranslateReverse.set(matchPTRETranslateCase(key, translation), key);
+    ptreTranslateReverse.set(applyPTRETranslateFixes(matchPTRETranslateCase(key, translation)), key);
+}
+
+function rebuildPTRETranslateReverse() {
+    ptreTranslateReverse = new Map();
+    const cache = ptreTranslateCacheAll[ptreTranslateLang] || {};
+    Object.keys(cache).forEach(key => addPTRETranslateReverse(key, cache[key]));
+    const overrides = ptreTranslateOverrides[ptreTranslateLang] || {};
+    Object.keys(overrides).forEach(key => addPTRETranslateReverse(key, overrides[key]));
+}
+
+function isPTREProtectedName(key) {
+    return ptreTranslateNames.has(key);
+}
+
+function countPTREOccurrences(text, token) {
+    return (text.match(new RegExp('(?:^|[^\\p{L}\\p{N}])' + escapePTRERegex(token) + '(?=$|[^\\p{L}\\p{N}])', 'gu')) || []).length;
+}
+
+function isPTREWholeTranslationValid(key, translation) {
+    if (translation === ptreTranslateSplitMarker) {
+        return false;
+    }
+    const tokens = key.match(ptreTranslateProtectedRegexGlobal) || [];
+    return tokens.every(token => countPTREOccurrences(translation, token) >= countPTREOccurrences(key, token));
+}
+
+function applyPTRETranslateFixes(translation) {
+    const fixes = ptreTranslateFixes[ptreTranslateLang];
+    if (!fixes) {
+        return translation;
+    }
+    return Object.keys(fixes).reduce((text, wrong) => text.split(wrong).join(fixes[wrong]), translation);
+}
+
+function mapPTRETextChunks(text, isHTML, mode, target) {
+    let missing = false;
+    const escape = value => isHTML ? value.replace(/</g, '&lt;').replace(/>/g, '&gt;') : value;
+    const wrap = (source, value) => source.match(/^\s*/)[0] + value + source.match(/\s*$/)[0];
+    const translateKey = function(key) {
+        const cached = getPTRECachedTranslation(key);
+        if (cached === undefined) {
+            requestPTRETranslation(key, target);
+            missing = true;
+            return undefined;
+        }
+        return escape(cached);
+    };
+    const parts = isHTML ? String(text).split(/(<[^>]*>)/) : [String(text)];
+    const out = parts.map(function(part) {
+        if (isHTML && part.startsWith('<')) {
+            return part;
+        }
+        const partKey = getPTRETranslateKey(part);
+        if (!isPTRETranslateNeeded(partKey) || isPTREProtectedName(partKey)) {
+            return part;
+        }
+        if (mode === 'original' && ptreTranslateReverse.has(partKey)) {
+            return wrap(part, ptreTranslateReverse.get(partKey));
+        }
+        const override = getPTRETranslateOverride(partKey);
+        if (override !== undefined) {
+            return mode === 'original' ? part : wrap(part, escape(override));
+        }
+        const hasProtected = new RegExp(ptreTranslateProtectedRegex.source).test(partKey);
+        if (hasProtected && !partKey.split(ptreTranslateProtectedRegex).some((chunk, index) => index % 2 === 0 && isPTRETranslateNeeded(getPTRETranslateKey(chunk)))) {
+            return part;
+        }
+        if (!hasProtected) {
+            if (mode === 'original') {
+                return part;
+            }
+            const value = translateKey(partKey);
+            return value === undefined ? part : wrap(part, value);
+        }
+        if (mode === 'translate') {
+            const cache = ptreTranslateCacheAll[ptreTranslateLang] || {};
+            const whole = cache[partKey];
+            if (whole === undefined && !ptreTranslateFailedKeys.has(partKey)) {
+                requestPTRETranslation(partKey, target);
+                missing = true;
+                return part;
+            }
+            if (whole !== undefined && isPTREWholeTranslationValid(partKey, whole)) {
+                return wrap(part, escape(applyPTRETranslateFixes(matchPTRETranslateCase(partKey, whole))));
+            }
+        }
+        return part.split(ptreTranslateProtectedRegex).map(function(chunk, index) {
+            if (index % 2 === 1) {
+                return chunk;
+            }
+            const key = getPTRETranslateKey(chunk);
+            if (!isPTRETranslateNeeded(key) || isPTREProtectedName(key)) {
+                return chunk;
+            }
+            if (mode === 'original') {
+                return ptreTranslateReverse.has(key) ? wrap(chunk, ptreTranslateReverse.get(key)) : chunk;
+            }
+            const value = translateKey(key);
+            return value === undefined ? chunk : wrap(chunk, value);
+        }).join('');
+    }).join('');
+    return missing ? undefined : out;
+}
+
+function getPTREOriginalText(text, isHTML) {
+    return mapPTRETextChunks(text, isHTML, 'original', null);
+}
+
+function getPTRETranslatedText(text, isHTML, target) {
+    return mapPTRETextChunks(text, isHTML, 'translate', target);
+}
+
+function translatePTRETextNode(node) {
+    if (!ptreTranslateActive) {
+        return;
+    }
+    const parent = node.parentElement;
+    if (!parent || parent.closest(ptreTranslateSkipSelector)) {
+        return;
+    }
+    const value = node.nodeValue;
+    let record = ptreTranslateTextRecords.get(node);
+    if (record && record.translated !== null && value === record.translated) {
+        return;
+    }
+    if (!record || value !== record.orig) {
+        if (!isPTRETranslateNeeded(getPTRETranslateKey(value))) {
+            ptreTranslateTextRecords.delete(node);
+            return;
+        }
+        record = {orig: getPTREOriginalText(value, false), translated: null};
+        ptreTranslateTextRecords.set(node, record);
+    }
+    const translated = getPTRETranslatedText(value, false, node);
+    if (translated === undefined) {
+        return;
+    }
+    record.translated = translated;
+    if (node.nodeValue !== translated) {
+        node.nodeValue = translated;
+    }
+}
+
+function translatePTREAttribute(element, name) {
+    if (!ptreTranslateActive || element.closest('.notranslate, [translate="no"]')) {
+        return;
+    }
+    const value = element.getAttribute(name);
+    if (!value) {
+        return;
+    }
+    let records = ptreTranslateAttrRecords.get(element);
+    if (!records) {
+        records = {};
+        ptreTranslateAttrRecords.set(element, records);
+    }
+    let record = records[name];
+    if (record && record.translated !== null && value === record.translated) {
+        return;
+    }
+    const isHTML = (name === 'title' || name === 'data-tooltip-title');
+    if (!record || value !== record.orig) {
+        record = {orig: getPTREOriginalText(value, isHTML), translated: null};
+        records[name] = record;
+    }
+    const translated = getPTRETranslatedText(value, isHTML, element);
+    if (translated === undefined) {
+        return;
+    }
+    record.translated = translated;
+    if (value !== translated) {
+        element.setAttribute(name, translated);
+    }
+}
+
+function loadPTRETranslateNames() {
+    if (ptreTranslateNamesLoading || modeEasyPTRE !== "ingame" || !/\.ogame\.gameforge\.com$/.test(location.host)) {
+        return;
+    }
+    const host = location.host;
+    const stored = GM_getValue(ptreTranslateNamesKey, {});
+    const all = (stored && typeof stored === 'object' && !Array.isArray(stored)) ? stored : {};
+    const now = Date.now();
+    Object.keys(all).forEach(function(key) {
+        if (!all[key] || now - all[key].ts > 7*24*3600*1000) {
+            delete all[key];
+        }
+    });
+    if (all[host] && Array.isArray(all[host].names)) {
+        ptreTranslateNames = new Set(all[host].names);
+        if (now - all[host].ts < 24*3600*1000) {
+            return;
+        }
+    }
+    const fetchXML = path => fetch(location.origin + path, {credentials: 'omit'})
+        .then(response => response.ok ? response.text() : '')
+        .then(text => new DOMParser().parseFromString(text, 'text/xml'))
+        .catch(() => null);
+    ptreTranslateNamesLoading = true;
+    Promise.all([fetchXML('/api/players.xml'), fetchXML('/api/alliances.xml')]).then(function(docs) {
+        ptreTranslateNamesLoading = false;
+        const names = new Set();
+        if (docs[0]) {
+            docs[0].querySelectorAll('player').forEach(player => names.add(getPTRETranslateKey(player.getAttribute('name') || '')));
+        }
+        if (docs[1]) {
+            docs[1].querySelectorAll('alliance').forEach(function(alliance) {
+                names.add(getPTRETranslateKey(alliance.getAttribute('name') || ''));
+                names.add(getPTRETranslateKey(alliance.getAttribute('tag') || ''));
+            });
+        }
+        names.delete('');
+        if (names.size === 0) {
+            return;
+        }
+        ptreTranslateNames = names;
+        all[host] = {ts: Date.now(), names: Array.from(names)};
+        GM_setValue(ptreTranslateNamesKey, all);
+        consoleDebug('[TRANSLATE] ' + names.size + ' player and alliance names protected');
+        if (ptreTranslateActive) {
+            setPTRETranslation(true);
+        }
+    });
+}
+
+function requestPTRETranslation(key, target) {
+    if (Date.now() < ptreTranslatePausedUntil) {
+        ptreTranslateFailedKeys.add(key);
+        return;
+    }
+    ptreTranslateQueue.add(key);
+    ptreTranslatePending.add(target);
+    schedulePTRETranslateFlush(50);
+}
+
+function schedulePTRETranslateFlush(delay) {
+    if (ptreTranslateFlushTimer) {
+        return;
+    }
+    ptreTranslateFlushTimer = setTimeout(flushPTRETranslateQueue, delay);
+}
+
+function flushPTRETranslateQueue() {
+    ptreTranslateFlushTimer = null;
+    if (ptreTranslateBusy || !ptreTranslateActive) {
+        return;
+    }
+    const lang = ptreTranslateLang;
+    const batch = [];
+    let size = 0;
+    for (const key of ptreTranslateQueue) {
+        const known = ptreTranslateCacheAll[lang];
+        if ((known && known[key] !== undefined) || getPTRECachedTranslation(key) !== undefined) {
+            ptreTranslateQueue.delete(key);
+            continue;
+        }
+        if (batch.length > 0 && size + key.length > ptreTranslateBatchMaxChars) {
+            break;
+        }
+        batch.push(key);
+        size += key.length + 1;
+    }
+    batch.forEach(key => ptreTranslateQueue.delete(key));
+    if (batch.length === 0) {
+        applyPTREPendingTranslations();
+        return;
+    }
+    ptreTranslateBusy = true;
+    consoleDebug('[TRANSLATE] Translating ' + batch.length + ' texts (' + lang + ')');
+    googleTranslatePTRETexts(batch, lang)
+        .then(function(translations) {
+            if (!ptreTranslateCacheAll[lang]) {
+                ptreTranslateCacheAll[lang] = {};
+            }
+            batch.forEach(function(key, i) {
+                let translation = translations[i] || key;
+                if (new RegExp(ptreTranslateProtectedRegex.source).test(key) && !isPTREWholeTranslationValid(key, translation)) {
+                    translation = ptreTranslateSplitMarker;
+                }
+                ptreTranslateCacheAll[lang][key] = translation;
+                if (lang === ptreTranslateLang) {
+                    addPTRETranslateReverse(key, translation);
+                }
+            });
+            schedulePTRETranslationSave();
+        })
+        .catch(function(error) {
+            batch.forEach(key => ptreTranslateFailedKeys.add(key));
+            ptreTranslatePausedUntil = Date.now() + ptreTranslatePauseMiliSec;
+            ptreTranslateQueue.forEach(key => ptreTranslateFailedKeys.add(key));
+            ptreTranslateQueue.clear();
+            addToLogs('[TRANSLATE] ' + error.message);
+            if (!ptreTranslateErrorShown) {
+                ptreTranslateErrorShown = true;
+                displayPTREPopUpMessage('<span class="notranslate">Google Translate: ' + escapeHTML(error.message) + '. Original texts are displayed.</span>', 'warning');
+            }
+        })
+        .then(function() {
+            ptreTranslateBusy = false;
+            applyPTREPendingTranslations();
+            if (ptreTranslateQueue.size > 0) {
+                schedulePTRETranslateFlush(250);
+            }
+        });
+}
+
+function applyPTREPendingTranslations() {
+    const targets = Array.from(ptreTranslatePending);
+    ptreTranslatePending.clear();
+    targets.forEach(function(target) {
+        if (!target.isConnected) {
+            return;
+        }
+        if (target.nodeType === Node.TEXT_NODE) {
+            translatePTRETextNode(target);
+        } else {
+            ptreTranslateAttributes.forEach(name => translatePTREAttribute(target, name));
+        }
+    });
+}
+
+function googleTranslatePTRERequest(text, lang) {
+    const url = 'https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&dt=t&tl=' + encodeURIComponent(lang) + '&q=' + encodeURIComponent(text);
+    return new Promise(function(resolve, reject) {
+        GM_xmlhttpRequest({
+            method: 'GET',
+            url: url,
+            timeout: ptreHttpTimeoutMiliSec,
+            nocache: true,
+            anonymous: true,
+            onload: function(response) {
+                if (response.status !== 200) {
+                    reject(new Error('HTTP ' + response.status));
+                    return;
+                }
+                let data;
+                try {
+                    data = JSON.parse(response.responseText);
+                } catch (e) {
+                    reject(new Error('Invalid response'));
+                    return;
+                }
+                const segments = (data && Array.isArray(data[0])) ? data[0] : [];
+                resolve(segments.map(segment => (segment && typeof segment[0] === 'string') ? segment[0] : '').join(''));
+            },
+            onerror: function() {
+                reject(new Error('Unable to reach Google Translate'));
+            },
+            ontimeout: function() {
+                reject(new Error('Timeout'));
+            }
+        });
+    });
+}
+
+function googleTranslatePTRETexts(texts, lang) {
+    return googleTranslatePTRERequest(texts.join('\n'), lang).then(function(full) {
+        const lines = full.split('\n').map(line => getPTRETranslateKey(line));
+        if (lines.length === texts.length) {
+            return lines;
+        }
+        consoleDebug('[TRANSLATE] Batch split mismatch (' + lines.length + '/' + texts.length + '): one request per text');
+        return texts.reduce(function(chain, text) {
+            return chain.then(list => googleTranslatePTRERequest(text, lang).then(result => list.concat([getPTRETranslateKey(result)])));
+        }, Promise.resolve([]));
+    });
+}
+
+function schedulePTRETranslationSave() {
+    clearTimeout(ptreTranslateSaveTimer);
+    ptreTranslateSaveTimer = setTimeout(savePTRETranslationCache, 2000);
+}
+
+function savePTRETranslationCache() {
+    clearTimeout(ptreTranslateSaveTimer);
+    ptreTranslateSaveTimer = null;
+    const stored = GM_getValue(ptreTranslateCacheKey, {});
+    const all = (stored && typeof stored === 'object' && !Array.isArray(stored)) ? stored : {};
+    Object.keys(ptreTranslateCacheAll).forEach(function(lang) {
+        const merged = Object.assign({}, all[lang] || {}, ptreTranslateCacheAll[lang]);
+        const keys = Object.keys(merged);
+        keys.slice(0, Math.max(0, keys.length - ptreTranslateCacheMaxEntries)).forEach(key => delete merged[key]);
+        all[lang] = merged;
+        ptreTranslateCacheAll[lang] = merged;
+    });
+    GM_setValue(ptreTranslateCacheKey, all);
+}
+
+function restorePTREOriginalTexts() {
+    document.querySelectorAll(ptreTranslateRootSelector).forEach(function(root) {
+        walkPTRETextNodes(root, function(node) {
+            const record = ptreTranslateTextRecords.get(node);
+            if (record && record.translated !== null && node.nodeValue === record.translated) {
+                node.nodeValue = record.orig;
+            }
+        });
+        getPTRETranslatableElements(root).forEach(function(element) {
+            const records = ptreTranslateAttrRecords.get(element);
+            if (!records) {
+                return;
+            }
+            Object.keys(records).forEach(function(name) {
+                const record = records[name];
+                if (record.translated !== null && element.getAttribute(name) === record.translated) {
+                    element.setAttribute(name, record.orig);
+                }
+            });
+        });
+    });
+    ptreTranslateTextRecords = new WeakMap();
+    ptreTranslateAttrRecords = new WeakMap();
+    ptreTranslateQueue.clear();
+    ptreTranslatePending.clear();
+}
+
+function ptreNoTranslate(html) {
+    return '<span class="notranslate">' + html + '</span>';
 }
